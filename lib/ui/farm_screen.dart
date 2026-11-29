@@ -1044,7 +1044,7 @@ class _FarmScreenState extends State<FarmScreen>
               ),
             ),
             // a kite over the village by day (core/farm_luck.dart)
-            if (farm.kiteUp && _placeType == null && _moving == null && !farm.tutActive)
+            if (farm.kiteUp && nightAt(farm.now()) < .3 && _placeType == null && _moving == null && !farm.tutActive)
               KiteLayer(
                 clock: _clock,
                 width: cons.maxWidth,
