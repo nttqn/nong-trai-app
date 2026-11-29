@@ -99,6 +99,8 @@ class _FarmScreenState extends State<FarmScreen>
         if (!mounted) return;
         farm.tickOrders(); // memories, festival orders
         switch (demoSheet) {
+          case 'more':
+            _openMore();
           case 'calendar':
             _openCalendar();
           case 'album':
@@ -1183,95 +1185,120 @@ class _FarmScreenState extends State<FarmScreen>
           ),
         ]),
         const SizedBox(height: 6),
+        // quest on the left, today's date + weather on the right
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(child: Align(alignment: Alignment.centerLeft, child: q == null ? const SizedBox.shrink() : _questChip(q))),
           const SizedBox(width: 6),
           GestureDetector(
-            onTap: _openAlbum,
-            child: _badged(_chip(const Text('📖', style: TextStyle(fontSize: 19))), farm.memNewCount),
-          ),
-          const SizedBox(width: 6),
-          GestureDetector(
-            onTap: _openLeaderboard,
-            child: _chip(const Text('🏆', style: TextStyle(fontSize: 19))),
-          ),
-          const SizedBox(width: 6),
-          GestureDetector(
-            onTap: _openChat,
-            child: ListenableBuilder(
-              listenable: ChatService.instance,
-              builder: (_, child) => _badged(child!, ChatService.instance.unread, max: 99),
-              child: _chip(const Text('💬', style: TextStyle(fontSize: 19))),
-            ),
-          ),
-        ]),
-        const SizedBox(height: 4),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Flexible(
-            child: _chip(Flexible(
-              child: Text('🏘️ ${villageTitle(farm.projects.length)}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: brown)),
-            ), small: true),
-          ),
-          const SizedBox(width: 6),
-          GestureDetector(
             onTap: _openCalendar,
             child: _badged(
-                _chip(Text('${farm.festival?.def.icon ?? '📅'} ${lunarToday(farm).short}',
+                _chip(Text('${farm.festival?.def.icon ?? skyIcon(farm.weather, farm.now())} ${lunarToday(farm).short}',
                     style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900, color: brown))),
                 farm.festReadyCount),
           ),
-          const SizedBox(width: 6),
-          GestureDetector(
-            onTap: () => showWeather(context, farm),
-            child: _chip(Text(skyIcon(farm.weather, farm.now()), style: const TextStyle(fontSize: 19))),
-          ),
-          const SizedBox(width: 6),
-          GestureDetector(
-            onTap: _openAchievements,
-            child: _badged(_chip(const Text('🏅', style: TextStyle(fontSize: 19))), farm.achReadyCount),
-          ),
-          const SizedBox(width: 6),
-          GestureDetector(
-            onTap: _openMap,
-            child: _chip(const Text('🗺️', style: TextStyle(fontSize: 19))),
-          ),
         ]),
-        // Cửa hàng: on its own under the map button, so the rows above
-        // keep their room
-        const SizedBox(height: 4),
-        Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-          if (farm.weekOpen) ...[
-            GestureDetector(
-              onTap: _openWeek,
-              child: _badged(_chip(Text(farm.weekTheme.icon, style: const TextStyle(fontSize: 19))), farm.weekReady),
+        const SizedBox(height: 6),
+        // one slim column on the right: chat, "more", shop, and only the
+        // things happening right now (weekly event, trader)
+        Align(
+          alignment: Alignment.centerRight,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            ListenableBuilder(
+              listenable: ChatService.instance,
+              builder: (_, child) => _badged(child!, ChatService.instance.unread, max: 99),
+              child: _side('💬', _openChat),
             ),
-            const SizedBox(width: 6),
-          ],
-          if (farm.traderHere) ...[
-            GestureDetector(
-              onTap: _openTrader,
-              child: _badged(_chip(const Text('⛵', style: TextStyle(fontSize: 19))), farm.traderReady),
-            ),
-            const SizedBox(width: 6),
-          ],
-          if (farm.level >= FarmRiver.riverLevel) ...[
-            GestureDetector(
-              onTap: _openRiver,
-              child: _badged(_chip(const Text('🎣', style: TextStyle(fontSize: 19))), farm.riverCasts),
-            ),
-            const SizedBox(width: 6),
-          ],
-          GestureDetector(
-            onTap: _openPaidShop,
-            child: _chip(const Text('🛍️', style: TextStyle(fontSize: 19))),
-          ),
-        ]),
+            _badged(_side('', _openMore, child: const Icon(Icons.apps_rounded, color: brown, size: 22)), _moreBadge, max: 9),
+            _side('🛍️', _openPaidShop),
+            if (farm.weekOpen) _badged(_side(farm.weekTheme.icon, _openWeek), farm.weekReady),
+            if (farm.traderHere) _badged(_side('⛵', _openTrader), farm.traderReady),
+          ]),
+        ),
       ]),
     );
   }
+
+  int get _moreBadge =>
+      farm.memNewCount + farm.achReadyCount + (farm.level >= FarmRiver.riverLevel && farm.riverCasts > 0 ? 1 : 0);
+
+  Widget _side(String icon, VoidCallback onTap, {Widget? child}) => Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            width: 38,
+            height: 38,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: const Color(0xE6FFF8E7),
+              shape: BoxShape.circle,
+              border: Border.all(color: const Color(0xFFD9B97A), width: 1.5),
+            ),
+            child: child ?? Text(icon, style: const TextStyle(fontSize: 18)),
+          ),
+        ),
+      );
+
+  /// Everything that used to crowd the HUD, in one small grid.
+  void _openMore() {
+    SoundService.instance.play('tap');
+    _select(null);
+    void go(BuildContext c, VoidCallback open) {
+      Navigator.pop(c);
+      open();
+    }
+
+    final river = farm.level >= FarmRiver.riverLevel;
+    showFarmSheet(
+      context,
+      (c) => Column(children: [
+        SheetHeader('🏘️ ${villageTitle(farm.projects.length)}'),
+        Expanded(
+          child: GridView.count(
+            crossAxisCount: 4,
+            padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            childAspectRatio: .95,
+            children: [
+              _moreTile('🗺️', 'Bản đồ', () => go(c, _openMap)),
+              _moreTile('📖', 'Kỷ niệm', () => go(c, _openAlbum), badge: farm.memNewCount),
+              _moreTile('🏅', 'Thành tựu', () => go(c, _openAchievements), badge: farm.achReadyCount),
+              _moreTile('🏆', 'Xếp hạng', () => go(c, _openLeaderboard)),
+              _moreTile(river ? '🎣' : '🔒', river ? 'Câu cá' : 'Câu cá · cấp ${FarmRiver.riverLevel}',
+                  () => go(c, _openRiver), badge: river ? farm.riverCasts : 0),
+              _moreTile(skyIcon(farm.weather, farm.now()), 'Thời tiết', () => go(c, () => showWeather(context, farm))),
+              _moreTile('📅', 'Lịch âm', () => go(c, _openCalendar), badge: farm.festReadyCount),
+              _moreTile('🛍️', 'Cửa hàng', () => go(c, _openPaidShop)),
+            ],
+          ),
+        ),
+      ]),
+      height: .42,
+    ).then((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  Widget _moreTile(String icon, String label, VoidCallback onTap, {int badge = 0}) => InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFF8E7),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0xFFD9B97A), width: 1.5),
+          ),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            _badged(Text(icon, style: const TextStyle(fontSize: 26)), badge),
+            const SizedBox(height: 4),
+            Text(label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: brown)),
+          ]),
+        ),
+      );
 
   // once per festival per session: tell the player it has begun
   String _festSaid = '';
