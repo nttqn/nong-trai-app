@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'achievements.dart';
 import 'calendar.dart';
+import 'clock.dart';
 import 'daynight.dart';
 import 'defs.dart';
 import 'memories.dart';
@@ -20,7 +21,8 @@ part 'farm_river.dart';
 part 'farm_trader.dart';
 
 typedef NowFn = int Function();
-int wallClock() => DateTime.now().millisecondsSinceEpoch;
+/// Game time (core/clock.dart): the phone's date and time setting can't move it.
+int wallClock() => GameClock.now();
 
 class Job {
   final String recipe;

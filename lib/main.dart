@@ -13,6 +13,7 @@ import 'render/sprites.dart';
 import 'services/ads.dart';
 import 'services/cloud.dart';
 import 'services/display.dart';
+import 'services/game_time.dart';
 import 'services/leaderboard.dart';
 import 'services/notify.dart';
 import 'services/purchase.dart';
@@ -149,7 +150,8 @@ class _BootState extends State<_Boot> {
       return;
     }
     final cloud = CloudSave.instance;
-    Future.wait([_save.load(), sprites, cloud.init(), Leaderboard.instance.load()]).then((r) {
+    // the game clock first: loading settles what grew while away
+    Future.wait([GameTime.init().then((_) => _save.load()), sprites, cloud.init(), Leaderboard.instance.load()]).then((r) {
       if (!mounted) return;
       final farm = r[0] as Farm;
       _save.active = farm;
@@ -169,6 +171,7 @@ class _BootState extends State<_Boot> {
         AdsService.instance.init();
         NotifyService.instance.init();
         cloud.start();
+        GameTime.watchServer();
       });
     });
   }

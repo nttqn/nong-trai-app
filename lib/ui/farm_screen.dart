@@ -26,6 +26,7 @@ import '../services/notify.dart';
 import '../services/purchase.dart';
 import '../services/save.dart';
 import '../services/display.dart';
+import '../services/game_time.dart';
 import '../services/sound.dart';
 import '../core/memories.dart';
 import 'album_sheet.dart';
@@ -199,6 +200,7 @@ class _FarmScreenState extends State<FarmScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState s) {
     if (s == AppLifecycleState.paused || s == AppLifecycleState.inactive) {
+      GameTime.keep();
       final saved = widget.save.saveNow(farm);
       if (s == AppLifecycleState.paused) {
         ChatService.instance.unwatch();

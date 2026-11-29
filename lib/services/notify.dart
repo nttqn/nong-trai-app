@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../core/clock.dart';
 import '../core/farm.dart';
 import '../core/reminders.dart';
 
@@ -94,7 +95,8 @@ class NotifyService {
       for (final r in planReminders(f)) {
         await _plugin.zonedSchedule(
           id: r.id,
-          scheduledDate: tz.TZDateTime.fromMillisecondsSinceEpoch(tz.UTC, r.at),
+          // reminders are in game time; the alarm goes by the phone's clock
+          scheduledDate: tz.TZDateTime.fromMillisecondsSinceEpoch(tz.UTC, r.at + GameClock.skew),
           notificationDetails: _details,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
           title: r.title,
