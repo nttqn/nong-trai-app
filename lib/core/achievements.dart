@@ -8,7 +8,11 @@ class AchDef {
   final String id, icon, title, what;
   final List<int> tiers;
   final int Function(Farm f) value;
-  const AchDef(this.id, this.icon, this.title, this.what, this.tiers, this.value);
+  /// Coins and xp per tier when not the usual [achCoins] / [achXp].
+  final List<int>? coins, xp;
+  const AchDef(this.id, this.icon, this.title, this.what, this.tiers, this.value, {this.coins, this.xp});
+  int coinsAt(int tier) => (coins ?? achCoins)[tier];
+  int xpAt(int tier) => (xp ?? achXp)[tier];
 }
 
 /// Coins and xp for claiming tier 1, 2, 3.
@@ -42,7 +46,18 @@ final achievements = <AchDef>[
   AchDef('caught', '🪧', 'Kẻ trộm xui xẻo', 'Bị bắt quả tang', [1, 10, 40], (f) => _s(f, 'caught')),
   AchDef('market', '🛒', 'Chủ sạp chợ phiên', 'Bán hàng ở chợ phiên', [3, 25, 100], (f) => _s(f, 'market_sold')),
   AchDef('rich', '💰', 'Triệu phú làng', 'Xu đang có', [100000, 1000000, 10000000], (f) => f.coins),
+  // 1.13.0: for the big farms (the order board's top had passed 600 by far)
+  AchDef('order_hi', '🛺', 'Thương nhân lừng danh', 'Giao đơn hàng', [1000, 3000, 10000], (f) => _s(f, 'order'),
+      coins: _hiCoins, xp: _hiXp),
+  AchDef('level_hi', '🏯', 'Lão làng', 'Đạt cấp', [50, 80, 120], (f) => f.level, coins: _hiCoins, xp: _hiXp),
+  AchDef('truck', '🚚', 'Chành hàng lên phố', 'Xếp đầy chuyến hàng lên phố', [5, 30, 100], (f) => _s(f, 'truck'),
+      coins: [1000, 5000, 20000], xp: [100, 400, 1500]),
+  AchDef('contest', '🏅', 'Nhà nông kỷ lục', 'Có hàng dự thi nông sản', [5, 40, 200], (f) => _s(f, 'contest_entry')),
+  AchDef('kite', '🪁', 'Tuổi thơ cánh diều', 'Bắt cánh diều', [5, 40, 150], (f) => _s(f, 'kite')),
 ];
+
+const _hiCoins = [20000, 60000, 200000];
+const _hiXp = [1500, 5000, 15000];
 
 AchDef? achById(String id) {
   for (final a in achievements) {

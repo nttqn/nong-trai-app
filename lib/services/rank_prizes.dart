@@ -34,7 +34,8 @@ class RankPrizes {
     final out = <String>[];
     try {
       for (final d in [...f.rankDue]) {
-        final board = d[0] == 0 ? WeekBoard.instance : WeekBoard.fishing;
+        if (d[0] < 0 || d[0] > 2) continue;
+        final board = WeekBoard.byIndex(d[0]);
         final week = d[1], pts = d[2];
         if (week >= weekKeyOf(now)) continue; // not over yet
         // not on the board that week: nothing to look up

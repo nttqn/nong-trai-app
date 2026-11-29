@@ -204,6 +204,7 @@ class Leaderboard extends ChangeNotifier {
       await withdraw();
       await WeekBoard.instance.withdraw(f.weekKey);
       await WeekBoard.fishing.withdraw(f.fishWeek);
+      await WeekBoard.contest.withdraw(f.contestWeek);
     } else {
       await submit(f, force: true);
     }

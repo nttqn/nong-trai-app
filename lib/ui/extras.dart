@@ -233,11 +233,11 @@ class _AchievementsSheetState extends State<AchievementsSheet> {
           PillButton('Nhận',
               dense: true,
               color: gold,
-              leading: Coin(achCoins[tier], size: 11, color: Colors.white),
+              leading: Coin(a.coinsAt(tier), size: 11, color: Colors.white),
               onTap: ready
                   ? () {
                       widget.report(f.claimAch(a),
-                          ok: tier == 0 ? 'Mở danh hiệu "${a.title}"!' : 'Nhận ${fmtNum(achCoins[tier])} xu thưởng!');
+                          ok: tier == 0 ? 'Mở danh hiệu "${a.title}"!' : 'Nhận ${fmtNum(a.coinsAt(tier))} xu thưởng!');
                       setState(() {});
                     }
                   : null),

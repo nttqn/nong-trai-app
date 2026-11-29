@@ -80,14 +80,14 @@ void main() {
       expect(g.grantRank(0, w, 1), isNull, reason: 'one prize per week');
       expect(g.grantRank(1, w, 31), isNull, reason: 'no prize past 30');
       expect(g.rankDue, isEmpty);
-      expect(g.rankDone, [w, w]);
+      expect(g.rankDone, [w, w, 0]);
       // an old save restored later does not queue the week again
       g.weekKey = w;
       g.weekPts = 50;
       g.rollWeek();
       expect(g.rankDue, isEmpty);
       final h = Farm.fromJson(g.toJson(), now: () => t);
-      expect(h.rankDone, [w, w]);
+      expect(h.rankDone, [w, w, 0]);
     });
 
     test('tiers', () {

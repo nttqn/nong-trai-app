@@ -262,7 +262,7 @@ class _BoardListState extends State<BoardList> {
               maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, color: brown)),
         ),
         Text('Cấp ${r.level}  ', style: const TextStyle(fontSize: 12, color: brownLight)),
-        Text(fmtNum(r.pts), style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFFD84315))),
+        Text(b.fmt(f.weekNow, r.pts), style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFFD84315))),
       ]),
     );
   }

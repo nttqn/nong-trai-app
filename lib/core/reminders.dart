@@ -76,6 +76,12 @@ List<Reminder> planReminders(Farm f) {
     }
   }
 
+  // the next lucky watch, when it begins
+  if (f.luckyOpen) {
+    add(8, f.luckyNextAt, '✨ Giờ hoàng đạo đã đến',
+        'Gieo trồng bây giờ cây lớn nhanh hơn ${(FarmLuck.luckySpeed * 100).round()}%, hàng dự thi cũng to hơn.');
+  }
+
   // tomorrow morning's gift (or this evening's, if today's is still waiting)
   final d = DateTime.fromMillisecondsSinceEpoch(now);
   final evening = DateTime(d.year, d.month, d.day, 19).millisecondsSinceEpoch;

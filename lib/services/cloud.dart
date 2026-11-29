@@ -256,6 +256,7 @@ class CloudSave extends ChangeNotifier {
     await Leaderboard.instance.submit(f);
     await WeekBoard.instance.submit(f);
     await WeekBoard.fishing.submit(f);
+    await WeekBoard.contest.submit(f);
     Neighbors.instance.setMyName(f.name);
     await Neighbors.instance.publish(f);
   }
@@ -341,6 +342,7 @@ class CloudSave extends ChangeNotifier {
     await Leaderboard.instance.withdraw();
     await WeekBoard.instance.withdraw(weekKeyOf(DateTime.now().millisecondsSinceEpoch));
     await WeekBoard.fishing.withdraw(weekKeyOf(DateTime.now().millisecondsSinceEpoch));
+    await WeekBoard.contest.withdraw(weekKeyOf(DateTime.now().millisecondsSinceEpoch));
     await Neighbors.instance.withdraw();
     await Market.instance.removeAll(user!.uid);
     try {
@@ -367,6 +369,7 @@ class CloudSave extends ChangeNotifier {
       await Leaderboard.instance.withdraw();
       await WeekBoard.instance.withdraw(weekKeyOf(DateTime.now().millisecondsSinceEpoch));
       await WeekBoard.fishing.withdraw(weekKeyOf(DateTime.now().millisecondsSinceEpoch));
+      await WeekBoard.contest.withdraw(weekKeyOf(DateTime.now().millisecondsSinceEpoch));
       await Neighbors.instance.withdraw();
       await Market.instance.removeAll(u.uid);
       await _doc.delete();

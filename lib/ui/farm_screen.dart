@@ -35,6 +35,9 @@ import 'chat_sheet.dart';
 import 'cloud_tile.dart';
 import 'extras.dart';
 import 'leaderboard_sheet.dart';
+import 'contest_sheet.dart';
+import 'kite.dart';
+import 'truck_sheet.dart';
 import 'world_map.dart';
 import '../services/neighbors.dart';
 import '../services/rank_prizes.dart';
@@ -100,6 +103,10 @@ class _FarmScreenState extends State<FarmScreen>
         if (!mounted) return;
         farm.tickOrders(); // memories, festival orders
         switch (demoSheet) {
+          case 'truck':
+            _openTruck();
+          case 'contest':
+            _openContest();
           case 'more':
             _openMore();
           case 'calendar':
@@ -177,6 +184,7 @@ class _FarmScreenState extends State<FarmScreen>
         _say('🌕 Đêm rằm trăng sáng! Chạm vào ông trăng để trông trăng nhận quà');
       }
       _traderNotice();
+      _luckyNotice();
       _festivalNotice();
       _memoryCard();
       if (mounted) setState(() {});
@@ -1035,6 +1043,14 @@ class _FarmScreenState extends State<FarmScreen>
                 child: CustomPaint(painter: SkyPainter(farm, _clock, _moonAt(context, cons.biggest))),
               ),
             ),
+            // a kite over the village by day (core/farm_luck.dart)
+            if (farm.kiteUp && _placeType == null && _moving == null && !farm.tutActive)
+              KiteLayer(
+                clock: _clock,
+                width: cons.maxWidth,
+                top: (_hudH > 0 ? _hudH : MediaQuery.of(context).padding.top + 160) + 10,
+                onTap: _catchKite,
+              ),
             if (SkyPainter.visible(farm))
               Positioned(
                 left: _moonAt(context, cons.biggest).dx - 26,
@@ -1193,15 +1209,18 @@ class _FarmScreenState extends State<FarmScreen>
           const SizedBox(width: 6),
           GestureDetector(
             onTap: _openCalendar,
+            // ✨ and gold while today's giờ hoàng đạo is on
             child: _badged(
-                _chip(Text('${farm.festival?.def.icon ?? skyIcon(farm.weather, farm.now())} ${lunarToday(farm).short}',
-                    style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900, color: brown))),
+                _chip(
+                    Text('${farm.luckyNow ? '✨' : farm.festival?.def.icon ?? skyIcon(farm.weather, farm.now())} ${lunarToday(farm).short}',
+                        style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900, color: brown)),
+                    color: farm.luckyNow ? const Color(0xF0FFE082) : null),
                 farm.festReadyCount),
           ),
         ]),
         const SizedBox(height: 6),
         // one slim column on the right: chat, "more", shop, and only the
-        // things happening right now (weekly event, trader)
+        // things happening right now (weekly event, trader, truck)
         Align(
           alignment: Alignment.centerRight,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -1214,6 +1233,8 @@ class _FarmScreenState extends State<FarmScreen>
             _side('🛍️', _openPaidShop),
             if (farm.weekOpen) _badged(_side(farm.weekTheme.icon, _openWeek), farm.weekReady),
             if (farm.traderHere) _badged(_side('⛵', _openTrader), farm.traderReady),
+            // the truck only while a crate can be loaded; else under Thêm
+            if (farm.truckReady > 0) _badged(_side('🚚', _openTruck), farm.truckReady),
           ]),
         ),
       ]),
@@ -1264,6 +1285,10 @@ class _FarmScreenState extends State<FarmScreen>
             childAspectRatio: .95,
             children: [
               _moreTile('🗺️', 'Bản đồ', () => go(c, _openMap)),
+              _moreTile(farm.truckOpen ? '🚚' : '🔒', farm.truckOpen ? 'Chuyến hàng' : 'Chuyến hàng · cấp ${FarmTruck.truckLevel}',
+                  () => go(c, _openTruck), badge: farm.truckReady),
+              _moreTile(farm.contestOpen ? farm.contest.icon : '🔒',
+                  farm.contestOpen ? 'Hội thi' : 'Hội thi · cấp ${FarmContest.contestLevel}', () => go(c, _openContest)),
               _moreTile('📖', 'Kỷ niệm', () => go(c, _openAlbum), badge: farm.memNewCount),
               _moreTile('🏅', 'Thành tựu', () => go(c, _openAchievements), badge: farm.achReadyCount),
               _moreTile('🏆', 'Xếp hạng', () => go(c, _openLeaderboard)),
@@ -1276,7 +1301,7 @@ class _FarmScreenState extends State<FarmScreen>
           ),
         ),
       ]),
-      height: .42,
+      height: .52,
     ).then((_) {
       if (mounted) setState(() {});
     });
@@ -1423,6 +1448,46 @@ class _FarmScreenState extends State<FarmScreen>
     _say('⛵ Thương lái đã cập bến! Chạm vào ghe để bán hàng giá cao');
   }
 
+  void _openTruck() {
+    if (!farm.truckOpen) {
+      _report('Chuyến hàng lên phố mở ở cấp ${FarmTruck.truckLevel}');
+      return;
+    }
+    SoundService.instance.play('tap');
+    _select(null);
+    showFarmSheet(context, (_) => TruckSheet(farm, _report), height: .82).then((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  void _openContest() {
+    if (!farm.contestOpen) {
+      _report('Hội thi nông sản mở ở cấp ${FarmContest.contestLevel}');
+      return;
+    }
+    SoundService.instance.play('tap');
+    _select(null);
+    showFarmSheet(context, (_) => ContestSheet(farm, _report), height: .86).then((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  void _catchKite() {
+    final msg = farm.catchKite();
+    if (msg != null) _say(msg);
+  }
+
+  // once per day: today's giờ hoàng đạo has begun
+  int _luckySaid = 0;
+  void _luckyNotice() {
+    if (!farm.luckyNow || farm.tutStep != null) return;
+    final d = Farm.dayKey(farm.now());
+    if (d == _luckySaid || _toast != null) return;
+    if (kIsWeb && Uri.base.queryParameters['shot'] != null) return;
+    _luckySaid = d;
+    _say('✨ Giờ hoàng đạo (${farm.luckyToday}): gieo trồng nhanh hơn ${(FarmLuck.luckySpeed * 100).round()}%, hàng dự thi to hơn!');
+  }
+
   void _openTrader() {
     SoundService.instance.play('tap');
     _select(null);
@@ -1557,13 +1622,13 @@ class _FarmScreenState extends State<FarmScreen>
             ),
           );
 
-  Widget _chip(Widget child, {bool small = false}) => Container(
+  Widget _chip(Widget child, {bool small = false, Color? color}) => Container(
         height: small ? 26 : 40,
         padding: EdgeInsets.symmetric(horizontal: small ? 8 : 12),
         decoration: BoxDecoration(
-          color: const Color(0xE6FFF8E7),
+          color: color ?? const Color(0xE6FFF8E7),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFFD9B97A), width: 1.5),
+          border: Border.all(color: color != null ? gold : const Color(0xFFD9B97A), width: 1.5),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [child]),
       );

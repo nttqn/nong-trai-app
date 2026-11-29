@@ -79,6 +79,10 @@ class _CalendarSheetState extends State<CalendarSheet> {
                   const SizedBox(height: 4),
                   Text('🌤️ Tiết ${solarTermNames[term]}',
                       style: const TextStyle(fontSize: 14, color: brown, fontWeight: FontWeight.w800)),
+                  if (f.luckyOpen)
+                    Text(f.luckyNow ? '✨ Đang giờ hoàng đạo: ${f.luckyToday}' : '✨ Giờ hoàng đạo: ${f.luckyToday}',
+                        style: TextStyle(
+                            fontSize: 12.5, color: f.luckyNow ? const Color(0xFFB26A00) : brownLight, fontWeight: FontWeight.w800)),
                 ]),
               ),
             ]),
@@ -89,6 +93,16 @@ class _CalendarSheetState extends State<CalendarSheet> {
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontStyle: FontStyle.italic, color: brown, fontSize: 13.5)),
           ),
+          if (f.luckyOpen)
+            Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.all(10),
+              decoration: cardDeco(color: const Color(0xFFFFF6D6)),
+              child: Text(
+                  '✨ Gieo trồng trong giờ hoàng đạo cây lớn nhanh hơn ${(FarmLuck.luckySpeed * 100).round()}% '
+                  '(cộng thêm với mưa và mùa vụ), hàng dự thi Hội thi nông sản cũng ra to hơn.',
+                  style: const TextStyle(fontSize: 12.5, color: brown, height: 1.35)),
+            ),
           const SizedBox(height: 8),
           // season
           Container(

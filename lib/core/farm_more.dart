@@ -198,8 +198,8 @@ extension FarmMore on Farm {
     if (!achReady(a)) return 'Chưa đạt';
     final t = achTier(a);
     ach[a.id] = t + 1;
-    coins += achCoins[t];
-    addXp(achXp[t]);
+    coins += a.coinsAt(t);
+    addXp(a.xpAt(t));
     _snd('quest');
     _ev('achievement', {'id': a.id, 'tier': t + 1});
     _changed();

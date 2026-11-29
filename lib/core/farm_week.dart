@@ -78,7 +78,7 @@ extension FarmWeek on Farm {
     _stat('week_tier');
   }
 
-  /// A finished week on leaderboard [board] (0 event, 1 fishing): its place
+  /// A finished week on leaderboard [board] (0 event, 1 fishing, 2 contest): its place
   /// prize is looked up once the server can be reached.
   void _rankQueue(int board, int week, int pts) {
     if (pts <= 0 || week <= rankDone[board]) return;
@@ -105,11 +105,11 @@ extension FarmWeek on Farm {
     coins += c;
     addXp(x);
     tickets += t;
-    _stat(board == 0 ? 'week_rank' : 'fish_rank');
+    _stat(const ['week_rank', 'fish_rank', 'contest_rank'][board]);
     _ev('rank_prize', {'board': board, 'place': place, 'level': level});
     _snd('quest');
     _changed();
-    final what = board == 0 ? 'sự kiện tuần' : 'đua top câu cá';
+    final what = const ['sự kiện tuần', 'đua top câu cá', 'hội thi nông sản'][board];
     return '🏆 Hạng $place $what tuần trước: +${fmtNum(c)} xu, +$x KN${t > 0 ? ', +$t Vé Xong ngay' : ''}';
   }
 

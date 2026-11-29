@@ -1,5 +1,6 @@
 // Weekly leaderboards: the event's (Firestore `weekly/{week}/rows/{uid}`)
-// and, since 1.9.0, Đua top câu cá (`fishing/{week}/rows/{uid}`). One row
+// since 1.9.0, Đua top câu cá (`fishing/{week}/rows/{uid}`), and since 1.13.0
+// Hội thi nông sản (`contest/{week}/rows/{uid}`). One row
 // per signed-in player with a farm name who has points this week. A new
 // week is a new collection, so nothing has to be cleaned up.
 
@@ -25,13 +26,26 @@ class WeekRow {
 }
 
 class WeekBoard {
-  WeekBoard._(this.collection, this.board, this._week, this._pts);
+  WeekBoard._(this.collection, this.board, this._week, this._pts, [this.fmtFor]);
 
   /// Sự kiện tuần.
   static final WeekBoard instance = WeekBoard._('weekly', 0, (f) => f.weekKey, (f) => f.weekPts);
 
   /// Đua top câu cá.
   static final WeekBoard fishing = WeekBoard._('fishing', 1, (f) => f.fishWeek, (f) => f.fishPts);
+
+  /// Hội thi nông sản (1.13.0): the week's best specimen, in hundredths.
+  static final WeekBoard contest = WeekBoard._('contest', 2, (f) => f.contestWeek, (f) => f.contestBest,
+      (week) => contestOf(week).fmt);
+
+  /// By Farm.rankDue's board index.
+  static WeekBoard byIndex(int i) => [instance, fishing, contest][i];
+
+  static List<WeekBoard> get all => [instance, fishing, contest];
+
+  /// How [week]'s points read (null: a plain number).
+  final String Function(int pts) Function(int week)? fmtFor;
+  String fmt(int week, int pts) => fmtFor?.call(week)(pts) ?? fmtNum(pts);
 
   final String collection;
 

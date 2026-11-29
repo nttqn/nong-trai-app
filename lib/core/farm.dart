@@ -19,6 +19,9 @@ part 'farm_paid.dart';
 part 'farm_week.dart';
 part 'farm_river.dart';
 part 'farm_trader.dart';
+part 'farm_truck.dart';
+part 'farm_contest.dart';
+part 'farm_luck.dart';
 
 typedef NowFn = int Function();
 /// Game time (core/clock.dart): the phone's date and time setting can't move it.
@@ -155,13 +158,26 @@ class Farm {
   /// lines (waitUntil -1 = sold).
   int traderVisit = 0;
   final List<Order> trader = [];
+  /// Chuyến hàng lên phố (farm_truck.dart): the day and its crates
+  /// (waitUntil -1 = loaded).
+  int truckDay = 0;
+  final List<Order> truck = [];
+  /// Hội thi nông sản (farm_contest.dart): the week, its best specimen
+  /// (hundredths), and the day + specimens counted on it.
+  int contestWeek = 0, contestBest = 0, contestDay = 0, contestToday = 0;
+  /// The last specimen (not saved; the contest sheet shows it).
+  int lastSpecimen = 0;
+  /// Thả diều (farm_luck.dart): the day, kites caught on it, and when the
+  /// next may fly.
+  int kiteDay = 0, kiteN = 0, kiteNext = 0;
   /// Coins the last fun catch sold for (not saved; the fishing sheet says it).
   int lastFunCoins = 0;
   /// Weekly leaderboards whose place prize is still to be looked up
   /// (services/rank_prizes.dart): [board, week, points], board 0 = the
-  /// weekly event, 1 = fishing. [rankDone]: the last week settled per board.
+  /// weekly event, 1 = fishing, 2 = Hội thi nông sản. [rankDone]: the last
+  /// week settled per board.
   final List<List<int>> rankDue = [];
-  final List<int> rankDone = [0, 0];
+  final List<int> rankDone = [0, 0, 0];
   /// Ký ức làng quê: 1 = opened, not read yet; 2 = read (gift taken).
   final Map<String, int> mem = {};
   /// Memories opened while playing, for the "ký ức mới" card (not saved).
@@ -443,7 +459,8 @@ class Farm {
   /// weather (rain helps; a dry spell hurts fields without irrigation).
   int cropMs(CropDef c) {
     final ms = _dur(c.seconds, c.plot == Plot.paddy ? _paddySpeed : _bedSpeed);
-    return (ms * weatherCropMult(c) * (cropInSeason(c) ? 1 - seasonSpeed : 1)).round();
+    return (ms * weatherCropMult(c) * (cropInSeason(c) ? 1 - seasonSpeed : 1) * (luckyNow ? 1 - FarmLuck.luckySpeed : 1))
+        .round();
   }
 
   Weather get weather => weatherAt(now());
@@ -776,6 +793,7 @@ class Farm {
     _fx(f, '+$n ${item(c.product).icon}', item: c.product);
     if (c.plot == Plot.paddy) _spreadGrain(c.product, n);
     _weekAdd(WeekKind.field, n);
+    _contestHarvest(f, cropId: c.id);
     f.last = f.crop;
     f.crop = null;
     f.start = f.end = 0;
@@ -808,6 +826,7 @@ class Farm {
     addXp(t.xp);
     _fx(o, '+$n ${item(t.product).icon}', item: t.product);
     _weekAdd(WeekKind.fruit, n);
+    _contestHarvest(o, treeId: o.type);
     o.stolen = 0;
     o.start = now();
     o.end = o.start + treeMs(t);
@@ -1362,7 +1381,9 @@ class Farm {
     rollFestival();
     if (weekOpen) rollWeek();
     if (level >= FarmRiver.riverLevel) rollFish();
+    if (contestOpen) rollContest();
     rollTrader();
+    rollTruck();
     settleYard();
     checkMemories();
     final t = now();
@@ -1477,7 +1498,10 @@ class Farm {
         if (riverDay != 0) 'river': [riverDay, riverUsed, riverAds],
         if (fishWeek != 0 || riverFunDay != 0) 'fishw': [fishWeek, fishPts, riverFunDay, riverFunCoins],
         if (traderVisit != 0) 'trader': {'v': traderVisit, 'o': [for (final o in trader) o.toJson()]},
-        if (rankDue.isNotEmpty || rankDone[0] != 0 || rankDone[1] != 0) 'rank': {'due': rankDue, 'done': rankDone},
+        if (rankDue.isNotEmpty || rankDone.any((w) => w != 0)) 'rank': {'due': rankDue, 'done': rankDone},
+        if (truckDay != 0) 'truck': {'d': truckDay, 'o': [for (final o in truck) o.toJson()]},
+        if (contestWeek != 0) 'contest': [contestWeek, contestBest, contestDay, contestToday],
+        if (kiteDay != 0 || kiteNext != 0) 'kite': [kiteDay, kiteN, kiteNext],
         if (yard.isNotEmpty)
           'yard': {'g': yard, 'd': yardDry, 't': yardT, 'w': yardWet, 'l': yardLost, 'c': yardCover},
       };
@@ -1598,10 +1622,30 @@ class Farm {
           if (l.length == 3) f.rankDue.add(l);
         }
         final dn = rk['done'] as List?;
-        if (dn != null && dn.length == 2) {
-          f.rankDone[0] = (dn[0] as num).toInt();
-          f.rankDone[1] = (dn[1] as num).toInt();
+        // two boards before 1.13.0, three since
+        if (dn != null && dn.length >= 2) {
+          for (var i = 0; i < math.min(dn.length, f.rankDone.length); i++) {
+            f.rankDone[i] = (dn[i] as num).toInt();
+          }
         }
+      }
+      final tk = j['truck'] as Map?;
+      if (tk != null) {
+        f.truckDay = (tk['d'] as num?)?.toInt() ?? 0;
+        f.truck.addAll([for (final o in (tk['o'] as List? ?? const [])) Order.fromJson(Map<String, dynamic>.from(o))]);
+      }
+      final ct = j['contest'] as List?;
+      if (ct != null && ct.length >= 4) {
+        f.contestWeek = (ct[0] as num).toInt();
+        f.contestBest = (ct[1] as num).toInt();
+        f.contestDay = (ct[2] as num).toInt();
+        f.contestToday = (ct[3] as num).toInt();
+      }
+      final kt = j['kite'] as List?;
+      if (kt != null && kt.length >= 3) {
+        f.kiteDay = (kt[0] as num).toInt();
+        f.kiteN = (kt[1] as num).toInt();
+        f.kiteNext = (kt[2] as num).toInt();
       }
       final y = j['yard'] as Map?;
       if (y != null) {
