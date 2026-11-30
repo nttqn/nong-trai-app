@@ -10,6 +10,7 @@ Giới hạn ASC: Reference Name ≤ 64, **Display Name ≤ 30**, **Description 
 (vẽ lại: `powershell -NoProfile -File tool/iap_icons.ps1 -Size 1024`).
 Review Screenshot (bắt buộc, mỗi sản phẩm một ảnh): dùng chung `store/iphone-6.3in/08-cua-hang.png`
 (màn Cửa hàng, cả 4 gói, chữ "App Store").
+Riêng mlc_vua_lua dùng `store/iap-ios/review-vua_lua.png` (Cửa hàng cuộn tới gói Vựa lúa, 1206×2622).
 
 ## Bảng sản phẩm
 
