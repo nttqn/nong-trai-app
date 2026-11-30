@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../core/bond.dart';
 import '../core/calendar.dart' show festivalDecos;
 import '../core/weekly.dart' show eventDecos, isGiftDeco;
 import '../services/ads.dart';
@@ -9,6 +10,7 @@ import '../core/defs.dart';
 import '../core/farm.dart';
 import '../render/farm_painter.dart';
 import 'market_ui.dart';
+import 'bond_sheet.dart' show Portrait;
 import 'calendar_sheet.dart' show FestOrderCard;
 import 'widgets.dart';
 
@@ -204,6 +206,10 @@ class _StorageSheetState extends State<StorageSheet> {
             Row(children: [
               const Text('Giá: ', style: TextStyle(fontSize: 12, color: brownLight)),
               Coin(f.sellPrice(id), size: 12),
+              if (f.ocopStars(id) > 0) ...[
+                const SizedBox(width: 6),
+                OcopStars(f.ocopStars(id), size: 11),
+              ],
             ]),
           ]),
         ),
@@ -269,6 +275,26 @@ class _OrdersSheetState extends State<OrdersSheet> {
     ]);
   }
 
+  /// Portrait, name and hearts of whoever ordered.
+  Widget _who(String who) {
+    final v = villagerByName(who);
+    return Row(children: [
+      if (v != null) ...[Portrait(v, size: 34), const SizedBox(width: 7)],
+      Expanded(
+          child: Text('$who${_hearts(who)}',
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontWeight: FontWeight.w900, color: brown, fontSize: 15))),
+    ]);
+  }
+
+  /// " ❤️2" after a villager's name, once thân thiết is open.
+  String _hearts(String who) {
+    final v = villagerByName(who);
+    if (v == null || !widget.farm.bondOpen) return '';
+    final h = widget.farm.bondHearts(v);
+    return h > 0 ? '  ❤️$h' : '';
+  }
+
   List<Widget> _dailyBlock() {
     final f = widget.farm;
     if (f.level < Farm.dailyLevel) {
@@ -326,9 +352,7 @@ class _OrdersSheetState extends State<OrdersSheet> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(
-              child: Text('⭐ ${o.who}',
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w900, color: brown, fontSize: 15))),
+              child: _who(o.who)),
           Coin(o.coins, size: 14),
           const SizedBox(width: 8),
           Text('⭐ ${o.xp}', style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF1E88E5))),
@@ -405,9 +429,7 @@ class _OrdersSheetState extends State<OrdersSheet> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(
-              child: Text('👤 ${o.who}',
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w900, color: brown, fontSize: 15))),
+              child: _who(o.who)),
           Coin(o.coins, size: 14),
           const SizedBox(width: 8),
           Text('⭐ ${o.xp}', style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF1E88E5))),

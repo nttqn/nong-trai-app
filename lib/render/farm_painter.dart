@@ -229,6 +229,7 @@ class FarmPainter extends CustomPainter {
       if (isFlatObj(o) || !shown.contains(iso.p(o.x + o.w / 2, o.y + o.h / 2))) continue;
       Sprites.rec = view.drawn[o.id] = [];
       drawObj(c, iso, farm, o, t);
+      if (o.level > 0) _levelStars(c, iso, o);
     }
     Sprites.rec = null;
     while (li < life.length) {
@@ -261,6 +262,28 @@ class FarmPainter extends CustomPainter {
     if (!view.visiting) _tutArrow(c, iso, t);
     _floats(c, iso, t);
     _weather(c, (Offset.zero & size).intersect(c.getLocalClipBounds()), t);
+  }
+
+  /// A little wooden plaque with gold stars at the front corner of an
+  /// upgraded workshop or pen.
+  void _levelStars(Canvas c, Iso iso, Obj o) {
+    final k = farm.workLevel(o);
+    if (k == 0) return;
+    final at = iso.p(o.x + o.w.toDouble(), o.y + o.h.toDouble()) - const Offset(0, 7);
+    final r = RRect.fromRectAndRadius(Rect.fromCenter(center: at, width: 6 + k * 8.0, height: 11), const Radius.circular(4));
+    c.drawRRect(r, Paint()..color = const Color(0xFF6B4423));
+    c.drawRRect(r,
+        Paint()
+          ..color = const Color(0xFF3E2712)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1);
+    for (var i = 0; i < k; i++) {
+      final m = at + Offset((i - (k - 1) / 2) * 8, 0);
+      fillPoly(c, [
+        for (var j = 0; j < 10; j++)
+          m + Offset(math.sin(j * math.pi / 5), -math.cos(j * math.pi / 5)) * (j.isEven ? 4.0 : 1.8),
+      ], const Color(0xFFFFD54F));
+    }
   }
 
   /// Bouncing arrow over what the tutorial asks the player to tap.
@@ -379,7 +402,7 @@ class FarmPainter extends CustomPainter {
       final j = o.jobs.firstWhere((j) => j.end > now, orElse: () => o.jobs.last);
       final i = o.jobs.indexOf(j);
       end = j.end;
-      start = i == 0 ? end - farm.recipeMs(recipes[j.recipe]!) : o.jobs[i - 1].end;
+      start = i == 0 ? end - farm.recipeMs(recipes[j.recipe]!, o) : o.jobs[i - 1].end;
     }
     if (end == 0) return;
     final now = farm.now();

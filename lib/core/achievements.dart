@@ -53,6 +53,12 @@ final achievements = <AchDef>[
   AchDef('truck', '🚚', 'Chành hàng lên phố', 'Xếp đầy chuyến hàng lên phố', [5, 30, 100], (f) => _s(f, 'truck'),
       coins: [1000, 5000, 20000], xp: [100, 400, 1500]),
   AchDef('contest', '🏅', 'Nhà nông kỷ lục', 'Có hàng dự thi nông sản', [5, 40, 200], (f) => _s(f, 'contest_entry')),
+  AchDef('workshop', '🛠️', 'Ông chủ xưởng', 'Nâng cấp xưởng, chuồng', [5, 20, 50], (f) => _s(f, 'work_up'),
+      coins: [2000, 10000, 40000], xp: [200, 800, 3000]),
+  AchDef('ocop', '🎖️', 'Đặc sản OCOP', 'Nông sản đạt 5 sao', [3, 20, 60], (f) => f.ocopTop,
+      coins: [5000, 25000, 100000], xp: [300, 1500, 5000]),
+  AchDef('bond', '❤️', 'Tình làng nghĩa xóm', 'Trái tim thân thiết với bà con', [12, 30, 60], (f) => f.bondTotal,
+      coins: [2000, 10000, 40000], xp: [200, 800, 3000]),
   AchDef('kite', '🪁', 'Tuổi thơ cánh diều', 'Bắt cánh diều', [5, 40, 150], (f) => _s(f, 'kite')),
 ];
 

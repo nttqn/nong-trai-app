@@ -67,6 +67,20 @@ Game miễn phí, chơi trọn vẹn không cần nạp. Có quảng cáo; nhi�
 
 Hỗ trợ: trungsmail@gmail.com
 
+## Có gì mới (bản 1.14.0, ≤ 500 ký tự)
+❤️ Tình làng nghĩa xóm: thân với 12 bà con, nghe 60 mẩu chuyện làng, đón khách ghé nhà mỗi ngày
+🤝 Đủ 3 tim, bà con giúp nhà mình lâu dài
+🎖️ Nông sản OCOP: làm nhiều thì lên sao, bán đắt hơn, làm nhanh hơn
+⭐ Nâng cấp xưởng, chuồng 5 cấp: nhanh hơn, thêm ô chờ, thêm con, sản phẩm vàng
+🏆 Thêm thành tựu mới
+
+## Có gì mới (bản 1.13.0, ≤ 500 ký tự)
+🚚 Chuyến hàng lên phố mỗi ngày
+🏅 Hội thi nông sản mỗi tuần
+✨ Giờ hoàng đạo, 🪁 thả diều
+📱 Màn hình gọn hơn, thêm thành tựu
+⏰ Chỉnh giờ điện thoại không còn tác dụng
+
 ## Có gì mới (bản 1.12.0, ≤ 500 ký tự)
 🏛️ 6 công trình nông thôn mới từ cấp 20:
 💧 Trạm cấp nước sạch: ao cá nhanh hơn
@@ -132,6 +146,20 @@ Cảnh đêm dịu mắt hơn: làng không còn tối sẫm, vẫn giữ trăng
 
 ## Có gì mới (bản 1.0.0)
 Phiên bản đầu tiên: ruộng lúa, vườn rau, chuồng trại, ao cá, làng nghề, công trình nông thôn mới, hàng xóm và chợ phiên. Lịch âm với mùa vụ và 7 lễ hội, sân phơi thóc, album Ký ức làng quê.
+
+## What's new (1.14.0, en-US)
+❤️ Village ties: befriend 12 villagers, hear 60 village stories, welcome a caller every day
+🤝 At 3 hearts, a villager helps your farm for good
+🎖️ OCOP stars: the more you make of a product, the better it sells and the faster it is made
+⭐ Upgrade workshops and pens to level 5: faster, longer queues, more animals, golden produce
+🏆 New achievements
+
+## What's new (1.13.0, en-US)
+🚚 A daily truck to the city
+🏅 Weekly harvest contest
+✨ Lucky hours, 🪁 kite catching
+📱 Cleaner screen, more achievements
+⏰ Changing the phone clock no longer speeds up the farm
 
 ## What's new (1.12.0, en-US)
 🏛️ 6 new village projects from level 20:

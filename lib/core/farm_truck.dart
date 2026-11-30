@@ -57,7 +57,7 @@ extension FarmTruck on Farm {
       final base = p < 10 ? 10 : p < 30 ? 6 : p < 90 ? 4 : p < 200 ? 3 : 2;
       final q = base + rng.nextInt(base);
       final value = p * q;
-      final pay = (value * (1.6 + rng.nextDouble() * .3) * (1 + orderBonus)).round();
+      final pay = (worth(id) * q * (1.6 + rng.nextDouble() * .3) * (1 + orderBonus)).round();
       truck.add(Order(nextId++, 'Xe hàng', {id: q}, pay, math.max(3, (value / 5).round())));
     }
     _changed();

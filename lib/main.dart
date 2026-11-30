@@ -85,6 +85,8 @@ class _BootState extends State<_Boot> {
             f.rollWeek();
             f.weekPts = int.parse(q['weekpts']!);
           }
+          // ?ties=1: upgraded workshops, hearts and OCOP stars
+          if (q['ties'] != null) demoTies(f);
           // ?paid=1: every pack bought, the Hầm chứa placed near (fx, fy)
           if (q['paid'] != null) {
             f.grantPaid(skuStarter);

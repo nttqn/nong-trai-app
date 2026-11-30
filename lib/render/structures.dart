@@ -371,7 +371,7 @@ void _penAnimals(Canvas c, Iso iso, Farm farm, Obj o, AnimalDef a, double t) {
   if (a.id == 'tamto') {
     // silkworms nibbling on the trays (they do not wander or sleep)
     for (var i = 0; i < n; i++) {
-      final p = iso.p(x + .75 + (i % 2) * .7, y + .75 + (i ~/ 2) * .6) + const Offset(0, -8);
+      final p = iso.p(x + .75 + (i % 2) * .7, y + .75 + (i ~/ 2) * (n > 4 ? .42 : .6)) + const Offset(0, -8);
       for (var k = 0; k < 3; k++) {
         final w = p + Offset(-5 + k * 5.0, (k % 2) * 1.5 - .5);
         final wig = math.sin(t * 2 + i + k) * .8;

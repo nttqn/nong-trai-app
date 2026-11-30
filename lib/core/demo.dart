@@ -2,6 +2,7 @@
 
 import 'dart:math' as math;
 
+import 'bond.dart';
 import 'calendar.dart';
 import 'defs.dart';
 import 'farm.dart';
@@ -206,6 +207,27 @@ Farm demoFarm(int stage, {int house = -1}) {
   f.xp = 40;
   f.fx.clear();
   return f;
+}
+
+/// Upgraded workshops and pens, hearts with the villagers and OCOP stars
+/// (?ties on web demos).
+void demoTies(Farm f) {
+  var i = 0;
+  for (final o in f.objs) {
+    if (f.canLevel(o)) o.level = i++ % 5;
+  }
+  for (final v in villagerList) {
+    f.bond[v.id] = const [460, 250, 120, 60, 15, 4][i++ % 6];
+    f.bondGot[v.id] = math.max(0, f.bondHearts(v) - (i.isEven ? 1 : 0));
+  }
+  var k = 0;
+  for (final e in ocopItems.entries) {
+    final s = k++ % 7;
+    f.stats['made:${e.key}'] = s == 0 ? 0 : (s > 5 ? e.value.$2[4] : (e.value.$2[s - 1] * 1.3).round());
+    f.ocop[e.key] = math.max(0, f.ocopStars(e.key) - (k % 9 == 0 ? 1 : 0));
+  }
+  f.callerDay = 0;
+  f.fx.clear();
 }
 
 /// Every festival gift placed near the house (?fest on web demos).

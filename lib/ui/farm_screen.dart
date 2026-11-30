@@ -30,6 +30,8 @@ import '../services/game_time.dart';
 import '../services/sound.dart';
 import '../core/memories.dart';
 import 'album_sheet.dart';
+import 'bond_sheet.dart';
+import 'ocop_sheet.dart';
 import 'calendar_sheet.dart';
 import 'chat_sheet.dart';
 import 'cloud_tile.dart';
@@ -107,6 +109,10 @@ class _FarmScreenState extends State<FarmScreen>
             _openTruck();
           case 'contest':
             _openContest();
+          case 'bond':
+            _openBond();
+          case 'ocop':
+            _openOcop();
           case 'more':
             _openMore();
           case 'calendar':
@@ -186,6 +192,7 @@ class _FarmScreenState extends State<FarmScreen>
       _traderNotice();
       _luckyNotice();
       _festivalNotice();
+      _bondNotice();
       _memoryCard();
       if (mounted) setState(() {});
     });
@@ -937,6 +944,9 @@ class _FarmScreenState extends State<FarmScreen>
             '• Sự kiện tuần (từ cấp 3, nút cạnh 🛍️): mỗi tuần một chủ đề, đủ điểm thì nhận quà, mốc cuối tặng đồ trang trí riêng. Thứ Hai đổi chủ đề.\n'
             '• 🎣 Câu cá (từ cấp 3): chạm vào dòng sông. Phao chìm thì giật cần, rồi chạm khi kim nằm trong vạch xanh.\n'
             '• ⛵ Thương lái (từ cấp 5): giờ chẵn ghe cập bến đầu cầu, neo một tiếng, mua hàng giá cao hơn chợ. Chạm vào ghe để bán.\n'
+            '• ❤️ Bà con (từ cấp 4): giao đơn, biếu món họ thích, đón khách ghé nhà để thêm thân thiết. Đủ tim được nghe chuyện, nhận quà; từ 3 tim bà con giúp nhà mình lâu dài.\n'
+            '• 🎖️ OCOP (từ cấp 6): làm nhiều một món thì món đó lên sao, mỗi sao bán đắt hơn 2% và làm nhanh hơn 1%.\n'
+            '• ⭐ Từ cấp 10 nâng cấp được xưởng và chuồng (chạm vào xưởng, chuồng để xem).\n'
             '• 📨 Mời bạn bè (đầu menu này), 📤 Khoe khi lên cấp, nút chia sẻ ở thành tựu: gửi ảnh nông trại kèm link tải game.\n'
             '• Kéo hai ngón để phóng to/thu nhỏ bản đồ.\n'
             '• Đăng nhập Google để lưu nông trại lên mây, đổi máy không mất.',
@@ -1232,6 +1242,8 @@ class _FarmScreenState extends State<FarmScreen>
             _badged(_side('', _openMore, child: const Icon(Icons.apps_rounded, color: brown, size: 22)), _moreBadge, max: 9),
             _side('🛍️', _openPaidShop),
             if (farm.weekOpen) _badged(_side(farm.weekTheme.icon, _openWeek), farm.weekReady),
+            // someone at the door, or a story to hear
+            if (farm.bondBadge > 0) _badged(_side('👋', _openBond), farm.bondBadge),
             if (farm.traderHere) _badged(_side('⛵', _openTrader), farm.traderReady),
             // the truck only while a crate can be loaded; else under Thêm
             if (farm.truckReady > 0) _badged(_side('🚚', _openTruck), farm.truckReady),
@@ -1242,7 +1254,7 @@ class _FarmScreenState extends State<FarmScreen>
   }
 
   int get _moreBadge =>
-      farm.memNewCount + farm.achReadyCount + (farm.level >= FarmRiver.riverLevel && farm.riverCasts > 0 ? 1 : 0);
+      farm.memNewCount + farm.achReadyCount + farm.ocopReady + (farm.level >= FarmRiver.riverLevel && farm.riverCasts > 0 ? 1 : 0);
 
   Widget _side(String icon, VoidCallback onTap, {Widget? child}) => Padding(
         padding: const EdgeInsets.only(bottom: 6),
@@ -1289,6 +1301,10 @@ class _FarmScreenState extends State<FarmScreen>
                   () => go(c, _openTruck), badge: farm.truckReady),
               _moreTile(farm.contestOpen ? farm.contest.icon : '🔒',
                   farm.contestOpen ? 'Hội thi' : 'Hội thi · cấp ${FarmContest.contestLevel}', () => go(c, _openContest)),
+              _moreTile(farm.bondOpen ? '❤️' : '🔒', farm.bondOpen ? 'Bà con' : 'Bà con · cấp ${FarmBond.openLevel}',
+                  () => go(c, _openBond), badge: farm.bondBadge),
+              _moreTile(farm.ocopOpen ? '🎖️' : '🔒', farm.ocopOpen ? 'OCOP' : 'OCOP · cấp ${FarmOcop.openLevel}',
+                  () => go(c, _openOcop), badge: farm.ocopReady),
               _moreTile('📖', 'Kỷ niệm', () => go(c, _openAlbum), badge: farm.memNewCount),
               _moreTile('🏅', 'Thành tựu', () => go(c, _openAchievements), badge: farm.achReadyCount),
               _moreTile('🏆', 'Xếp hạng', () => go(c, _openLeaderboard)),
@@ -1458,6 +1474,54 @@ class _FarmScreenState extends State<FarmScreen>
     showFarmSheet(context, (_) => TruckSheet(farm, _report), height: .82).then((_) {
       if (mounted) setState(() {});
     });
+  }
+
+  void _openBond() {
+    if (!farm.bondOpen) {
+      _report('Tình làng nghĩa xóm mở ở cấp ${FarmBond.openLevel}');
+      return;
+    }
+    SoundService.instance.play('tap');
+    _select(null);
+    showFarmSheet(context, (_) => BondSheet(farm, _report), height: .86).then((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  void _openOcop() {
+    if (!farm.ocopOpen) {
+      _report('Nông sản OCOP mở ở cấp ${FarmOcop.openLevel}');
+      return;
+    }
+    SoundService.instance.play('tap');
+    _select(null);
+    showFarmSheet(context, (_) => OcopSheet(farm, _report), height: .86).then((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  // a heart or an OCOP star just earned, and once a day: someone at the door
+  int _callerSaid = 0;
+  void _bondNotice() {
+    if (_toast != null || farm.tutStep != null) return;
+    final fresh = farm.bondFresh.isNotEmpty ? farm.bondFresh : farm.ocopFresh;
+    if (fresh.isNotEmpty) {
+      if (farm.bondFresh.isNotEmpty) {
+        farm.bondFresh = '';
+      } else {
+        farm.ocopFresh = '';
+      }
+      SoundService.instance.play('quest');
+      _say(fresh);
+      return;
+    }
+    if (kIsWeb && Uri.base.queryParameters['shot'] != null) return;
+    final d = Farm.dayKey(farm.now());
+    if (d == _callerSaid) return;
+    final c = farm.caller;
+    if (c == null) return;
+    _callerSaid = d;
+    _say('👋 ${c.v.name} ghé nhà chơi! Chạm 👋 để ra đón');
   }
 
   void _openContest() {

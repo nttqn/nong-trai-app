@@ -4,6 +4,7 @@
 import 'dart:math' as math;
 
 import 'achievements.dart';
+import 'bond.dart';
 import 'calendar.dart';
 import 'clock.dart';
 import 'daynight.dart';
@@ -22,6 +23,9 @@ part 'farm_trader.dart';
 part 'farm_truck.dart';
 part 'farm_contest.dart';
 part 'farm_luck.dart';
+part 'farm_workshop.dart';
+part 'farm_ocop.dart';
+part 'farm_bond.dart';
 
 typedef NowFn = int Function();
 /// Game time (core/clock.dart): the phone's date and time setting can't move it.
@@ -170,6 +174,19 @@ class Farm {
   /// Thả diều (farm_luck.dart): the day, kites caught on it, and when the
   /// next may fly.
   int kiteDay = 0, kiteN = 0, kiteNext = 0;
+  /// Nông sản OCOP (farm_ocop.dart): stars whose reward was taken, and the
+  /// star just earned (not saved; the HUD says it once).
+  final Map<String, int> ocop = {};
+  String ocopFresh = '';
+  /// Tình làng nghĩa xóm (farm_bond.dart): points and stories heard per
+  /// villager, the day + who got a gift on it, the last day the caller was
+  /// seen to, and the heart just reached (not saved).
+  final Map<String, int> bond = {}, bondGot = {};
+  int bondDay = 0, callerDay = 0;
+  final List<String> bondGifts = [];
+  String bondFresh = '';
+  /// Rolls for golden produce and extra goods (tests replace it).
+  math.Random luck = math.Random();
   /// Coins the last fun catch sold for (not saved; the fishing sheet says it).
   int lastFunCoins = 0;
   /// Weekly leaderboards whose place prize is still to be looked up
@@ -216,6 +233,7 @@ class Farm {
     f._scatterObstacles();
     f.inv['thoc'] = 6;
     f.tut = 0;
+    f._ocopInit();
     f._fillOrders();
     return f;
   }
@@ -373,13 +391,13 @@ class Farm {
   /// A project's bonus (fraction): base × 1 / 1.5 / 2 by its level.
   double _pb(String id) => has(id) ? projectEffects[id]!.$2 / 100 * projectMult[projectLevel(id) - 1] : 0;
   double get _all => _pb('dinh_lang');
-  double get _bedSpeed => _pb('gieng') + _all;
-  double get _paddySpeed => _pb('tram_bom') + _all;
-  double get _factorySpeed => _pb('tram_dien') + _all;
-  double get _animalSpeed => _pb('tram_y_te') + _all;
-  double get _treeSpeed => _pb('khuyen_nong') + _all;
-  double get _fishSpeed => _pb('tram_nuoc') + _all;
-  double get xpBonus => _pb('cong_lang') + _pb('truong');
+  double get _bedSpeed => _pb('gieng') + _all + perk(Perk.bed);
+  double get _paddySpeed => _pb('tram_bom') + _all + perk(Perk.paddy);
+  double get _factorySpeed => _pb('tram_dien') + _all + perk(Perk.workshop);
+  double get _animalSpeed => _pb('tram_y_te') + _all + perk(Perk.animal);
+  double get _treeSpeed => _pb('khuyen_nong') + _all + perk(Perk.tree);
+  double get _fishSpeed => _pb('tram_nuoc') + _all + perk(Perk.pond);
+  double get xpBonus => _pb('cong_lang') + _pb('truong') + perk(Perk.xp);
 
   /// How much faster the village projects make each kind of work, for the
   /// "Đang được giảm" line of the projects sheet.
@@ -392,12 +410,12 @@ class Farm {
         ('Ao cá', _fishSpeed),
       ];
   double get orderBonus =>
-      _pb('duong_be_tong') + _pb('nha_van_hoa') + extraHouseCount * extraHouseOrderBonus + (cardActive ? cardOrderBonus : 0);
-  double get marketBonus => _pb('cho_que') + _pb('buu_dien');
+      _pb('duong_be_tong') + _pb('nha_van_hoa') + extraHouseCount * extraHouseOrderBonus + (cardActive ? cardOrderBonus : 0) + perk(Perk.order);
+  double get marketBonus => _pb('cho_que') + _pb('buu_dien') + perk(Perk.market);
   /// Hợp tác xã: the trader pays this much more.
-  double get traderBonus => _pb('htx');
+  double get traderBonus => _pb('htx') + perk(Perk.trader);
   /// Sân thể thao: the daily special orders pay this much more.
-  double get dailyBonus => _pb('san_bong');
+  double get dailyBonus => _pb('san_bong') + perk(Perk.daily);
 
   /// Scales today's undelivered special orders when [dailyBonus] changes
   /// (they were priced when the day rolled).
@@ -459,7 +477,7 @@ class Farm {
   /// weather (rain helps; a dry spell hurts fields without irrigation).
   int cropMs(CropDef c) {
     final ms = _dur(c.seconds, c.plot == Plot.paddy ? _paddySpeed : _bedSpeed);
-    return (ms * weatherCropMult(c) * (cropInSeason(c) ? 1 - seasonSpeed : 1) * (luckyNow ? 1 - FarmLuck.luckySpeed : 1))
+    return (ms * weatherCropMult(c) * (cropInSeason(c) ? 1 - seasonSpeed : 1) * (luckyNow ? 1 - FarmLuck.luckySpeed : 1) * _ocopTime(c.product))
         .round();
   }
 
@@ -471,10 +489,19 @@ class Farm {
         Weather.drought => has(c.plot == Plot.paddy ? 'tram_bom' : 'gieng') ? 1 : 1 + droughtSlow,
         Weather.sunny => 1,
       };
-  int animalMs(AnimalDef a) => _dur(a.seconds, _animalSpeed);
-  int fishMs(FishDef f) => _dur(f.seconds, _fishSpeed);
-  int treeMs(TreeDef t) => _dur(t.seconds, _treeSpeed);
-  int recipeMs(RecipeDef r) => _dur(r.seconds, _factorySpeed);
+  /// The building's own level (farm_workshop.dart) and the product's OCOP
+  /// stars come on top of the village's speed.
+  int animalMs(AnimalDef a, [Obj? pen]) => (_dur(a.seconds, _animalSpeed) *
+          (pen == null ? 1 : 1 - FarmWorkshop.penSpeed[workLevel(pen)]) *
+          _ocopTime(a.product))
+      .round();
+  int fishMs(FishDef f) => (_dur(f.seconds, _fishSpeed) * _ocopTime(f.product)).round();
+  int treeMs(TreeDef t) => (_dur(t.seconds, _treeSpeed) * _ocopTime(t.product)).round();
+  int recipeMs(RecipeDef r, [Obj? fac]) => (_dur(r.seconds, _factorySpeed) *
+          (fac == null ? 1 : 1 - FarmWorkshop.facSpeed[workLevel(fac)]) *
+          (r.building == 'lo_banh' || r.building == 'xuong_mut' ? 1 - perk(Perk.bakery) : 1) *
+          _ocopTime(r.product))
+      .round();
 
   // ---------------------------------------------------------------- economy
   int get houseLevel => house?.level ?? 0;
@@ -785,7 +812,7 @@ class Farm {
     final extra = c.bonus != null ? 1 : 0;
     final n = readyYield(f);
     if (!roomFor(n + extra)) return 'Kho đầy! Bán bớt hoặc nâng cấp nhà';
-    _gain(c.product, n);
+    _make(c.product, n);
     if (c.bonus != null) _gain(c.bonus!, 1);
     _stat('harvest:${c.id}');
     _snd('harvest');
@@ -821,7 +848,7 @@ class Farm {
     if (!isReady(o)) return null;
     final n = readyYield(o);
     if (!roomFor(n)) return 'Kho đầy!';
-    _gain(t.product, n);
+    _make(t.product, n);
     _snd('pick');
     addXp(t.xp);
     _fx(o, '+$n ${item(t.product).icon}', item: t.product);
@@ -837,7 +864,7 @@ class Farm {
   // ---------------------------------------------------------------- pens
   String? buyAnimal(Obj pen) {
     final a = animalForPen(pen.type)!;
-    if (pen.count >= a.maxCount) return 'Chuồng đã đầy';
+    if (pen.count >= penMax(pen)) return 'Chuồng đã đầy';
     if (coins < a.price) return 'Không đủ xu';
     coins -= a.price;
     pen.count++;
@@ -857,7 +884,7 @@ class Farm {
     }
     _spend({a.feed: pen.count});
     pen.start = now();
-    pen.end = pen.start + animalMs(a);
+    pen.end = pen.start + animalMs(a, pen);
     _stat('feed:${a.id}');
     _snd('feed');
     _changed();
@@ -869,7 +896,13 @@ class Farm {
     if (!isReady(pen)) return null;
     final n = readyYield(pen);
     if (!roomFor(n)) return 'Kho đầy!';
-    _gain(a.product, n);
+    _make(a.product, n);
+    final (gold, goldCoins) = _rollGold(pen, a.product, n);
+    if (gold > 0) {
+      coins += goldCoins;
+      _stat('golden', gold);
+      fx.add(Fx(pen.x + pen.w / 2 - .5, pen.y + pen.h / 2 - .5, '🌟 +${fmtNum(goldCoins)} 🪙'));
+    }
     _snd(a.id);
     addXp(a.xp * pen.count);
     _fx(pen, '+$n ${item(a.product).icon}', item: a.product);
@@ -902,7 +935,7 @@ class Farm {
     final f = fishes[pond.crop]!;
     final n = readyYield(pond);
     if (!roomFor(n)) return 'Kho đầy!';
-    _gain(f.product, n);
+    _make(f.product, n);
     _snd('splash');
     addXp(f.xp);
     _fx(pond, '+$n ${item(f.product).icon}', item: f.product);
@@ -915,16 +948,14 @@ class Farm {
   }
 
   // ---------------------------------------------------------------- factories
-  static const queueMax = 3;
-
   String? startJob(Obj fac, String recipeId) {
     final r = recipes[recipeId]!;
     if (level < r.level) return 'Cần đạt cấp ${r.level}';
-    if (fac.jobs.length >= queueMax) return 'Hàng chờ đã đầy';
+    if (fac.jobs.length >= queueMax(fac)) return 'Hàng chờ đã đầy';
     if (!_spend(r.inputs)) return 'Thiếu nguyên liệu';
     final t = now();
     final begin = fac.jobs.isEmpty ? t : math.max(t, fac.jobs.last.end);
-    fac.jobs.add(Job(recipeId, begin + recipeMs(r)));
+    fac.jobs.add(Job(recipeId, begin + recipeMs(r, fac)));
     _snd('work');
     _changed();
     return null;
@@ -943,10 +974,13 @@ class Farm {
         break;
       }
       fac.jobs.removeAt(0);
-      _gain(r.product, r.out);
+      // a better workshop sometimes makes one more (if it fits)
+      final more = luck.nextDouble() < FarmWorkshop.facExtra[workLevel(fac)] && roomFor(r.out + 1);
+      final out = r.out + (more ? 1 : 0);
+      _make(r.product, out);
       addXp(r.xp);
-      _fx(fac, '+${r.out} ${item(r.product).icon}', item: r.product);
-      _weekAdd(WeekKind.craft, r.out);
+      _fx(fac, '${more ? '🌟 ' : ''}+$out ${item(r.product).icon}', item: r.product);
+      _weekAdd(WeekKind.craft, out);
       got++;
     }
     if (got > 0) {
@@ -1022,7 +1056,7 @@ class Farm {
   }
 
   // ---------------------------------------------------------------- market
-  int sellPrice(String id) => (item(id).price * (1 + marketBonus)).round();
+  int sellPrice(String id) => (worth(id) * (1 + marketBonus)).round();
 
   String? sell(String id, int n) {
     if (countOf(id) < n || n <= 0) return 'Không đủ hàng';
@@ -1076,14 +1110,16 @@ class Farm {
     }
     final need = <String, int>{};
     var value = 0;
+    var worthSum = 0.0; // with OCOP stars: what is paid; xp goes by the plain price
     for (final id in pick) {
       final p = item(id).price;
       final maxQ = p < 10 ? 6 : p < 30 ? 4 : p < 90 ? 3 : 2;
       final q = 1 + rng.nextInt(maxQ);
       need[id] = q;
       value += p * q;
+      worthSum += worth(id) * q;
     }
-    final coins = (value * (1.45 + rng.nextDouble() * 0.4) * (1 + orderBonus)).round();
+    final coins = (worthSum * (1.45 + rng.nextDouble() * 0.4) * (1 + orderBonus)).round();
     final xpGain = math.max(2, (value / 6).round());
     return Order(nextId++, villagers[rng.nextInt(villagers.length)], need, coins, xpGain);
   }
@@ -1343,15 +1379,17 @@ class Farm {
     }
     final need = <String, int>{};
     var value = 0;
+    var worthSum = 0.0;
     for (final id in pick) {
       final p = item(id).price;
       final base = p < 10 ? 8 : p < 30 ? 6 : p < 90 ? 4 : p < 200 ? 3 : 2;
       final q = base + rng.nextInt(base) + tier;
       need[id] = q;
       value += p * q;
+      worthSum += worth(id) * q;
     }
     // festival orders (goods given) don't get the sports ground's bonus
-    final coins = (value * (2.1 + tier * .3) * (1 + orderBonus + (goods == null ? dailyBonus : 0)) * pay).round();
+    final coins = (worthSum * (2.1 + tier * .3) * (1 + orderBonus + (goods == null ? dailyBonus : 0)) * pay).round();
     final xpGain = math.max(5, (value / 4).round());
     return Order(nextId++, villagers[rng.nextInt(villagers.length)], need, coins, xpGain);
   }
@@ -1363,6 +1401,7 @@ class Farm {
     addXp(o.xp);
     o.waitUntil = -1;
     _stat('daily');
+    _bondOrder(o, special: true);
     _weekAdd(WeekKind.order, 3);
     _snd('cash');
     _ev('daily_delivered', {'count': stats['daily']!, 'level': level});
@@ -1411,6 +1450,7 @@ class Farm {
     coins += o.coins;
     addXp(o.xp);
     _stat('order');
+    _bondOrder(o);
     _weekAdd(WeekKind.order, 1);
     _ev('order_delivered', {'count': stats['order']!, 'level': level});
     _snd('cash');
@@ -1502,6 +1542,11 @@ class Farm {
         if (truckDay != 0) 'truck': {'d': truckDay, 'o': [for (final o in truck) o.toJson()]},
         if (contestWeek != 0) 'contest': [contestWeek, contestBest, contestDay, contestToday],
         if (kiteDay != 0 || kiteNext != 0) 'kite': [kiteDay, kiteN, kiteNext],
+        if (ocop.isNotEmpty) 'ocop': ocop,
+        'bond': {
+          'p': bond, 'g': bondGot, 'd': bondDay, 'c': callerDay,
+          if (bondGifts.isNotEmpty) 'l': bondGifts,
+        },
         if (yard.isNotEmpty)
           'yard': {'g': yard, 'd': yardDry, 't': yardT, 'w': yardWet, 'l': yardLost, 'c': yardCover},
       };
@@ -1658,6 +1703,22 @@ class Farm {
       }
     } catch (_) {
       // festival and drying yard state is never worth losing a farm over
+    }
+    try {
+      f._ocopInit();
+      f.ocop.addAll(Map<String, int>.from(j['ocop'] ?? const {}));
+      final bd = j['bond'] as Map?;
+      if (bd == null) {
+        f._bondInit();
+      } else {
+        f.bond.addAll(Map<String, int>.from(bd['p'] ?? const {}));
+        f.bondGot.addAll(Map<String, int>.from(bd['g'] ?? const {}));
+        f.bondDay = (bd['d'] as num?)?.toInt() ?? 0;
+        f.callerDay = (bd['c'] as num?)?.toInt() ?? 0;
+        f.bondGifts.addAll([for (final x in (bd['l'] as List? ?? const [])) '$x']);
+      }
+    } catch (_) {
+      // stars and hearts must not lose a farm either
     }
     f._occ = null;
     try {

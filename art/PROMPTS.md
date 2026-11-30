@@ -502,3 +502,26 @@ Một đánh giá 4★ chê người dân vẽ bằng code (nhất là người 
 | Tên file | Lời nhắc riêng |
 |---|---|
 | `vua_lua` | A traditional Vietnamese raised rice granary (vựa lúa) on a 2x2 tile base: a dark wooden floor on short stilts resting on flat stones, inside it a huge round woven-bamboo rice bin (cót) heaped with golden paddy, a thick golden thatched hip roof on four wooden corner posts, a small bamboo ladder at the front, jute rice sacks and a round winnowing basket beside it. Bigger and richer-looking than the cellar (premium building). |
+
+## Đợt 20 — chân dung 12 bà con (mục Bà con)
+
+✅ Đã có đủ 12 ảnh (30/11/2026). Đây là **chân dung**, không phải vật isometric: không dùng đoạn PHONG CÁCH ở trên, thay bằng đoạn này, dán ảnh `nguoi_*` đã có làm ảnh mẫu nét vẽ:
+
+```
+Cute colorful casual mobile farm game character portrait, head and shoulders, facing the viewer with a slight three-quarter turn, soft cel shading, clean dark-brown outlines, warm sunny light, rural northern Vietnam, friendly expression, the head fills about two thirds of a square picture, centered, isolated on a plain white background (transparent if possible), no text, no border, no frame.
+```
+
+| Tên file | Lời nhắc riêng |
+|---|---|
+| `nv_ba_tu` | A kind grandmother about 70, grey hair in a bun with a brown velvet headscarf, wrinkled smiling eyes, dark brown áo bà ba, a smudge of flour on her cheek. |
+| `nv_ong_sau` | An old fisherman about 75, tanned, short white beard, faded blue shirt, a conical nón lá pushed back, a fishing net over one shoulder. |
+| `nv_co_lan` | A cheerful market woman about 35, black hair tied low, floral-print blouse, checkered scarf around the neck. |
+| `nv_chu_bay` | A sturdy carpenter about 45, short black hair, moustache, grey work shirt with rolled sleeves, a pencil behind his ear. |
+| `nv_anh_hai` | A strong young farmer about 25, sunburnt, short messy hair, faded green shirt, a bright grin, a blade of straw between his teeth. |
+| `nv_chi_ba` | A gentle young woman about 24, long black hair in one plait over the shoulder, pale pink áo bà ba, nón lá hanging at her back. |
+| `nv_bac_nam` | A dignified old orchard keeper about 68, white hair, long thin white beard, dark brown traditional shirt, holding a ripe pomelo near his chest. |
+| `nv_thay_minh` | A village teacher about 50, neat greying hair, round glasses, white shirt with a pen in the pocket, warm patient smile. |
+| `nv_co_hoa` | A veterinary worker about 30, hair in a ponytail, light-green work coat, stethoscope around the neck, holding a fluffy yellow chick. |
+| `nv_truong_thon` | A village head about 58, side-parted greying hair, dark jacket over a white shirt, holding an old hand loudspeaker, earnest smile. |
+| `nv_be_na` | A lively girl about 8, two pigtails with red ribbons, missing one front tooth, yellow T-shirt, big laugh. |
+| `nv_chu_tam` | A ferryman about 48, full black beard, tanned, worn indigo shirt, checkered khăn rằn scarf, calm half smile. |

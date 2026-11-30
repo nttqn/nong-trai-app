@@ -89,7 +89,7 @@ class ObjPanel extends StatelessWidget {
     if (o.def.kind == BKind.house) return houseLevels[o.level].name;
     if (o.def.kind == BKind.storage) return warehouseLevels[o.level].name;
     if (paidStores.containsKey(o.type)) return paidStoreLevel(o).name;
-    if (o.def.kind == BKind.pen) return '${o.def.name} (${o.count}/${animalForPen(o.type)!.maxCount})';
+    if (o.def.kind == BKind.pen) return '${o.def.name} (${o.count}/${farm.penMax(o)})';
     return o.def.name;
   }
 
@@ -117,6 +117,7 @@ class ObjPanel extends StatelessWidget {
     if (o.def.kind == BKind.pen && o.count > 0) lose.add('${o.count} con ${animalForPen(o.type)!.name.toLowerCase()}');
     if (o.def.kind == BKind.pond && o.crop != null) lose.add('mẻ cá đang nuôi');
     if (o.def.kind == BKind.pen && o.end != 0) lose.add('sản phẩm đang làm');
+    if (farm.workLevel(o) > 0) lose.add('cấp ${farm.workLevel(o) + 1} đã nâng');
     return lose.isEmpty ? 'Không được hoàn lại xu.' : 'Mất luôn ${lose.join(', ')}. Không được hoàn lại xu.';
   }
 
@@ -255,8 +256,8 @@ class ObjPanel extends StatelessWidget {
         Text('Chuồng còn trống. Mua ${an.name.toLowerCase()} về nuôi nhé!',
             style: const TextStyle(color: brownLight)),
       if (!producing && o.count > 0)
-        Text('Cho ăn ${o.count} $feedName → ${o.count} ${item(an.product).name} sau ${fmtSecs(farm.animalMs(an) ~/ 1000)}'
-            '${speedNote(farm.animalMs(an), an.seconds)}',
+        Text('Cho ăn ${o.count} $feedName → ${o.count} ${item(an.product).name} sau ${fmtSecs(farm.animalMs(an, o) ~/ 1000)}'
+            '${speedNote(farm.animalMs(an, o), an.seconds)}',
             style: const TextStyle(color: brown, fontWeight: FontWeight.w600)),
       const SizedBox(height: 8),
       Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
@@ -264,11 +265,12 @@ class ObjPanel extends StatelessWidget {
             dense: true,
             color: gold,
             leading: Coin(an.price, size: 11.5, color: Colors.white),
-            onTap: o.count < an.maxCount ? () => _do(farm.buyAnimal(o)) : null),
+            onTap: o.count < farm.penMax(o) ? () => _do(farm.buyAnimal(o)) : null),
         if (!producing)
           PillButton('Cho ăn (${farm.countOf(an.feed)})',
               dense: true, leading: ItemGlyph(an.feed, size: 18), onTap: o.count > 0 ? () => _do(farm.feed(o)) : null),
       ]),
+      _workRow(),
     ]);
   }
 
@@ -324,18 +326,18 @@ class ObjPanel extends StatelessWidget {
     final ready = farm.readyJobs(o);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
-        Text('Hàng chờ ${o.jobs.length}/${Farm.queueMax}',
+        Text('Hàng chờ ${o.jobs.length}/${farm.queueMax(o)}',
             style: const TextStyle(fontWeight: FontWeight.w700, color: brown)),
         const SizedBox(width: 8),
-        for (final j in o.jobs)
-          Padding(
-            padding: const EdgeInsets.only(right: 4),
-            child: Opacity(
-              opacity: farm.now() >= j.end ? 1 : .45,
-              child: ItemIcon(recipes[j.recipe]!.product, size: 26),
-            ),
-          ),
-        const Spacer(),
+        Expanded(
+          child: Wrap(spacing: 4, runSpacing: 2, children: [
+            for (final j in o.jobs)
+              Opacity(
+                opacity: farm.now() >= j.end ? 1 : .45,
+                child: ItemIcon(recipes[j.recipe]!.product, size: 26),
+              ),
+          ]),
+        ),
         if (ready > 0) PillButton('Lấy hàng ($ready)', dense: true, onTap: () => _do(farm.collectJobs(o))),
       ]),
       if (o.jobs.isNotEmpty)
@@ -362,6 +364,7 @@ class ObjPanel extends StatelessWidget {
           for (final r in rs) _recipeCard(r),
         ]),
       ),
+      _workRow(),
     ]);
   }
 
@@ -392,10 +395,80 @@ class ObjPanel extends StatelessWidget {
             Wrap(children: [
               for (final e in r.inputs.entries) NeedChip(e.key, e.value, farm.countOf(e.key), size: 22),
             ]),
-          timeLabel(farm.recipeMs(r), r.seconds, size: 10.5),
+          timeLabel(farm.recipeMs(r, o), r.seconds, size: 10.5),
         ]),
       ),
     );
+  }
+
+  // ---------------------------------------------------------------- levels
+  /// "⭐ Cấp 2/5 ..." with the upgrade button, for workshops and pens.
+  Widget _workRow() {
+    if (farm.level < FarmWorkshop.openLevel) return const SizedBox.shrink();
+    final k = farm.workLevel(o);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('${'⭐' * k}${k > 0 ? ' ' : ''}Cấp ${k + 1}/${FarmWorkshop.maxLevel + 1}',
+                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w900, color: brown)),
+            Text(FarmWorkshop.effect(o.def.kind, k), style: const TextStyle(fontSize: 11.5, color: brownLight)),
+          ]),
+        ),
+        const SizedBox(width: 6),
+        if (k < FarmWorkshop.maxLevel)
+          Builder(
+            builder: (c) => PillButton('Nâng cấp',
+                dense: true, color: const Color(0xFF8D6E3F), onTap: () => _askUpgrade(c)),
+          )
+        else
+          const Text('🏆 Tối đa', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: greenDark)),
+      ]),
+    );
+  }
+
+  Future<void> _askUpgrade(BuildContext context) async {
+    final u = farm.nextWork(o);
+    if (u == null) return;
+    final k = farm.workLevel(o);
+    final err = farm.canUpgradeWork(o);
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: cream,
+        title: Text('${o.def.name} lên cấp ${k + 2}', style: const TextStyle(fontWeight: FontWeight.w900, color: brown)),
+        content: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Hiện tại: ${FarmWorkshop.effect(o.def.kind, k)}', style: const TextStyle(color: brownLight, fontSize: 13)),
+            const SizedBox(height: 4),
+            Text('Lên cấp: ${FarmWorkshop.effect(o.def.kind, k + 1)}',
+                style: const TextStyle(color: greenDark, fontWeight: FontWeight.w800, fontSize: 13)),
+            if (o.def.kind == BKind.pen)
+              const Padding(
+                padding: EdgeInsets.only(top: 4),
+                child: Text('Sản phẩm vàng được mua ngay với giá gấp ${FarmWorkshop.goldPay}, ngoài sản phẩm thường.',
+                    style: TextStyle(color: brownLight, fontSize: 12)),
+              ),
+            const SizedBox(height: 10),
+            Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 10, runSpacing: 6, children: [
+              Coin(u.coins, size: 15, color: farm.coins >= u.coins ? brown : red),
+              for (final e in u.goods.entries) NeedChip(e.key, e.value, farm.countOf(e.key), size: 36),
+            ]),
+            if (err != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(err, style: const TextStyle(color: red, fontWeight: FontWeight.w800)),
+              ),
+          ]),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Để sau')),
+          PillButton('Nâng cấp', onTap: err == null ? () => Navigator.pop(c, true) : null),
+        ],
+      ),
+    );
+    if (yes == true) _do(farm.upgradeWork(o), ok: '⭐ ${o.def.name} lên cấp ${k + 2}!');
   }
 
   // ---------------------------------------------------------------- house

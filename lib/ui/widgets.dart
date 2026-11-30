@@ -142,6 +142,19 @@ class SheetHeader extends StatelessWidget {
       );
 }
 
+/// OCOP stars: the earned ones gold, the rest grey.
+class OcopStars extends StatelessWidget {
+  final int n;
+  final double size;
+  final bool all;
+  const OcopStars(this.n, {super.key, this.size = 12, this.all = false});
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        for (var i = 0; i < (all ? 5 : n); i++)
+          Icon(Icons.star_rounded, size: size + 2, color: i < n ? const Color(0xFFF2A900) : const Color(0xFFD8CBB0)),
+      ]);
+}
+
 Future<T?> showFarmSheet<T>(BuildContext context, Widget Function(BuildContext) builder,
     {double height = .72}) {
   return showModalBottomSheet<T>(

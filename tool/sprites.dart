@@ -63,6 +63,7 @@ int maxWidthFor(String key) {
   if (animals.contains(key) || animals.any((a) => key == '${a}_an' || key == '${a}_nam')) return 160;
   if (key.startsWith('nguoi_') || key.startsWith('tre_') || key == 'be_thoi_sao') return 160; // villagers walking about
   if (key == 'thuyen_cheo') return 256; // the river sampan with its boatman
+  if (key.startsWith('nv_')) return 256; // villagers' portraits (Bà con)
   if (key.startsWith('item_') || key == 'cho_thuc' || key == 'cho_ngu') return 128;
   if (key == 'ho_sen') return 768; // one picture for the whole lake
   if (key.startsWith('cau_') || key.startsWith('san_phoi') || key == 'cay_du') return 400;
@@ -118,7 +119,7 @@ void main(List<String> args) {
       im = img.copyResize(im, width: maxWidth, interpolation: img.Interpolation.cubic);
     }
     File('${out.path}/$key.png').writeAsBytesSync(img.encodePng(im, level: 9));
-    final note = expected.contains(key) || optional.contains(key) || key.startsWith('item_') || key.startsWith('dat_') || ground.contains(key) ? '' : '   (tên lạ — kiểm tra lại tên file?)';
+    final note = expected.contains(key) || optional.contains(key) || key.startsWith('item_') || key.startsWith('nv_') || key.startsWith('dat_') || ground.contains(key) ? '' : '   (tên lạ — kiểm tra lại tên file?)';
     print('ok $key  ${im.width}x${im.height}  ${hadAlpha ? 'nền trong suốt sẵn' : 'đã xóa nền'}$note');
   }
   final have = out.listSync().map((e) => e.uri.pathSegments.last).where((n) => n.endsWith('.png')).map((n) => n.substring(0, n.length - 4)).toSet();
