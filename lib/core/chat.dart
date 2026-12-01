@@ -6,8 +6,8 @@ const int chatMaxLen = 120;
 /// The newest this many messages are shown.
 const int chatShown = 100;
 
-/// One message per player per this long.
-const Duration chatCooldown = Duration(minutes: 2);
+/// One message per player per this long (2 minutes until 1.15).
+const Duration chatCooldown = Duration(seconds: 20);
 
 /// Older messages may be swept by any sender.
 const Duration chatKeep = Duration(days: 3);

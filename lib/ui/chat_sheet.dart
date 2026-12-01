@@ -114,7 +114,7 @@ class _ChatSheetState extends State<ChatSheet> {
         content: SingleChildScrollView(
           child: Text(
             '• Mọi người chơi đều đọc được tin của bạn, kèm tên nông trại và cấp.\n'
-            '• Mỗi người gửi một tin mỗi ${chatCooldown.inMinutes} phút, tối đa $chatMaxLen chữ.\n'
+            '• Mỗi người gửi một tin mỗi ${chatCooldown.inSeconds} giây, tối đa $chatMaxLen chữ.\n'
             '• Không chửi bới, xúc phạm, quấy rối, phân biệt, nội dung người lớn, lừa đảo, '
             'quảng cáo hay để lộ thông tin cá nhân. Từ tục bị tự động che.\n'
             '• Chạm vào tin của người khác để Báo cáo hoặc Chặn. Tài khoản vi phạm sẽ bị cấm chat '

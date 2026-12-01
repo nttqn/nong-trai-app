@@ -67,6 +67,13 @@ Game miễn phí, chơi trọn vẹn không cần nạp. Có quảng cáo; nhi�
 
 Hỗ trợ: trungsmail@gmail.com
 
+## Có gì mới (bản 1.15.0, ≤ 500 ký tự)
+🍲 11 món chế biến mới: bánh khoai, bánh chuối, nộm rau muống, trứng vịt muối, nước ép dưa hấu, ruốc cá chép, chè bưởi, tôm chua, trà hoa cúc, vải sấy, long nhãn
+📋 Món trong xưởng xếp theo cấp mở khóa, dễ tìm hơn
+🗺️ Bản đồ có 3 mục: Đang chơi, Cùng cấp, Top; chạm tên trên bảng xếp hạng để ghé thăm
+💬 Kênh Thế Giới: chờ 20 giây giữa hai tin thay vì 2 phút
+Cảm ơn bà con đã góp ý!
+
 ## Có gì mới (bản 1.14.0, ≤ 500 ký tự)
 ❤️ Tình làng nghĩa xóm: thân với 12 bà con, nghe 60 mẩu chuyện làng, đón khách ghé nhà mỗi ngày
 🤝 Đủ 3 tim, bà con giúp nhà mình lâu dài
@@ -146,6 +153,13 @@ Cảnh đêm dịu mắt hơn: làng không còn tối sẫm, vẫn giữ trăng
 
 ## Có gì mới (bản 1.0.0)
 Phiên bản đầu tiên: ruộng lúa, vườn rau, chuồng trại, ao cá, làng nghề, công trình nông thôn mới, hàng xóm và chợ phiên. Lịch âm với mùa vụ và 7 lễ hội, sân phơi thóc, album Ký ức làng quê.
+
+## What's new (1.15.0, en-US)
+🍲 11 new dishes: sweet potato cakes, banana cakes, water spinach salad, salted duck eggs, watermelon juice, carp floss, pomelo sweet soup, pickled shrimp, chrysanthemum tea, dried lychees and dried longans
+📋 Workshop recipes are sorted by unlock level
+🗺️ The map has three tabs: Active, Same level and Top; tap a name on the leaderboard to visit
+💬 World Chat: 20 seconds between messages instead of 2 minutes
+Thank you for your feedback!
 
 ## What's new (1.14.0, en-US)
 ❤️ Village ties: befriend 12 villagers, hear 60 village stories, welcome a caller every day

@@ -86,6 +86,31 @@ void main() {
     }
   });
 
+  test('1.15: every product has a dish and every dish pays', () {
+    final used = {for (final r in recipes.values) ...r.inputs.keys};
+    final raw = {
+      for (final c in crops.values) c.product,
+      for (final t in trees.values) t.product,
+      for (final a in animals.values) a.product,
+      for (final f in fishes.values) f.product,
+    };
+    // fertiliser and silkworm feed are the only ones that are not for eating
+    expect(raw.difference(used), {'phan', 'la_dau'});
+    for (final id in newDishes) {
+      final r = recipes[id]!;
+      final cost = r.inputs.entries.fold(0, (a, e) => a + item(e.key).price * e.value);
+      expect(item(r.product).price / cost, inInclusiveRange(1.3, 1.65), reason: id);
+      expect(r.level, greaterThanOrEqualTo(bdef(r.building).level), reason: id);
+    }
+    // upgrades ask for the first recipe: it must not have moved
+    for (final e in {
+      'may_xay': 'gao', 'lo_banh': 'banhda', 'xuong_mia': 'nuocmia', 'xuong_ca': 'nuocmam',
+      'xuong_che': 'chekho', 'xuong_dau': 'dauphu', 'khung_cui': 'to', 'xuong_mut': 'mutcam',
+    }.entries) {
+      expect(recipesFor(e.key).first.id, e.value);
+    }
+  });
+
   test('every quest key is one the farm records', () {
     const prefixes = ['plant:', 'harvest:', 'build:', 'project:', 'project_lv:', 'buy:', 'feed:', 'get:', 'stock:'];
     const plain = {'clear', 'order', 'level', 'lot', 'house', 'fertilize', 'daily', 'project_up', 'dry'};

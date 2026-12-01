@@ -50,7 +50,7 @@ extension FarmWorkshop on Farm {
     // the dearest thing this workshop makes by then, for the last two levels
     var best = rs.first;
     for (final r in rs) {
-      if (r.level <= need && item(r.product).price > item(best.product).price) best = r;
+      if (!newDishes.contains(r.id) && r.level <= need && item(r.product).price > item(best.product).price) best = r;
     }
     return WorkUpgrade(need, coins, {
       rs.first.product: const [10, 20, 30, 40][k],

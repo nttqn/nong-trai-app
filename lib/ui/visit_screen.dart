@@ -17,6 +17,59 @@ import '../services/sound.dart';
 import 'market_ui.dart';
 import 'widgets.dart';
 
+/// Opens [uid]'s farm. Null once back from it, else why it would not open.
+/// Farms found by rank ([canSteal] false) can be seen and helped only: the
+/// top farms would be picked bare otherwise.
+Future<String?> openVisit(BuildContext context, Farm me, String uid, String name,
+    {String title = '', bool canSteal = true, VoidCallback? onLoaded}) async {
+  Farm? f;
+  String? err;
+  if (!Neighbors.instance.available) {
+    err = 'Đăng nhập để ghé thăm nông trại này.';
+  } else {
+    try {
+      f = await Neighbors.instance.load(uid);
+      if (f == null) err = 'Nông trại này chưa mở cửa đón khách.';
+    } catch (_) {
+      err = 'Không tải được nông trại, thử lại sau.';
+    }
+  }
+  onLoaded?.call();
+  final nb = f;
+  if (nb == null || !context.mounted) return err;
+  await Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => VisitScreen(
+          me: me, neighbor: nb, uid: uid, name: name, title: title.isEmpty ? nb.title : title, canSteal: canSteal),
+    ),
+  );
+  return null;
+}
+
+/// [openVisit] for a leaderboard row: waits behind a spinner, says why when
+/// it would not open.
+Future<void> visitFromBoard(BuildContext context, Farm me, String uid, String name) async {
+  SoundService.instance.play('tap');
+  final nav = Navigator.of(context, rootNavigator: true);
+  unawaited(showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => const PopScope(canPop: false, child: Center(child: CircularProgressIndicator(color: Colors.white))),
+  ));
+  final err = await openVisit(context, me, uid, name, canSteal: false, onLoaded: nav.pop);
+  if (err == null || !context.mounted) return;
+  await showDialog<void>(
+    context: context,
+    builder: (d) => AlertDialog(
+      backgroundColor: cream,
+      title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
+      content: Text(err, style: const TextStyle(color: brown)),
+      actions: [TextButton(onPressed: () => Navigator.pop(d), child: const Text('Đóng'))],
+    ),
+  );
+}
+
 class VisitScreen extends StatefulWidget {
   final Farm me, neighbor;
   final String uid, name;
@@ -25,7 +78,10 @@ class VisitScreen extends StatefulWidget {
 
   /// No server (dev screenshots): actions only change the screen.
   final bool offline;
-  const VisitScreen({super.key, required this.me, required this.neighbor, required this.uid, required this.name, this.title = '', this.offline = false});
+
+  /// Hái trộm allowed (not on farms found by rank).
+  final bool canSteal;
+  const VisitScreen({super.key, required this.me, required this.neighbor, required this.uid, required this.name, this.title = '', this.offline = false, this.canSteal = true});
   @override
   State<VisitScreen> createState() => _VisitScreenState();
 }
@@ -126,7 +182,7 @@ class _VisitScreenState extends State<VisitScreen> with SingleTickerProviderStat
 
   Future<void> _steal(Obj o) async {
     final product = nb.readyProduct(o);
-    if (product == null || _busy) return;
+    if (product == null || _busy || !widget.canSteal) return;
     if (!nb.canBeStolen(o)) return _say('Chỉ còn ít quá, để lại cho chủ nhà thôi!', error: true);
     if (me.visitCount(widget.uid, 'steal') >= Farm.stealLimit) {
       return _say('Hôm nay đã hái trộm nhà này đủ ${Farm.stealLimit} lần', error: true);
@@ -200,7 +256,7 @@ class _VisitScreenState extends State<VisitScreen> with SingleTickerProviderStat
                       if (achById(widget.title) != null)
                         Text('${achById(widget.title)!.icon} ${achById(widget.title)!.title}',
                             style: const TextStyle(color: Color(0xFFD84315), fontSize: 12, fontWeight: FontWeight.w900)),
-                      Text('Cấp ${nb.level} · 🤝 $helps/${Farm.helpLimit} · 🧺 $steals/${Farm.stealLimit} hôm nay',
+                      Text('Cấp ${nb.level} · 🤝 $helps/${Farm.helpLimit}${widget.canSteal ? ' · 🧺 $steals/${Farm.stealLimit}' : ''} hôm nay',
                           style: const TextStyle(color: brownLight, fontSize: 12.5, fontWeight: FontWeight.w700)),
                     ]),
                   ),
@@ -252,9 +308,11 @@ class _VisitScreenState extends State<VisitScreen> with SingleTickerProviderStat
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.all(12),
         decoration: cardDeco(),
-        child: const Text(
-          'Chạm vào chỗ đã chín (có bong bóng) để thu hoạch hộ hoặc hái trộm. Cẩn thận bù nhìn và chó giữ nhà!',
-          style: TextStyle(color: brown, fontWeight: FontWeight.w600),
+        child: Text(
+          widget.canSteal
+              ? 'Chạm vào chỗ đã chín (có bong bóng) để thu hoạch hộ hoặc hái trộm. Cẩn thận bù nhìn và chó giữ nhà!'
+              : 'Nông trại xếp hạng: chạm vào chỗ đã chín (có bong bóng) để thu hoạch hộ. Ở đây không hái trộm được.',
+          style: const TextStyle(color: brown, fontWeight: FontWeight.w600),
         ),
       );
 
@@ -279,10 +337,11 @@ class _VisitScreenState extends State<VisitScreen> with SingleTickerProviderStat
         const SizedBox(height: 6),
         Wrap(spacing: 8, runSpacing: 6, children: [
           PillButton(_busy ? '…' : '🤝 Thu hoạch hộ (+$x KN, +$c xu)', onTap: _busy ? null : () => _help(o)),
-          PillButton(_busy ? '…' : '🧺 Hái trộm 1',
+          if (widget.canSteal)
+            PillButton(_busy ? '…' : '🧺 Hái trộm 1',
               color: const Color(0xFF8D6E4C), onTap: _busy ? null : () => _steal(o)),
         ]),
-        if (nb.catchChance > 0)
+        if (widget.canSteal && nb.catchChance > 0)
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text('${nb.dog != null && nb.dogAwake(nb.dog!) ? '🐕 Có chó canh' : '🪧 Có bù nhìn'}: ${(nb.catchChance * 100).round()}% bị bắt, phạt ${fmtNum(me.stealFine)} xu',

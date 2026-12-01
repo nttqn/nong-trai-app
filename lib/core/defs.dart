@@ -98,6 +98,18 @@ const items = <String, ItemDef>{
   'suachuanepcam': ItemDef('suachuanepcam', 'Sữa chua nếp cẩm', '🍧', 450, Color(0xFFB39DDB)),
   'cakho': ItemDef('cakho', 'Cá kho tộ', '🍲', 620, Color(0xFF8D6E63)),
   'trap_cuoi': ItemDef('trap_cuoi', 'Tráp ăn hỏi', '🎁', 2500, Color(0xFFD32F2F)),
+  // 1.15: dishes for produce that had none (a player's review)
+  'banhkhoai': ItemDef('banhkhoai', 'Bánh khoai', '🥞', 65, Color(0xFFE0A458)),
+  'banhchuoi': ItemDef('banhchuoi', 'Bánh chuối', '🍮', 95, Color(0xFFFFE082)),
+  'nomrau': ItemDef('nomrau', 'Nộm rau muống', '🥗', 90, Color(0xFF9CCC65)),
+  'trungmuoi': ItemDef('trungmuoi', 'Trứng vịt muối', '🥚', 110, Color(0xFFB0BEC5)),
+  'nuocduahau': ItemDef('nuocduahau', 'Nước ép dưa hấu', '🍹', 175, Color(0xFFEF5350)),
+  'ruocca': ItemDef('ruocca', 'Ruốc cá chép', '🍲', 210, Color(0xFFE6B87A)),
+  'chebuoi': ItemDef('chebuoi', 'Chè bưởi', '🍧', 380, Color(0xFFE6EE9C)),
+  'tomchua': ItemDef('tomchua', 'Tôm chua', '🍤', 350, Color(0xFFFF8A65)),
+  'tracuc': ItemDef('tracuc', 'Trà hoa cúc', '🍵', 320, Color(0xFFFFD54F)),
+  'vaisay': ItemDef('vaisay', 'Vải sấy', '🟤', 300, Color(0xFFBC6C5A)),
+  'longnhan': ItemDef('longnhan', 'Long nhãn', '🫘', 390, Color(0xFFD7A86E)),
 };
 
 ItemDef item(String id) => items[id]!;
@@ -243,10 +255,35 @@ const recipes = <String, RecipeDef>{
   'suachuanepcam': RecipeDef('suachuanepcam', 'xuong_mut', 39, {'nepcam': 2, 'sua': 3}, 'suachuanepcam', 1, 3000, 17),
   'cakho': RecipeDef('cakho', 'xuong_ca', 41, {'caqua': 2, 'nuocmam': 1, 'duong': 1}, 'cakho', 1, 4200, 22),
   'trap_cuoi': RecipeDef('trap_cuoi', 'khung_cui', 44, {'cau': 4, 'banhcom': 1, 'lua_to': 1}, 'trap_cuoi', 1, 7200, 45),
+  // 1.15: every crop, fruit, egg and fish goes into something
+  'banhkhoai': RecipeDef('banhkhoai', 'lo_banh', 7, {'khoai': 3}, 'banhkhoai', 1, 900, 3),
+  'banhchuoi': RecipeDef('banhchuoi', 'lo_banh', 8, {'chuoi': 3, 'gao': 1}, 'banhchuoi', 1, 1200, 4),
+  'nomrau': RecipeDef('nomrau', 'lo_banh', 9, {'rau': 4, 'lac': 2}, 'nomrau', 1, 900, 4),
+  'trungmuoi': RecipeDef('trungmuoi', 'xuong_ca', 13, {'trungvit': 4}, 'trungmuoi', 1, 2400, 6),
+  'nuocduahau': RecipeDef('nuocduahau', 'xuong_mia', 14, {'dua': 2}, 'nuocduahau', 1, 900, 7),
+  'ruocca': RecipeDef('ruocca', 'xuong_ca', 15, {'cachep': 3}, 'ruocca', 1, 2400, 9),
+  'chebuoi': RecipeDef('chebuoi', 'lo_banh', 16, {'buoi': 2, 'dau': 1, 'duong': 1}, 'chebuoi', 1, 3000, 13),
+  'tomchua': RecipeDef('tomchua', 'xuong_ca', 18, {'tom': 3, 'ot': 1}, 'tomchua', 1, 3600, 13),
+  'tracuc': RecipeDef('tracuc', 'xuong_che', 22, {'cuc': 3}, 'tracuc', 1, 2700, 13),
+  'vaisay': RecipeDef('vaisay', 'xuong_che', 23, {'vai': 3}, 'vaisay', 1, 3600, 13),
+  'longnhan': RecipeDef('longnhan', 'xuong_che', 24, {'nhan': 3}, 'longnhan', 1, 4200, 16),
 };
 
-List<RecipeDef> recipesFor(String building) =>
-    recipes.values.where((r) => r.building == building).toList();
+/// Dishes of 1.15: never asked for by workshop upgrades, so what players had
+/// been saving up for the next level stays the same.
+const newDishes = {
+  'banhkhoai', 'banhchuoi', 'nomrau', 'trungmuoi', 'nuocduahau', 'ruocca',
+  'chebuoi', 'tomchua', 'tracuc', 'vaisay', 'longnhan',
+};
+
+/// What a workshop makes, by unlock level (then in table order).
+List<RecipeDef> recipesFor(String building) {
+  final order = recipes.keys.toList();
+  return recipes.values.where((r) => r.building == building).toList()
+    ..sort((a, b) => a.level != b.level
+        ? a.level.compareTo(b.level)
+        : order.indexOf(a.id).compareTo(order.indexOf(b.id)));
+}
 
 enum BKind { paddy, bed, pen, pond, tree, factory, house, storage, project, deco, obstacle }
 
@@ -287,11 +324,11 @@ const buildings = <String, BuildingDef>{
   'may_xay': BuildingDef('may_xay', 'Máy xay xát', BKind.factory, 2, 2, 3, 400,
       desc: 'Xay thóc thành gạo và cám.', xp: 8),
   'lo_banh': BuildingDef('lo_banh', 'Bếp làm bánh', BKind.factory, 2, 2, 7, 1200,
-      desc: 'Bánh đa, xôi lạc, bánh chưng, bánh ngô.', xp: 15),
+      desc: 'Bánh đa, xôi lạc, bánh khoai, bánh chuối, nộm rau, bánh chưng, chè bưởi.', xp: 15),
   'xuong_mia': BuildingDef('xuong_mia', 'Xưởng mía đường', BKind.factory, 2, 2, 10, 2000,
-      desc: 'Nước mía, đường, kẹo lạc, sinh tố.', xp: 20),
+      desc: 'Nước mía, đường, kẹo lạc, sinh tố, nước ép dưa hấu.', xp: 20),
   'xuong_ca': BuildingDef('xuong_ca', 'Xưởng nước mắm', BKind.factory, 2, 2, 13, 3200,
-      desc: 'Nước mắm, chả cá, tương ớt.', xp: 25),
+      desc: 'Nước mắm, chả cá, tương ớt, trứng muối, ruốc cá, tôm chua.', xp: 25),
   'chuong_de': BuildingDef('chuong_de', 'Chuồng dê', BKind.pen, 2, 2, 21, 2200,
       desc: 'Dê ăn rau, cho sữa dê.', xp: 26),
   'vuon_ong': BuildingDef('vuon_ong', 'Vườn ong', BKind.pen, 2, 2, 24, 2800,
@@ -299,7 +336,7 @@ const buildings = <String, BuildingDef>{
   'xuong_dau': BuildingDef('xuong_dau', 'Xưởng đậu phụ', BKind.factory, 2, 2, 20, 4500,
       desc: 'Đậu phụ, sữa đậu nành, phô mai dê.', xp: 30),
   'xuong_che': BuildingDef('xuong_che', 'Lò sao sấy', BKind.factory, 2, 2, 22, 6000,
-      desc: 'Sao chè khô, pha trà mật ong, sấy hồng.', xp: 35),
+      desc: 'Sao chè khô, trà hoa cúc, trà mật ong, sấy vải, nhãn, hồng.', xp: 35),
   'nha_tam': BuildingDef('nha_tam', 'Nhà nuôi tằm', BKind.pen, 2, 2, 32, 7000,
       desc: 'Tằm ăn lá dâu, nhả kén.', xp: 40),
   'khung_cui': BuildingDef('khung_cui', 'Nhà khung cửi', BKind.factory, 2, 2, 32, 9000,

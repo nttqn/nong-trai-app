@@ -7,6 +7,7 @@ import '../core/farm.dart';
 import '../services/cloud.dart';
 import 'cloud_tile.dart' show signInPick;
 import '../services/leaderboard.dart';
+import 'visit_screen.dart';
 import 'widgets.dart';
 
 /// Asks for the farm's name (leaderboard, region map). True if it changed.
@@ -256,8 +257,10 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
           final mine = e.uid == me;
           final place = _start + i;
           final medal = place <= 3 ? const ['🥇', '🥈', '🥉'][place - 1] : '$place';
-          return Container(
+          return GestureDetector(
             key: i == mineAt ? _meKey : null,
+            onTap: mine ? null : () => visitFromBoard(context, farm, e.uid, e.name),
+            child: Container(
             margin: const EdgeInsets.only(bottom: 5),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: cardDeco(color: mine ? const Color(0xFFFFF1C4) : Colors.white),
@@ -279,7 +282,9 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
                     style: const TextStyle(fontWeight: FontWeight.w800, color: brown)),
               ),
               Text(_value(e), style: const TextStyle(fontWeight: FontWeight.w800, color: greenDark)),
+              if (!mine) const Icon(Icons.chevron_right_rounded, size: 18, color: brownLight),
             ]),
+            ),
           );
         },
       ),

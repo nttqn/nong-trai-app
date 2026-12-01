@@ -525,3 +525,21 @@ Cute colorful casual mobile farm game character portrait, head and shoulders, fa
 | `nv_truong_thon` | A village head about 58, side-parted greying hair, dark jacket over a white shirt, holding an old hand loudspeaker, earnest smile. |
 | `nv_be_na` | A lively girl about 8, two pigtails with red ribbons, missing one front tooth, yellow T-shirt, big laugh. |
 | `nv_chu_tam` | A ferryman about 48, full black beard, tanned, worn indigo shirt, checkered khăn rằn scarf, calm half smile. |
+
+## Đợt 21 (bản 1.15) — biểu tượng 11 món chế biến mới
+
+✅ Đã có đủ 11 ảnh (01/12/2026). Cách làm như đợt 7 (dán một ảnh `item_*` đã có làm mẫu + **PHONG CÁCH BIỂU TƯỢNG** + lời nhắc riêng).
+
+| Tên file | Lời nhắc riêng |
+|---|---|
+| `item_banhkhoai` | Three golden crispy deep-fried sweet potato cakes (bánh khoai) with visible orange sweet potato sticks in the batter, stacked on a piece of banana leaf. |
+| `item_banhchuoi` | Two flat golden-brown Vietnamese fried banana cakes (bánh chuối), fan-shaped, one cut open showing creamy yellow banana, on a banana leaf. |
+| `item_nomrau` | A small plate of Vietnamese water spinach salad (nộm rau muống): curly thin-split green stems with crushed peanuts and red chili slices. |
+| `item_trungmuoi` | A small brown clay jar of salted duck eggs, with one egg cut in half in front showing a deep orange yolk and white. |
+| `item_nuocduahau` | A tall clear glass of bright red watermelon juice with a small wedge of watermelon on the rim and a straw. |
+| `item_ruocca` | A round bowl heaped with fluffy golden-brown fish floss (ruốc cá), a sprig of dill on top. |
+| `item_chebuoi` | A glass cup of Vietnamese pomelo sweet soup (chè bưởi): translucent pale-green cubes and yellow mung beans in a clear syrup, coconut cream on top. |
+| `item_tomchua` | A glass jar of Huế pickled shrimp (tôm chua): orange-red whole shrimps with red chili and galangal slices, cloth-tied lid. |
+| `item_tracuc` | A small white porcelain cup of pale golden chrysanthemum tea with two yellow chrysanthemum flowers floating in it. |
+| `item_vaisay` | A small woven bamboo tray of dried lychees: wrinkled reddish-brown round shells, one peeled showing dark amber flesh. |
+| `item_longnhan` | A small wooden bowl full of dried longan flesh (long nhãn): glossy amber-brown ring-shaped pieces. |

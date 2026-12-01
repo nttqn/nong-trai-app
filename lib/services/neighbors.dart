@@ -17,7 +17,45 @@ class VillageInfo {
   final String uid, name;
   final int level, house;
   final String title;
-  const VillageInfo(this.uid, this.name, this.level, this.house, [this.title = '']);
+
+  /// Place on the level board (the map's Top tab only).
+  final int? rank;
+  const VillageInfo(this.uid, this.name, this.level, this.house, [this.title = '', this.rank]);
+}
+
+/// The tabs of the region map.
+enum VillageTab { active, level, top }
+
+/// Some villages, and what the next page starts from (null at the end).
+class VillagePage {
+  const VillagePage(this.rows, this.next);
+  final List<VillageInfo> rows;
+  final Object? next;
+}
+
+/// Where the Cùng cấp tab goes on: the last (level, uid) seen upwards and
+/// downwards, null once that way is empty.
+class _LevelCursor {
+  const _LevelCursor(this.up, this.down, {this.first = false});
+  final List<Object>? up, down;
+  final bool first;
+}
+
+/// The map's order: the player's own village first (always there when it is
+/// public), the rest as they came, each once.
+List<VillageInfo> mapOrder(List<VillageInfo> rows, VillageInfo? mine) {
+  final seen = <String>{};
+  VillageInfo? own = mine;
+  final rest = <VillageInfo>[];
+  for (final v in rows) {
+    if (!seen.add(v.uid)) continue;
+    if (mine != null && v.uid == mine.uid) {
+      own = VillageInfo(mine.uid, mine.name, mine.level, mine.house, mine.title, v.rank);
+    } else {
+      rest.add(v);
+    }
+  }
+  return [?own, ...rest];
 }
 
 /// Neighbours: each signed-in player's farm is published (layout only) to
@@ -97,19 +135,71 @@ class Neighbors extends ChangeNotifier {
 
   // ------------------------------------------------------------ browse
 
-  /// The most recently active villages (this player's own first if there).
-  Future<List<VillageInfo>> nearby({int limit = 40}) async {
-    final snap = await _villages.orderBy('updated', descending: true).limit(limit).get().timeout(const Duration(seconds: 12));
-    final out = <VillageInfo>[];
-    for (final d in snap.docs) {
-      final m = d.data();
-      final name = m['name'];
-      if (name is! String || name.isEmpty) continue;
-      out.add(VillageInfo(d.id, name, (m['level'] as num?)?.toInt() ?? 1, (m['house'] as num?)?.toInt() ?? 0,
-          m['title'] is String ? m['title'] as String : ''));
+  /// Villages per page of the map, and the most pages a tab goes to (each
+  /// village read is a whole farm layout).
+  static const pageSize = 40, maxPages = 3;
+
+  /// This player's own village, when it is public.
+  VillageInfo? mine(Farm f) {
+    final uid = myUid;
+    if (uid == null || f.name.trim().isEmpty || Leaderboard.instance.hidden) return null;
+    return VillageInfo(uid, f.name, f.level, f.houseLevel, f.title);
+  }
+
+  static VillageInfo? _info(String id, Map<String, dynamic> m) {
+    final name = m['name'];
+    if (name is! String || name.isEmpty) return null;
+    return VillageInfo(id, name, (m['level'] as num?)?.toInt() ?? 1, (m['house'] as num?)?.toInt() ?? 0,
+        m['title'] is String ? m['title'] as String : '');
+  }
+
+  /// One page of a map tab; [after] is the [VillagePage.next] before.
+  Future<VillagePage> page(VillageTab tab, Farm me, {Object? after}) async {
+    const wait = Duration(seconds: 12);
+    switch (tab) {
+      case VillageTab.active:
+        Query<Map<String, dynamic>> q = _villages.orderBy('updated', descending: true);
+        if (after is DocumentSnapshot) q = q.startAfterDocument(after);
+        final s = await q.limit(pageSize).get().timeout(wait);
+        return VillagePage(
+            [for (final d in s.docs) ?_info(d.id, d.data())], s.docs.length == pageSize ? s.docs.last : null);
+      case VillageTab.level:
+        // Starts at a random spot among the player's own level, so it is not
+        // always the same few, and goes both ways from there.
+        const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+        final rng = math.Random();
+        final start = <Object>[me.level, [for (var i = 0; i < 6; i++) abc[rng.nextInt(abc.length)]].join()];
+        final cur = after is _LevelCursor ? after : _LevelCursor(start, start, first: true);
+        const half = pageSize ~/ 2;
+        Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>> part(List<Object>? from, bool down) async {
+          if (from == null) return const [];
+          final q = _villages.orderBy('level', descending: down).orderBy(FieldPath.documentId, descending: down);
+          final s = await (cur.first && !down ? q.startAt(from) : q.startAfter(from)).limit(half).get().timeout(wait);
+          return s.docs;
+        }
+        final [up, down] = await Future.wait([part(cur.up, false), part(cur.down, true)]);
+        List<Object>? end(List<QueryDocumentSnapshot<Map<String, dynamic>>> l) =>
+            l.length == half ? [l.last.data()['level'] as Object, l.last.id] : null;
+        final next = _LevelCursor(end(up), end(down));
+        return VillagePage(byLevel([for (final d in [...up, ...down]) ?_info(d.id, d.data())], me.level),
+            next.up == null && next.down == null ? null : next);
+      case VillageTab.top:
+        // the level board: small rows, in the order players know
+        final (cursor, n) = after is (Object, int) ? after : (null, 0);
+        final p = await Leaderboard.instance.top(LbBoard.level, after: cursor, limit: pageSize);
+        final next = p.next;
+        return VillagePage([
+          for (final (i, e) in p.rows.indexed) VillageInfo(e.uid, e.name, e.level, e.house, '', n + i + 1),
+        ], next == null ? null : (next, n + p.rows.length));
     }
-    out.sort((a, b) => (b.uid == myUid ? 1 : 0).compareTo(a.uid == myUid ? 1 : 0));
-    return out;
+  }
+
+  /// Nearest to [level] first.
+  @visibleForTesting
+  static List<VillageInfo> byLevel(List<VillageInfo> l, int level) {
+    final at = [for (final (i, v) in l.indexed) ((v.level - level).abs(), i, v)];
+    at.sort((a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2));
+    return [for (final e in at) e.$3];
   }
 
   Future<Farm?> load(String uid) async {

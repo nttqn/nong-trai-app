@@ -26,7 +26,13 @@ class WorldMapScreen extends StatefulWidget {
 }
 
 class _WorldMapScreenState extends State<WorldMapScreen> {
-  List<VillageInfo>? _list;
+  VillageTab _tab = VillageTab.active;
+
+  /// What each tab has read so far, kept while the map is open.
+  final _rows = <VillageTab, List<VillageInfo>>{};
+  final _next = <VillageTab, Object?>{};
+  final _pages = <VillageTab, int>{};
+  final _loading = <VillageTab>{};
   String? _error;
   bool _opening = false;
 
@@ -43,22 +49,58 @@ class _WorldMapScreenState extends State<WorldMapScreen> {
     _load();
   }
 
-  Future<void> _load() async {
+  List<VillageInfo>? get _list {
+    final r = _rows[_tab];
+    return r == null ? null : mapOrder(r, _demo ? null : Neighbors.instance.mine(widget.me));
+  }
+
+  bool get _canMore => _next[_tab] != null && (_pages[_tab] ?? 0) < Neighbors.maxPages;
+
+  /// The first page of the tab shown, or the next one with [more].
+  Future<void> _load({bool more = false}) async {
+    final tab = _tab;
     if (_demo) {
-      setState(() => _list = [
+      setState(() => _rows[tab] = [
             for (final (i, n) in ['Trang trại Bác Ba', 'Vườn Cô Lan', 'Nhà Chú Tám', 'Ấp Hoa Cau', 'Đồng Xanh',
               'Làng Sen', 'Trại Ong Vàng', 'Quê Ngoại'].indexed)
-              VillageInfo('demo$i', n, 8 + i * 3, i % 5, ['order', '', 'steal', 'harvest', ''][i % 5]),
+              VillageInfo('demo$i', n, 8 + i * 3, i % 5, ['order', '', 'steal', 'harvest', ''][i % 5],
+                  tab == VillageTab.top ? i + 1 : null),
           ]);
       return;
     }
     if (!Neighbors.instance.available) return setState(() {});
+    if (_loading.contains(tab)) return;
+    setState(() {
+      _loading.add(tab);
+      _error = null;
+    });
     try {
-      final l = await Neighbors.instance.nearby();
-      if (mounted) setState(() => _list = l);
+      final p = await Neighbors.instance.page(tab, widget.me, after: more ? _next[tab] : null);
+      _rows[tab] = [if (more) ...?_rows[tab], ...p.rows];
+      _next[tab] = p.next;
+      _pages[tab] = more ? (_pages[tab] ?? 0) + 1 : 1;
     } catch (e) {
-      if (mounted) setState(() => _error = 'Không tải được bản đồ, thử lại sau.');
+      debugPrint('region map failed: $e');
+      if (mounted) {
+        if (more) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Không tải thêm được, thử lại sau.')));
+        } else if (tab == _tab) {
+          _error = 'Không tải được bản đồ, thử lại sau.';
+        }
+      }
     }
+    _loading.remove(tab);
+    if (mounted) setState(() {});
+  }
+
+  void _pick(VillageTab t) {
+    if (t == _tab) return;
+    SoundService.instance.play('tap');
+    setState(() {
+      _tab = t;
+      _error = null;
+    });
+    if (_rows[t] == null) _load();
   }
 
   Offset _slot(int i, String uid) {
@@ -77,22 +119,25 @@ class _WorldMapScreenState extends State<WorldMapScreen> {
     if (_opening) return;
     setState(() => _opening = true);
     SoundService.instance.play('tap');
-    Farm? f;
-    try {
-      f = _demo ? demoFarm(1 + v.house % 3) : await Neighbors.instance.load(v.uid);
-    } catch (_) {}
-    if (!mounted) return;
-    setState(() => _opening = false);
-    if (f == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Không mở được nông trại này')));
-      return;
+    final canSteal = _tab != VillageTab.top;
+    if (_demo) {
+      setState(() => _opening = false);
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => VisitScreen(
+              me: widget.me, neighbor: demoFarm(1 + v.house % 3), uid: v.uid, name: v.name, title: v.title,
+              offline: true, canSteal: canSteal),
+        ),
+      );
+    } else {
+      final err = await openVisit(context, widget.me, v.uid, v.name, title: v.title, canSteal: canSteal, onLoaded: () {
+        if (mounted) setState(() => _opening = false);
+      });
+      if (err != null && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+      }
     }
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => VisitScreen(me: widget.me, neighbor: f!, uid: v.uid, name: v.name, title: v.title, offline: _demo),
-      ),
-    );
     if (mounted) setState(() {});
   }
 
@@ -104,7 +149,7 @@ class _WorldMapScreenState extends State<WorldMapScreen> {
       appBar: AppBar(
         backgroundColor: cream,
         foregroundColor: brown,
-        title: const Text('🗺️ Các làng lân cận', style: TextStyle(fontWeight: FontWeight.w900)),
+        title: const Text('🗺️ Bản đồ các làng', style: TextStyle(fontWeight: FontWeight.w900)),
         actions: [
           if (widget.me.level >= FarmMore.marketLevel && !_demo)
             TextButton.icon(
@@ -113,6 +158,40 @@ class _WorldMapScreenState extends State<WorldMapScreen> {
               label: const Text('Chợ phiên', style: TextStyle(color: brown, fontWeight: FontWeight.w800)),
             ),
         ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(52),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
+            child: Row(children: [
+              for (final (t, label) in const [
+                (VillageTab.active, '🟢 Đang chơi'),
+                (VillageTab.level, '🌱 Cùng cấp'),
+                (VillageTab.top, '🏆 Top'),
+              ])
+                Expanded(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => _pick(t),
+                    child: Container(
+                      height: 40,
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: t == _tab ? green : creamDark,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: FittedBox(
+                        child: Text(label,
+                            style: TextStyle(
+                                fontSize: 13.5, fontWeight: FontWeight.w800, color: t == _tab ? Colors.white : brown)),
+                      ),
+                    ),
+                  ),
+                ),
+            ]),
+          ),
+        ),
       ),
       body: ListenableBuilder(
         listenable: cs,
@@ -126,13 +205,13 @@ class _WorldMapScreenState extends State<WorldMapScreen> {
                   if (await signInPick(context)) _load();
                 }));
           }
-          if (_error != null) return _note(_error!);
+          if (_error != null) return _note(_error!, action: PillButton('Thử lại', dense: true, onTap: _load));
           final list = _list;
           if (list == null) {
-            if (cs.user != null && _list == null && !_demo) {
+            if (cs.user != null && !_demo && !_loading.contains(_tab)) {
               // signed in after the screen opened
               WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted && _list == null && _error == null) _load();
+                if (mounted && _rows[_tab] == null && _error == null) _load();
               });
             }
             return const Center(child: CircularProgressIndicator(color: Colors.white));
@@ -143,6 +222,7 @@ class _WorldMapScreenState extends State<WorldMapScreen> {
           final me = Neighbors.instance.myUid;
           return Stack(children: [
             InteractiveViewer(
+              key: ValueKey(_tab),
               constrained: false,
               minScale: .5,
               maxScale: 2,
@@ -161,6 +241,13 @@ class _WorldMapScreenState extends State<WorldMapScreen> {
                 ]),
               ),
             ),
+            if (_canMore)
+              Positioned(
+                right: 12,
+                bottom: 12 + MediaQuery.of(context).padding.bottom + (widget.me.name.isEmpty ? 80 : 0),
+                child: PillButton(_loading.contains(_tab) ? 'Đang tải…' : 'Xem thêm ${Neighbors.pageSize}',
+                    onTap: _loading.contains(_tab) ? null : () => _load(more: true)),
+              ),
             if (widget.me.name.isEmpty && !_demo)
               Positioned(
                 left: 12,
@@ -235,7 +322,7 @@ class _WorldMapScreenState extends State<WorldMapScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, color: Color(0xFF8A2C0D))),
-          Text('Cấp ${v.level}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF2E5A12))),
+          Text('${v.rank == null ? '' : '#${v.rank} · '}Cấp ${v.level}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF2E5A12))),
         ]),
       ),
     );

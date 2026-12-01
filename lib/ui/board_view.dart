@@ -10,6 +10,7 @@ import '../services/leaderboard.dart';
 import '../services/rank_prizes.dart';
 import '../services/week_board.dart';
 import 'leaderboard_sheet.dart' show askFarmName;
+import 'visit_screen.dart';
 import 'widgets.dart';
 
 /// The prizes for places on a weekly board, given when the week ends.
@@ -247,8 +248,10 @@ class _BoardListState extends State<BoardList> {
   Widget _row(int place, WeekRow r, {Key? key}) {
     final me = r.uid == b.myUid;
     final medal = place <= 3 ? const ['🥇', '🥈', '🥉'][place - 1] : '$place';
-    return Container(
+    return GestureDetector(
       key: key,
+      onTap: me ? null : () => visitFromBoard(context, f, r.uid, r.name),
+      child: Container(
       margin: const EdgeInsets.only(bottom: 4),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: cardDeco(color: me ? const Color(0xFFFFF0C9) : Colors.white),
@@ -263,7 +266,9 @@ class _BoardListState extends State<BoardList> {
         ),
         Text('Cấp ${r.level}  ', style: const TextStyle(fontSize: 12, color: brownLight)),
         Text(b.fmt(f.weekNow, r.pts), style: const TextStyle(fontWeight: FontWeight.w900, color: Color(0xFFD84315))),
+        if (!me) const Icon(Icons.chevron_right_rounded, size: 18, color: brownLight),
       ]),
+      ),
     );
   }
 }

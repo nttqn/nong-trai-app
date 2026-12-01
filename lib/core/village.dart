@@ -35,6 +35,7 @@ Farm farmFromVillage(Map<String, dynamic> m, {NowFn? now}) => Farm.fromJson({
       'orders': const [],
       'stats': const <String, int>{},
       'name': m['name'] ?? '',
+      if (m['title'] is String) 'title': m['title'],
     }, now: now);
 
 /// One thing a neighbour did on this farm, waiting in the owner's inbox.

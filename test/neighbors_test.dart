@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nong_trai/core/defs.dart';
 import 'package:nong_trai/core/farm.dart';
 import 'package:nong_trai/core/village.dart';
+import 'package:nong_trai/services/neighbors.dart';
 
 void main() {
   late int t;
@@ -16,6 +17,17 @@ void main() {
     field = owner.objs.firstWhere((o) => o.type == 'ruong');
     expect(owner.plant(field, 'lua'), isNull);
     t = field.end + 1; // ripe
+  });
+
+  test('the map: own village first and once, nearest levels first', () {
+    const a = VillageInfo('a', 'A', 9, 0), b = VillageInfo('b', 'B', 12, 0), me = VillageInfo('me', 'Tôi', 10, 1);
+    ids(List<VillageInfo> l) => [for (final v in l) v.uid];
+    expect(ids(mapOrder([a, b], me)), ['me', 'a', 'b']);
+    expect(ids(mapOrder([a, b, a], null)), ['a', 'b']);
+    final ranked = mapOrder([a, const VillageInfo('me', 'Cũ', 8, 0, '', 2)], me);
+    expect(ids(ranked), ['me', 'a']);
+    expect((ranked.first.rank, ranked.first.level), (2, 10));
+    expect(ids(Neighbors.byLevel([b, a, me], 10)), ['me', 'a', 'b']);
   });
 
   test('a village snapshot round-trips into a read-only farm', () {
