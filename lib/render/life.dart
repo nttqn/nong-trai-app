@@ -57,12 +57,12 @@ double _depthAt(double gx, double gy) => gx + gy + 1.3;
 
 /// Everything alive on the map this frame, to be merged into the object
 /// draw order. [night] 0..1, [rain] when it pours.
-List<Actor> villageLife(Farm farm, Iso iso, double t, {required double night, required bool rain}) {
+List<Actor> villageLife(Farm farm, Iso iso, double t, {required double night, required bool rain, bool far = false}) {
   final out = <Actor>[];
   if (night < .5) {
-    _road(out, iso, t, rain);
-    _fieldWorkers(out, farm, iso, t);
-    if (!rain) _hens(out, farm, iso, t);
+    if (!far) _road(out, iso, t, rain);
+    _fieldWorkers(out, farm, iso, t, far);
+    if (!rain && !far) _hens(out, farm, iso, t);
   }
   return out;
 }
@@ -461,10 +461,10 @@ void _sprite(Canvas c, Offset f, String key, double w, double ph, bool down, {do
 
 /// One or two farmers tending growing fields that are on screen: bent
 /// over transplanting in a paddy, hoeing a vegetable bed.
-void _fieldWorkers(List<Actor> out, Farm farm, Iso iso, double t) {
+void _fieldWorkers(List<Actor> out, Farm farm, Iso iso, double t, bool far) {
   final fields = [
     for (final o in farm.objs)
-      if ((o.def.kind == BKind.paddy || o.def.kind == BKind.bed) && o.crop != null) o,
+      if (FarmFar.isFar(o.y) == far && (o.def.kind == BKind.paddy || o.def.kind == BKind.bed) && o.crop != null) o,
   ];
   if (fields.isEmpty) return;
   final n = fields.length >= 6 ? 2 : 1;

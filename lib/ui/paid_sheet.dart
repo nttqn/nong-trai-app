@@ -44,7 +44,7 @@ class PaidShopSheet extends StatelessWidget {
                 lines: const [
                   'Mở khóa công trình Hầm chứa đá ong',
                   '+$hamChuaStorage chỗ chứa, thêm vào cả kho chung',
-                  'Nâng cấp bằng xu: 500 → 1000 → 3000 chỗ chứa',
+                  'Nâng cấp bằng xu: 500 → 1000 → 3000 → 6000 chỗ chứa',
                   'Đặt ở đâu tùy thích (Xây dựng → Nhà cửa)',
                 ],
                 owned: farm.hamChua,
@@ -57,7 +57,7 @@ class PaidShopSheet extends StatelessWidget {
                 lines: const [
                   'Mở khóa công trình Vựa lúa sàn gỗ',
                   '+$vuaLuaStorage chỗ chứa, thêm vào cả kho chung',
-                  'Nâng cấp bằng xu: 1000 → 2000 → 6000 chỗ chứa',
+                  'Nâng cấp bằng xu: 1000 → 2000 → 6000 → 12000 chỗ chứa',
                   'Dùng cùng lúc với Hầm chứa (Xây dựng → Nhà cửa)',
                 ],
                 owned: farm.vuaLua,

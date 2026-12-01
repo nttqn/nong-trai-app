@@ -23,7 +23,7 @@ const oneTimeSkus = {skuNoAds, skuStarter, skuHamChua, skuVuaLua};
 
 const hamChuaStorage = 250;
 
-/// Hầm chứa levels (1.7.0): Obj.level 0..3. The pack gives the first; the
+/// Hầm chứa levels (1.7.0, fifth in 1.16.0): Obj.level 0..4. The pack gives the first; the
 /// rest are bought with xu so the pack keeps paying off later on.
 class HamChuaLevel {
   final String name;
@@ -36,16 +36,19 @@ const hamChuaLevels = [
   HamChuaLevel('Hầm chứa rộng', 500, 20000, 10),
   HamChuaLevel('Hầm chứa lớn', 1000, 80000, 20),
   HamChuaLevel('Đại hầm chứa', 3000, 300000, 30),
+  HamChuaLevel('Hầm đá cổ', 6000, 2000000, 45),
 ];
 
 const vuaLuaStorage = 500;
 
-/// Vựa lúa levels: twice the Hầm chứa's storage, same levels and xu.
+/// Vựa lúa levels: twice the Hầm chứa's storage, same levels and xu
+/// (twice the xu for the last).
 const vuaLuaLevels = [
   HamChuaLevel('Vựa lúa', vuaLuaStorage, 0, 1),
   HamChuaLevel('Vựa lúa rộng', 1000, 20000, 10),
   HamChuaLevel('Vựa lúa lớn', 2000, 80000, 20),
   HamChuaLevel('Đại vựa lúa', 6000, 300000, 30),
+  HamChuaLevel('Vựa lúa đại điền', 12000, 4000000, 45),
 ];
 
 /// The paid storage buildings and their level tables.

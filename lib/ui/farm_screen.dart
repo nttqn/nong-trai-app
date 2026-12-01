@@ -13,7 +13,9 @@ import '../core/farm.dart';
 import '../core/quests.dart';
 import '../core/daynight.dart';
 import '../core/weather.dart';
+import '../render/far_land.dart' show dockX;
 import '../render/farm_painter.dart';
+import '../render/ground.dart' show waterDeep;
 import '../render/iso.dart' show clearTextCache;
 import '../render/night.dart';
 import '../services/ads.dart';
@@ -36,6 +38,7 @@ import 'calendar_sheet.dart';
 import 'chat_sheet.dart';
 import 'cloud_tile.dart';
 import 'extras.dart';
+import 'far_sheet.dart';
 import 'leaderboard_sheet.dart';
 import 'contest_sheet.dart';
 import 'kite.dart';
@@ -52,6 +55,7 @@ import 'trader_sheet.dart';
 import '../services/share.dart';
 import 'week_sheet.dart';
 import 'sheets.dart';
+import 'tidy_dialog.dart';
 import 'widgets.dart';
 
 class FarmScreen extends StatefulWidget {
@@ -137,6 +141,8 @@ class _FarmScreenState extends State<FarmScreen>
             _openTrader();
           case 'projects':
             _openProjects();
+          case 'far':
+            _openFar();
           case 'fish':
             showFarmSheet(context, (_) => FishBoardSheet(farm), height: .86);
         }
@@ -311,6 +317,7 @@ class _FarmScreenState extends State<FarmScreen>
           '${b.kind == BKind.project ? '🏛️' : '🏗️'} ${b.name}',
       for (final f in fishes.values)
         if (f.level == l) '🐟 ${f.name}',
+      if (l == farOpenLevel) '⛵ Bến đò sang cù lao',
       for (final r in recipes.values)
         if (r.level == l) '🍳 ${item(r.product).name}',
     ];
@@ -529,7 +536,8 @@ class _FarmScreenState extends State<FarmScreen>
     _placedCamera = true;
     final q = kIsWeb ? Uri.base.queryParameters : const <String, String>{};
     final scale = double.tryParse(q['zoom'] ?? '') ?? (s.width / 560).clamp(.55, 1.3);
-    final focus = worldIso.p(double.tryParse(q['fx'] ?? '') ?? 12, double.tryParse(q['fy'] ?? '') ?? 9);
+    final focus = _view.iso.p(double.tryParse(q['fx'] ?? '') ?? (farm.land == 1 ? 9 : 12),
+        double.tryParse(q['fy'] ?? '') ?? (farm.land == 1 ? farY + 18.0 : 9));
     _tc.value = Matrix4.identity()
       ..translateByDouble(s.width / 2 - focus.dx * scale, s.height * .46 - focus.dy * scale, 0, 1)
       ..scaleByDouble(scale, scale, 1, 1);
@@ -537,7 +545,7 @@ class _FarmScreenState extends State<FarmScreen>
 
   (int, int) _viewCenterTile() {
     final p = _tc.toScene(Offset(_screen.width / 2, _screen.height * .45));
-    final (gx, gy) = worldIso.toGrid(p);
+    final (gx, gy) = _view.iso.toGrid(p);
     return (gx.floor(), gy.floor());
   }
 
@@ -628,7 +636,7 @@ class _FarmScreenState extends State<FarmScreen>
 
   // ---------------------------------------------------------------- taps
   void _tap(Offset p) {
-    final (gxf, gyf) = worldIso.toGrid(p);
+    final (gxf, gyf) = _view.iso.toGrid(p);
     final gx = gxf.floor(), gy = gyf.floor();
     if (_placeType != null || _moving != null) {
       final d = bdef(_placeType ?? _moving!.type);
@@ -657,18 +665,29 @@ class _FarmScreenState extends State<FarmScreen>
       }
       setState(() => _plantCrop = null);
     }
+    if (farm.land == 1) {
+      // the landing in front of the cù lao: back home
+      if (o == null && gx >= 6 && gx <= 9 && gy >= farY + farSize && gy <= farY + farSize + 1) {
+        _openFar();
+        return;
+      }
+    } else if (o == null && ((gx >= dockX - 1 && gx <= dockX + 1 && gy >= -1 && gy <= 1 && farm.level >= farOpenLevel - 10) || (gy < -1 && gx >= 13 && gx < mapSize))) {
+      // the ferry landing, or the far bank
+      _openFar();
+      return;
+    }
     // the trader's boat tied up at the landing east of the bridge
-    if (o == null && gy <= 1 && gy >= -1 && gx >= 13 && gx <= 16 && farm.traderHere) {
+    if (farm.land == 0 && o == null && gy <= 1 && gy >= -1 && gx >= 13 && gx <= 16 && farm.traderHere) {
       _openTrader();
       return;
     }
     // the river along the top of the map: go fishing
-    if (o == null && gy <= 1 && gy >= -1 && gx >= 0 && gx < mapSize) {
+    if (farm.land == 0 && o == null && gy <= 1 && gy >= -1 && gx >= 0 && gx < mapSize) {
       _openRiver();
       return;
     }
     if (o == null) {
-      if (gx >= 0 && gy >= 0 && gx < mapSize && gy < mapSize &&
+      if (Farm.inside(gx, gy) &&
           !farm.owned(gx, gy) && Farm.terrain(gx, gy) != 'water') {
         SoundService.instance.play('tap');
         _select(null, lot: Farm.lotOf(gx, gy));
@@ -818,6 +837,46 @@ class _FarmScreenState extends State<FarmScreen>
     _select(null);
     final type = await showFarmSheet<String>(context, (_) => ShopSheet(farm));
     if (type != null) _startPlace(type);
+  }
+
+  void _openFar() {
+    SoundService.instance.play('tap');
+    _select(null);
+    showFarmSheet(
+      context,
+      (c) => FarSheet(farm, _report, () {
+        Navigator.pop(c);
+        _cross();
+      }),
+      height: .7,
+    ).then((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  /// Crossing the river: the screen fades to water, the bank changes, and
+  /// it comes back.
+  bool _crossing = false;
+  Future<void> _cross() async {
+    if (_crossing || !farm.farOpen) return;
+    _cancelPlace();
+    _select(null);
+    SoundService.instance.play('splash');
+    setState(() {
+      _plantCrop = null;
+      _crossing = true;
+    });
+    await Future.delayed(const Duration(milliseconds: 650));
+    if (!mounted) return;
+    setState(() {
+      farm.land = 1 - farm.land;
+      _view.land = farm.land;
+      _view.floats.clear();
+      _placedCamera = false;
+      _placeCamera(_screen);
+      _crossing = false;
+    });
+    Analytics.instance.log('far_cross', {'to': farm.land, 'level': farm.level});
   }
 
   Future<void> _openProjects() async {
@@ -1014,9 +1073,10 @@ class _FarmScreenState extends State<FarmScreen>
         if (!didPop) _onBack();
       },
       child: Scaffold(
-        backgroundColor: nightShade(const Color(0xFF9FCB63), farm),
+        backgroundColor: nightShade(farm.land == 1 ? waterDeep : const Color(0xFF9FCB63), farm),
         body: LayoutBuilder(builder: (context, cons) {
           _screen = cons.biggest;
+          _view.land = farm.land;
           _placeCamera(_screen);
           return Stack(children: [
             Positioned.fill(
@@ -1071,6 +1131,22 @@ class _FarmScreenState extends State<FarmScreen>
                   child: const SizedBox(width: 52, height: 52),
                 ),
               ),
+            Positioned.fill(
+              child: IgnorePointer(
+                ignoring: !_crossing,
+                child: AnimatedOpacity(
+                  opacity: _crossing ? 1 : 0,
+                  duration: const Duration(milliseconds: 450),
+                  child: Container(
+                    color: waterDeep,
+                    alignment: Alignment.center,
+                    child: const Text('⛵ Chú Tám đang chở sang sông…',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
+                  ),
+                ),
+              ),
+            ),
             Positioned(left: 0, right: 0, top: 0, child: SafeArea(key: _hudKey, child: _hudBar())),
             if (_toast != null)
               Positioned(
@@ -1297,6 +1373,8 @@ class _FarmScreenState extends State<FarmScreen>
             childAspectRatio: .95,
             children: [
               _moreTile('🗺️', 'Bản đồ', () => go(c, _openMap)),
+              _moreTile(farm.level >= farOpenLevel ? '⛵' : '🔒', farm.level >= farOpenLevel ? 'Cù lao' : 'Cù lao · cấp $farOpenLevel',
+                  () => go(c, _openFar), badge: farm.farTasksReady),
               _moreTile(farm.truckOpen ? '🚚' : '🔒', farm.truckOpen ? 'Chuyến hàng' : 'Chuyến hàng · cấp ${FarmTruck.truckLevel}',
                   () => go(c, _openTruck), badge: farm.truckReady),
               _moreTile(farm.contestOpen ? farm.contest.icon : '🔒',
@@ -1588,10 +1666,14 @@ class _FarmScreenState extends State<FarmScreen>
   /// and feed again what was there before.
   Widget _doAllRow() {
     final ripe = farm.readyCount, redo = farm.redoCount;
-    if (ripe == 0 && redo == 0) return const SizedBox.shrink();
+    if (ripe == 0 && redo == 0 && !farm.farOpen && !farm.tidyOffer) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
-      child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+      child: SizedBox(
+        width: double.infinity,
+        child: Wrap(alignment: WrapAlignment.end, spacing: 8, runSpacing: 6, children: [
+        if (farm.tidyOffer) PillButton('🧹 Dọn kho', color: red, onTap: _tidy),
+        if (farm.farOpen) _ferryPill(),
         if (redo > 0)
           PillButton('🌱 Gieo lại ($redo)', color: const Color(0xFF6D9B2F), onTap: () {
             final (sown, stocked, fed, err) = farm.redoAll();
@@ -1606,18 +1688,32 @@ class _FarmScreenState extends State<FarmScreen>
               _say('Đã ${parts.join(', ')}${err != null ? ' · $err' : ''}', error: err != null);
             }
           }),
-        if (redo > 0 && ripe > 0) const SizedBox(width: 8),
         if (ripe > 0)
           PillButton('🧺 Thu hết ($ripe)', color: gold, onTap: () {
             final (n, err) = farm.harvestAll();
+            if (err != null && err.startsWith('Kho đầy') && farm.tidyOffer) unawaited(_tidy());
             if (n == 0) {
               _report(err);
             } else {
               _say('Đã thu $n chỗ${err != null ? ' · $err' : ''}', error: err != null);
             }
           }),
-      ]),
+        ]),
+      ),
     );
+  }
+
+  Future<void> _tidy() async {
+    final said = await showTidyDialog(context, farm);
+    if (said != null && mounted) _say(said);
+  }
+
+  /// Crosses the river; counts what is ripe over there, and the errands
+  /// whose reward waits.
+  Widget _ferryPill() {
+    final n = farm.otherReady + farm.farTasksReady;
+    return PillButton('${farm.land == 1 ? '🏡 Về nhà' : '⛵ Sang sông'}${n > 0 ? ' ($n)' : ''}',
+        color: const Color(0xFF2F7FB5), onTap: farm.farTasksReady > 0 ? _openFar : _cross);
   }
 
   void _openPaidShop() {

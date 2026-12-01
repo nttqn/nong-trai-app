@@ -1,6 +1,7 @@
 // The whole farm state and every rule that changes it. Pure Dart (no
 // Flutter widgets) so it can be unit-tested; time comes from [now].
 
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'achievements.dart';
@@ -26,6 +27,8 @@ part 'farm_luck.dart';
 part 'farm_workshop.dart';
 part 'farm_ocop.dart';
 part 'farm_bond.dart';
+part 'farm_far.dart';
+part 'farm_stock.dart';
 
 typedef NowFn = int Function();
 /// Game time (core/clock.dart): the phone's date and time setting can't move it.
@@ -64,7 +67,9 @@ class Obj {
         if (start != 0) 's': start,
         if (end != 0) 'e': end,
         if (count != 0) 'n': count,
-        if (level != 0) 'l': level,
+        // a warehouse above what games before 1.16.0 know: they read 'l'
+        if (level != 0) 'l': type == 'nha_kho' ? math.min(level, 4) : level,
+        if (type == 'nha_kho' && level > 4) 'wl': level,
         if (stolen != 0) 'st': stolen,
         if (last != null) 'lc': last,
         if (jobs.isNotEmpty) 'j': [for (final j in jobs) j.toJson()],
@@ -74,7 +79,7 @@ class Obj {
     ..start = j['s'] ?? 0
     ..end = j['e'] ?? 0
     ..count = j['n'] ?? 0
-    ..level = j['l'] ?? 0
+    ..level = j['wl'] ?? j['l'] ?? 0
     ..stolen = j['st'] ?? 0
     ..last = j['lc'] is String ? j['lc'] : null
     ..jobs = [for (final e in (j['j'] as List? ?? [])) Job.fromJson(e)];
@@ -110,6 +115,20 @@ class Farm {
   int coins = 300, xp = 0, level = 1;
   int nextId = 1, seed = 1;
   final Set<int> lots = {};
+
+  /// Cù lao bên sông (farm_far.dart): the ferry is built, lots owned there,
+  /// errands claimed, and a saved cù lao this version could not read.
+  bool farOpen = false;
+  final Set<int> farLots = {}, farClaimed = {};
+  Object? farRaw;
+
+  /// Dọn kho (farm_stock.dart): items never sold by it, and the amount of
+  /// each item kept last time.
+  final Set<String> lockedItems = {};
+  int tidyKeep = 0;
+
+  /// The bank the player is on: 0 home, 1 the cù lao (not saved).
+  int land = 0;
   final Map<String, int> inv = {};
   final List<Obj> objs = [];
   final Set<String> projects = {}; // finished village projects
@@ -245,7 +264,7 @@ class Farm {
     if (bdef(type).kind == BKind.tree) {
       final t = trees[type]!;
       o.start = now();
-      o.end = o.start + treeMs(t);
+      o.end = o.start + treeMs(t, o);
     }
     _occ = null;
     return o;
@@ -274,11 +293,14 @@ class Farm {
 
   // ---------------------------------------------------------------- map
   static int lotIndex(int lx, int ly) => lx + ly * lotsPerSide;
-  static int lotOf(int x, int y) => lotIndex(x ~/ lotSize, y ~/ lotSize);
+  static int lotOf(int x, int y) => y >= farY
+      ? farLotBase + x ~/ lotSize + ((y - farY) ~/ lotSize) * farLotsPerSide
+      : lotIndex(x ~/ lotSize, y ~/ lotSize);
 
   static const roadX = 11;
 
   static String terrain(int x, int y) {
+    if (y >= farY) return FarmFar.terrain(x, y - farY);
     if (y <= 1 || isLake(x, y)) return 'water';
     if (x == roadX) return 'road';
     return 'grass';
@@ -297,18 +319,27 @@ class Farm {
   /// building is centred on the road, everything else stays put.
   static int snapX(String type, int x) => spansRoad(type) ? roadX - bdef(type).w ~/ 2 : x;
 
-  bool owned(int x, int y) => lots.contains(lotOf(x, y));
+  bool owned(int x, int y) =>
+      y >= farY ? inside(x, y) && farLots.contains(lotOf(x, y) - farLotBase) : lots.contains(lotOf(x, y));
+
+  /// A tile of either bank.
+  static bool inside(int x, int y) => y >= farY
+      ? x >= 0 && x < farSize && y < farY + farSize
+      : x >= 0 && y >= 0 && x < mapSize && y < mapSize;
+
+  /// Where a tile is kept in [occ].
+  static int _ti(int x, int y) => y >= farY ? mapSize * mapSize + x + (y - farY) * farSize : x + y * mapSize;
 
   List<int?>? _occ;
   List<int?> get occ {
     if (_occ != null) return _occ!;
-    final m = List<int?>.filled(mapSize * mapSize, null);
+    final m = List<int?>.filled(mapSize * mapSize + farSize * farSize, null);
     for (final o in objs) {
       for (var dx = 0; dx < o.w; dx++) {
         for (var dy = 0; dy < o.h; dy++) {
           final x = o.x + dx, y = o.y + dy;
-          if (x < 0 || y < 0 || x >= mapSize || y >= mapSize) continue;
-          m[x + y * mapSize] = o.id;
+          if (!inside(x, y)) continue;
+          m[_ti(x, y)] = o.id;
         }
       }
     }
@@ -316,8 +347,8 @@ class Farm {
   }
 
   Obj? objAt(int x, int y) {
-    if (x < 0 || y < 0 || x >= mapSize || y >= mapSize) return null;
-    final id = occ[x + y * mapSize];
+    if (!inside(x, y)) return null;
+    final id = occ[_ti(x, y)];
     return id == null ? null : byId(id);
   }
 
@@ -333,10 +364,10 @@ class Farm {
     for (var dx = 0; dx < w; dx++) {
       for (var dy = 0; dy < h; dy++) {
         final tx = x + dx, ty = y + dy;
-        if (tx < 0 || ty < 0 || tx >= mapSize || ty >= mapSize) return false;
+        if (!inside(tx, ty)) return false;
         if (terrain(tx, ty) != 'grass') return false;
         if (!ignoreOwnership && !owned(tx, ty)) return false;
-        final id = occ[tx + ty * mapSize];
+        final id = occ[_ti(tx, ty)];
         if (id != null && id != ignore) return false;
       }
     }
@@ -345,6 +376,7 @@ class Farm {
 
   bool canPlace(String type, int x, int y, {int? ignore}) {
     final d = bdef(type);
+    if (y >= farY ? !farAllowed(type) : farOnlyBuildings.contains(type)) return false;
     if (spansRoad(type)) return _canSpanRoad(d, x, y, ignore: ignore);
     return _canPlaceRaw(d.w, d.h, x, y, ignore: ignore);
   }
@@ -496,7 +528,9 @@ class Farm {
           _ocopTime(a.product))
       .round();
   int fishMs(FishDef f) => (_dur(f.seconds, _fishSpeed) * _ocopTime(f.product)).round();
-  int treeMs(TreeDef t) => (_dur(t.seconds, _treeSpeed) * _ocopTime(t.product)).round();
+  /// [o]: the tree itself; on the cù lao's silt it bears sooner.
+  int treeMs(TreeDef t, [Obj? o]) =>
+      (_dur(t.seconds, _treeSpeed) * _ocopTime(t.product) * (o != null && o.y >= farY ? 1 - farTreeSpeed : 1)).round();
   int recipeMs(RecipeDef r, [Obj? fac]) => (_dur(r.seconds, _factorySpeed) *
           (fac == null ? 1 : 1 - FarmWorkshop.facSpeed[workLevel(fac)]) *
           (r.building == 'lo_banh' || r.building == 'xuong_mut' ? 1 - perk(Perk.bakery) : 1) *
@@ -543,7 +577,9 @@ class Farm {
       paidStorage +
       hamChuaCap +
       extraHouses.fold<int>(0, (s, o) => s + extraHouseCap(o)) +
-      objs.where((o) => o.def.kind == BKind.storage).fold(0, (s, o) => s + warehouseLevels[o.level].storage);
+      objs.where((o) => o.def.kind == BKind.storage).fold(0, (s, o) => s + _warehouse(o).storage);
+
+  static WarehouseLevel _warehouse(Obj o) => warehouseLevels[o.level.clamp(0, warehouseLevels.length - 1)];
 
   int get warehouseCount => objs.where((o) => o.def.kind == BKind.storage).length;
 
@@ -584,8 +620,15 @@ class Farm {
     return true;
   }
 
+  /// Part of a point left over by the bonus, carried to the next gain (not
+  /// saved). Until 1.16.0 each gain was rounded on its own: +10% of the one
+  /// point a rice plot gives was lost, and +50% of it counted as +100%.
+  double _xpFrac = 0;
+
   void addXp(int n) {
-    final gained = (n * (1 + xpBonus)).round();
+    final exact = n * (1 + xpBonus) + _xpFrac;
+    final gained = (exact + 1e-6).floor();
+    _xpFrac = exact - gained;
     xp += gained;
     _xpGained += gained;
     while (xp >= xpToNext(level)) {
@@ -650,6 +693,8 @@ class Farm {
     if (type == 'ham_chua' && !hamChua) return 'Mở bằng gói Hầm chứa trong Cửa hàng';
     if (type == 'vua_lua' && !vuaLua) return 'Mở bằng gói Vựa lúa trong Cửa hàng';
     if (level < d.level) return 'Cần đạt cấp ${d.level}';
+    if (land == 0 && farOnlyBuildings.contains(type)) return farOpen ? 'Chỉ có ở cù lao: sang sông để dựng' : 'Chỉ có ở cù lao: dựng Bến đò trước';
+    if (land == 1 && d.w > 0 && !farAllowed(type)) return 'Chỉ dựng được ở bờ nhà';
     if (d.unique && (projects.contains(type) || objs.any((o) => o.type == type))) {
       return 'Đã xây rồi';
     }
@@ -710,7 +755,7 @@ class Farm {
   /// animals, fish and anything in progress go with it).
   bool canRemove(Obj o) {
     final k = o.def.kind;
-    if (k == BKind.storage) return stored <= storageCap - warehouseLevels[o.level].storage;
+    if (k == BKind.storage) return stored <= storageCap - _warehouse(o).storage;
     if (o.type == 'san_phoi' && yard.isNotEmpty) return false; // grain on it
     if (o.type == 'ham_chua' || o.type == 'vua_lua') return false; // a paid building stays
     return k == BKind.paddy || k == BKind.bed || k == BKind.tree || k == BKind.deco || k == BKind.pen || k == BKind.pond;
@@ -740,6 +785,7 @@ class Farm {
 
   // ---------------------------------------------------------------- land
   bool lotAdjacent(int lot) {
+    if (lot >= farLotBase) return _farLotAdjacent(lot - farLotBase);
     final lx = lot % lotsPerSide, ly = lot ~/ lotsPerSide;
     for (final d in const [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       final nx = lx + d[0], ny = ly + d[1];
@@ -749,24 +795,34 @@ class Farm {
     return false;
   }
 
+  /// Price and level of lot [lot], on whichever bank it is.
+  int lotPriceOf(int lot) => lot >= farLotBase ? nextFarLotPrice : nextLotPrice;
+  int lotLevelOf(int lot) => lot >= farLotBase ? nextFarLotLevel : nextLotLevel;
+
   int get nextLotPrice => lotPrice(lots.length);
   int get nextLotLevel => lotLevel(lots.length);
 
   String? canBuyLot(int lot) {
-    if (lots.contains(lot)) return 'Đã là đất của bạn';
+    if (lot >= farLotBase ? farLots.contains(lot - farLotBase) : lots.contains(lot)) return 'Đã là đất của bạn';
     if (!lotAdjacent(lot)) return 'Chỉ mua được mảnh liền kề đất nhà';
-    if (level < nextLotLevel) return 'Cần đạt cấp $nextLotLevel';
-    if (coins < nextLotPrice) return 'Không đủ xu';
+    if (level < lotLevelOf(lot)) return 'Cần đạt cấp ${lotLevelOf(lot)}';
+    if (coins < lotPriceOf(lot)) return 'Không đủ xu';
     return null;
   }
 
   String? buyLot(int lot) {
     final err = canBuyLot(lot);
     if (err != null) return err;
-    coins -= nextLotPrice;
-    lots.add(lot);
-    _stat('lot');
-    _ev('buy_lot', {'lots': lots.length});
+    coins -= lotPriceOf(lot);
+    if (lot >= farLotBase) {
+      farLots.add(lot - farLotBase);
+      _stat('far_lot');
+      _ev('buy_far_lot', {'lots': farLots.length, 'level': level});
+    } else {
+      lots.add(lot);
+      _stat('lot');
+      _ev('buy_lot', {'lots': lots.length});
+    }
     _snd('build');
     addXp(10 * lots.length);
     _changed();
@@ -794,6 +850,7 @@ class Farm {
     }
     if (f.crop != null) return null;
     if (level < c.level) return 'Cần đạt cấp ${c.level}';
+    if (farCrops.contains(cropId) && f.y < farY) return '${c.name} chỉ hợp đất phù sa cù lao';
     if (coins < c.seed) return 'Không đủ xu mua giống';
     coins -= c.seed;
     f.crop = cropId;
@@ -856,7 +913,7 @@ class Farm {
     _contestHarvest(o, treeId: o.type);
     o.stolen = 0;
     o.start = now();
-    o.end = o.start + treeMs(t);
+    o.end = o.start + treeMs(t, o);
     _changed();
     return null;
   }
@@ -1074,7 +1131,7 @@ class Farm {
     final out = <String>{};
     final types = objs.map((o) => o.type).toSet();
     for (final c in crops.values) {
-      if (c.level <= level) {
+      if (c.level <= level && (farOpen || !farCrops.contains(c.id))) {
         final plot = c.plot == Plot.paddy ? 'ruong' : 'luong';
         if (types.contains(plot)) out.add(c.product);
       }
@@ -1178,7 +1235,7 @@ class Farm {
         _ => false,
       };
 
-  int get readyCount => objs.where(_ripe).length;
+  int get readyCount => hereObjs.where(_ripe).length;
 
   /// Thu hết: takes in everything ripe, nearest the house first. Stops at
   /// a full storage. Returns how many places gave something, and why it
@@ -1187,7 +1244,7 @@ class Farm {
     var n = 0;
     final h = house;
     final hx = h?.x ?? 6, hy = h?.y ?? 6;
-    final todo = objs.where(_ripe).toList()
+    final todo = hereObjs.where(_ripe).toList()
       ..sort((a, b) => ((a.x - hx).abs() + (a.y - hy).abs()).compareTo((b.x - hx).abs() + (b.y - hy).abs()));
     for (final o in todo) {
       final err = o.def.kind == BKind.factory
@@ -1219,7 +1276,7 @@ class Farm {
         _ => false,
       };
 
-  int get redoCount => objs.where(_redo).length;
+  int get redoCount => hereObjs.where(_redo).length;
 
   /// Gieo lại: sows each empty plot with what grew there last, restocks the
   /// ponds and feeds the pens. Returns (sown, stocked, fed) and the first
@@ -1227,7 +1284,7 @@ class Farm {
   (int, int, int, String?) redoAll() {
     var sown = 0, stocked = 0, fed = 0;
     String? err;
-    for (final o in objs.where(_redo).toList()) {
+    for (final o in hereObjs.where(_redo).toList()) {
       final k = o.def.kind;
       final e = k == BKind.pen ? feed(o) : k == BKind.pond ? stock(o, o.last!) : plant(o, o.last!);
       if (e != null) {
@@ -1509,7 +1566,8 @@ class Farm {
         'coins': coins, 'xp': xp, 'level': level, 'nextId': nextId, 'seed': seed,
         'lots': lots.toList(),
         'inv': inv,
-        'objs': [for (final o in objs) o.toJson()],
+        'objs': [for (final o in objs) if (o.y < farY) o.toJson()],
+        if (farOpen || farRaw != null) 'far': _farJson(),
         'projects': projects.toList(),
         if (projectLv.isNotEmpty) 'projectLv': projectLv,
         if (dailyDay != 0) 'dailyDay': dailyDay,
@@ -1542,6 +1600,7 @@ class Farm {
         if (truckDay != 0) 'truck': {'d': truckDay, 'o': [for (final o in truck) o.toJson()]},
         if (contestWeek != 0) 'contest': [contestWeek, contestBest, contestDay, contestToday],
         if (kiteDay != 0 || kiteNext != 0) 'kite': [kiteDay, kiteN, kiteNext],
+        if (lockedItems.isNotEmpty || tidyKeep != 0) 'stock': {'l': lockedItems.toList(), 'k': tidyKeep},
         if (ocop.isNotEmpty) 'ocop': ocop,
         'bond': {
           'p': bond, 'g': bondGot, 'd': bondDay, 'c': callerDay,
@@ -1550,6 +1609,26 @@ class Farm {
         if (yard.isNotEmpty)
           'yard': {'g': yard, 'd': yardDry, 't': yardT, 'w': yardWet, 'l': yardLost, 'c': yardCover},
       };
+
+  /// One saved object, or null: one bad object must not lose the farm.
+  static Obj? _readObj(Object? o) {
+    try {
+      final obj = Obj.fromJson(Map<String, dynamic>.from(o as Map));
+      if (!buildings.containsKey(obj.type)) return null;
+      // a crop or fish this version does not know (a newer neighbour's
+      // farm): leave the plot empty rather than crash on it
+      final k = obj.def.kind;
+      final c = obj.crop;
+      if (c != null &&
+          ((k == BKind.pond && !fishes.containsKey(c)) ||
+              ((k == BKind.paddy || k == BKind.bed) && !crops.containsKey(c)))) {
+        obj.crop = null;
+      }
+      return obj;
+    } catch (_) {
+      return null;
+    }
+  }
 
   static Farm fromJson(Map<String, dynamic> j, {NowFn? now}) {
     final f = Farm(now: now)
@@ -1583,22 +1662,8 @@ class Farm {
     }
     f.inv.addAll(Map<String, int>.from(j['inv']));
     for (final o in j['objs'] as List) {
-      try {
-        final obj = Obj.fromJson(Map<String, dynamic>.from(o as Map));
-        if (!buildings.containsKey(obj.type)) continue;
-        // a crop or fish this version does not know (a newer neighbour's
-        // farm): leave the plot empty rather than crash on it
-        final k = obj.def.kind;
-        final c = obj.crop;
-        if (c != null &&
-            ((k == BKind.pond && !fishes.containsKey(c)) ||
-                ((k == BKind.paddy || k == BKind.bed) && !crops.containsKey(c)))) {
-          obj.crop = null;
-        }
-        f.objs.add(obj);
-      } catch (_) {
-        // one bad object must not lose the whole farm
-      }
+      final obj = _readObj(o);
+      if (obj != null) f.objs.add(obj);
     }
     if (oldSide < lotsPerSide) {
       try {
@@ -1707,6 +1772,11 @@ class Farm {
     try {
       f._ocopInit();
       f.ocop.addAll(Map<String, int>.from(j['ocop'] ?? const {}));
+      final sk = j['stock'] as Map?;
+      if (sk != null) {
+        f.lockedItems.addAll([for (final x in (sk['l'] as List? ?? const [])) '$x']);
+        f.tidyKeep = (sk['k'] as num?)?.toInt() ?? 0;
+      }
       final bd = j['bond'] as Map?;
       if (bd == null) {
         f._bondInit();
@@ -1720,6 +1790,7 @@ class Farm {
     } catch (_) {
       // stars and hearts must not lose a farm either
     }
+    f._farLoad(j['far']);
     f._occ = null;
     try {
       f._fixRoadBuildings();

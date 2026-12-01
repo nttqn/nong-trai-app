@@ -54,6 +54,10 @@ final optional = [
   // batch 15: decorations and weekly event gifts (1.8.0)
   'hang_rao', 'duong_gach', 'chong_tre', 'cong_ngo', 'gian_hoa', 'cot_den', 'ao_sen', 'cay_mai', 'hon_non_bo',
   'bo_lua', 'o_ga', 'gian_bau', 'thuyen_nan', 'binh_gom', 'xe_bo',
+  // batch 22: the cù lao
+  'ben_do', 'cau_khi', 'dua_nuoc', 'lo_keo', 'nha_kho_5', 'nha_kho_6', 'nha_kho_7',
+  for (final c in ['hoasen']) for (final s in [1, 2, 3]) '${c}_$s',
+  for (final t in ['cay_chomchom', 'cay_thanhlong']) ...[t, '${t}_qua'],
 ];
 
 /// Max width by on-map size: about 3x the largest zoom on a 3x phone.
@@ -68,7 +72,7 @@ int maxWidthFor(String key) {
   if (key == 'ho_sen') return 768; // one picture for the whole lake
   if (key.startsWith('cau_') || key.startsWith('san_phoi') || key == 'cay_du') return 400;
   if (key == 'nha_tam' || key == 'ham_chua' || key == 'ao_sen' || key == 'xe_bo') return 400;
-  if (const {'vua_lua', 'tram_nuoc', 'khuyen_nong', 'buu_dien'}.contains(key)) return 400;
+  if (const {'lo_keo', 'ben_do', 'vua_lua', 'tram_nuoc', 'khuyen_nong', 'buu_dien'}.contains(key)) return 400;
   if (key.startsWith('nha_') || big.contains(key)) return 512;
   if (key.startsWith('nha_kho')) return 400;
   if (key.startsWith('chuong_') || const {'ao', 'may_xay', 'lo_banh', 'xuong_mia', 'xuong_ca',

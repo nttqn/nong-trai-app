@@ -543,3 +543,48 @@ Cute colorful casual mobile farm game character portrait, head and shoulders, fa
 | `item_tracuc` | A small white porcelain cup of pale golden chrysanthemum tea with two yellow chrysanthemum flowers floating in it. |
 | `item_vaisay` | A small woven bamboo tray of dried lychees: wrinkled reddish-brown round shells, one peeled showing dark amber flesh. |
 | `item_longnhan` | A small wooden bowl full of dried longan flesh (long nhãn): glossy amber-brown ring-shaped pieces. |
+
+
+## Đợt 22 — Cù lao bên sông, bản A (20 ảnh)
+
+✅ Đã có đủ 20 ảnh. Thứ tự ưu tiên khi đó: `lo_keo`, `ben_do`, 4 ảnh cây, 3 ảnh sen, rồi biểu tượng, cuối cùng là cảnh.
+
+**Công trình, cây, cảnh:** như đợt 4 (dán một ảnh cùng loại đã có làm mẫu, câu mở đầu + **PHONG CÁCH** + lời nhắc riêng). Cây dán `cay_vai`, xưởng dán `xuong_mut`, sen dán `rau_N` cùng số.
+
+| Tên file | Lời nhắc riêng |
+|---|---|
+| `lo_keo` | A small Mekong-delta coconut candy workshop on a 2x2 tile base: woven nipa-palm walls and a thick nipa thatched roof, an open brick stove with a big iron pan of pale coconut candy in front on the lower-left face, a pile of green and brown coconuts, wooden trays of wrapped candies on a bench. |
+| `ben_do` | A wooden ferry landing on a 2x2 footprint: a plank jetty on thick wooden posts, a short flight of wooden steps down to the water at the front, a little nipa-thatched shelter at the back corner, a mooring post with coiled rope, a plain wooden sign board without text. Standing directly in the water: no base tile, no water, no soil block underneath. |
+| `cau_khi` | A Vietnamese monkey bridge (cầu khỉ) seen in the same isometric 3/4 view, running from upper-left to lower-right: a single thick bamboo trunk to walk on, a thin bamboo handrail, crossed bamboo poles holding it up at each end. Bridge only: no water, no base tile. |
+| `dua_nuoc` | A clump of nipa palms (dừa nước) growing out of the water: long upright feathery dark-green fronds fanning out from the base, no trunk, one brown round fruit cluster low in the middle. Plants only: no base tile, no water. |
+| `cay_chomchom` | A rambutan tree with a round dense dark-green crown and a short brown trunk, no fruit, standing directly on the ground: no base tile, no platform, no soil block underneath. |
+| `cay_chomchom_qua` | Same tree as the attached image (`cay_chomchom`), same size and shape, now full of bright red hairy rambutan clusters. |
+| `cay_thanhlong` | A dragon fruit plant: long drooping green three-sided cactus arms spilling over the top of a short square concrete post like a fountain, no fruit, standing directly on the ground: no base tile, no platform. |
+| `cay_thanhlong_qua` | Same plant as the attached image (`cay_thanhlong`), same size and shape, now with many bright pink dragon fruits with green scales at the ends of the arms. |
+| `hoasen_1` | Same layout, size and isometric diamond 3x3 arrangement as the attached image (`rau_1`), all 9 plants identical and at the same growth stage: one or two small round young lotus leaves lying flat. Plants only, no ground. |
+| `hoasen_2` | Same layout, size and isometric diamond 3x3 arrangement as the attached image (`rau_2`), all 9 plants identical: two round green lotus leaves raised on thin stalks, no flower. Plants only, no ground. |
+| `hoasen_3` | Same layout, size and isometric diamond 3x3 arrangement as the attached image (`rau_3`), all 9 plants identical: round lotus leaves with one open pink lotus flower and one green seed pod. Plants only, no ground. |
+| `dat_phu_sa` | Same flat diamond tile format as `dat_bai_boi` (attach it): fertile brown-green river silt with short soft grass, slightly darker and richer than the attached tile. Seamless edges. |
+
+**Biểu tượng:** như đợt 7 (dán một ảnh `item_*` làm mẫu + **PHONG CÁCH BIỂU TƯỢNG** + lời nhắc riêng).
+
+| Tên file | Lời nhắc riêng |
+|---|---|
+| `item_hatsen` | A green lotus seed pod with round seeds showing, a few peeled cream lotus seeds in front. |
+| `item_chomchom` | Three bright red hairy rambutans, one opened showing translucent white flesh, a green leaf. |
+| `item_thanhlong` | A bright pink dragon fruit with green scales, and a half showing white flesh with tiny black seeds. |
+| `item_keodua` | A few wrapped coconut candies in white and green paper, one unwrapped pale-cream piece, a small coconut half behind. |
+| `item_chomchomngam` | A glass jar of peeled white rambutans in clear syrup, cloth-tied lid, one red rambutan beside it. |
+| `item_mutsen` | A small porcelain dish of sugar-coated white lotus seeds (mứt sen), a pink lotus petal beside it. |
+| `item_nuocthanhlong` | A tall clear glass of vivid magenta dragon fruit juice with a slice of dragon fruit on the rim and a straw. |
+| `item_chesen` | A blue-and-white bowl of sweet soup with longans stuffed with lotus seeds in a clear syrup (chè sen long nhãn). |
+
+## Đợt 23 (bản 1.16) — ba cấp nhà kho mới (không bắt buộc)
+
+✅ Đã có đủ 3 ảnh. Cách làm như đợt 17: dán `nha_kho_4` làm mẫu, câu mở đầu + **PHONG CÁCH** + lời nhắc riêng.
+
+| Tên file | Lời nhắc riêng |
+|---|---|
+| `nha_kho_5` | A modern Vietnamese village cold-storage warehouse (kho lạnh) on a 2x2 tile base: white insulated metal panel walls with a pale-blue stripe, a low-pitched pale-blue metal roof, a big insulated sliding door slightly open on the lower-left face with a little cold mist at its foot, two round cooling fan units on the lower-right wall, a concrete apron with stacked plastic crates of vegetables and fruit. |
+| `nha_kho_6` | A large inter-commune grain depot (kho liên xã) on a 2x2 tile base: a two-storey cream-yellow warehouse with a dark-red corrugated roof, one tall shiny silver grain silo with a conical top and a ladder standing at the back corner, a wide double door on the lower-left face with a small loading ramp, a hand cart and neat stacks of jute rice sacks outside. Bigger and richer than the attached warehouse. |
+| `nha_kho_7` | A grand regional central depot (tổng kho vùng) on a 2x2 tile base: a tall two-storey brick-and-white warehouse with a traditional curved dark-red terracotta tile roof and upturned eave corners, two tall silver grain silos with gold-trimmed conical tops at the back, a covered loading dock with three doors on the lower-left face, a red flag with a yellow star on the roof ridge, heaps of rice sacks, fruit crates and baskets on a paved yard. The most impressive warehouse of the set, but still fitting the same 2x2 base. |

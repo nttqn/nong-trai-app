@@ -23,7 +23,10 @@ import 'neighbors.dart';
 class CloudCopy {
   final SaveInfo info;
   final String data;
-  const CloudCopy(this.info, this.data);
+
+  /// [saveVersion] of the game that made it (0 before 1.16.0).
+  final int ver;
+  const CloudCopy(this.info, this.data, [this.ver = 0]);
 }
 
 /// Online save: the farm mirrored to Firestore under the signed-in player
@@ -196,6 +199,8 @@ class CloudSave extends ChangeNotifier {
     lastSync = DateTime.now();
   }
 
+  static const _tooOld = 'Nông trại trên mây được lưu bằng bản mới hơn. Hãy cập nhật game để lưu tiếp.';
+
   Future<CloudCopy?> _fetch() async {
     final snap = await _doc.get().timeout(const Duration(seconds: 15));
     final m = snap.data();
@@ -203,6 +208,7 @@ class CloudSave extends ChangeNotifier {
     return CloudCopy(
       SaveInfo((m['savedAt'] as num?)?.toInt() ?? 0, (m['level'] as num?)?.toInt() ?? 1, (m['xp'] as num?)?.toInt() ?? 0),
       m['data'] as String,
+      (m['ver'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -215,9 +221,17 @@ class CloudSave extends ChangeNotifier {
     notifyListeners();
     try {
       final cloud = await _fetch();
+      if (cloud != null && cloud.ver > saveVersion) {
+        // made by a newer game: this one would lose part of it
+        message = _tooOld;
+        busy = false;
+        notifyListeners();
+        return;
+      }
       final plan = planSync(local: _info(f), mine: _mine, syncedAt: _syncedAt, cloud: cloud?.info);
       switch (plan) {
         case SyncAction.upload:
+          if (cloud != null) f.adoptFar(farOfSave(cloud.data));
           await _upload(f);
         case SyncAction.restore:
           await _restore(cloud!);
@@ -246,6 +260,7 @@ class CloudSave extends ChangeNotifier {
   Future<void> _upload(Farm f) async {
     await _doc.set({
       'data': jsonEncode(f.toJson()),
+      'ver': saveVersion,
       'savedAt': f.savedAt,
       'level': f.level,
       'xp': f.xp,
@@ -317,11 +332,17 @@ class CloudSave extends ChangeNotifier {
     try {
       // never overwrite a bigger farm in the account without asking
       final c = await _fetch();
+      if (c != null && c.ver > saveVersion) {
+        message = _tooOld;
+        notifyListeners();
+        return;
+      }
       if (c != null && c.info.level > f.level) {
         conflict = c;
         notifyListeners();
         return;
       }
+      if (c != null) f.adoptFar(farOfSave(c.data));
       await _upload(f);
       notifyListeners();
     } catch (e) {

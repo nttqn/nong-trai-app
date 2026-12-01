@@ -9,6 +9,7 @@ import '../core/defs.dart';
 import '../core/farm.dart';
 import '../core/weather.dart';
 import 'animals.dart';
+import 'far_land.dart';
 import 'ground.dart';
 import 'iso.dart';
 import 'chatter.dart';
@@ -22,6 +23,10 @@ const worldW = worldMarginX * 2 + mapSize * 2 * Iso.hw;
 const worldH = worldTop + mapSize * 2 * Iso.hh + worldBottom;
 const worldIso = Iso(Offset(worldMarginX + mapSize * Iso.hw, worldTop));
 
+/// The cù lao's tiles (y from [farY]) drawn in the middle of the same
+/// canvas: its tile (0, farY) where home has (6, 6).
+const farIso = Iso(Offset(worldMarginX + (mapSize + farY) * Iso.hw, worldTop + (12 - farY) * Iso.hh));
+
 class FloatFx {
   final Fx fx;
   final double born;
@@ -30,6 +35,9 @@ class FloatFx {
 
 /// What the screen wants highlighted / previewed.
 class ViewState {
+  /// The bank shown: 0 home, 1 the cù lao.
+  int land = 0;
+  Iso get iso => land == 1 ? farIso : worldIso;
   Obj? selected;
   String? ghostType;
   int ghostX = 0, ghostY = 0;
@@ -45,7 +53,7 @@ class ViewState {
 
 class GroundCache {
   ui.Picture? pic;
-  int rev = -1;
+  int rev = -1, land = 0;
 
   /// Sprites loaded when it was recorded.
   int sprites = -1;
@@ -74,7 +82,7 @@ double objHeight(Obj o) => switch (o.def.kind) {
 /// (a prism), slightly inset: a point hits it when some point below it,
 /// within that height, lies on the footprint. Unlike a bounding box this
 /// leaves the tiles beside and behind a building's roof tappable.
-bool _bodyHit(Obj o, Offset s) {
+bool _bodyHit(Obj o, Offset s, Iso iso) {
   // (x, y, w, h) of the tall part on the grid, and its height in px
   final (bx, by, bw, bh, hgt) = switch (o.type) {
     // code-drawn: a small pump house on a wide concrete pad
@@ -90,7 +98,7 @@ bool _bodyHit(Obj o, Offset s) {
     _ => (o.x + .12, o.y + .12, o.w - .24, o.h - .24, objHeight(o)),
   };
   for (var h = 0.0; h <= hgt; h += 3) {
-    final (gx, gy) = worldIso.toGrid(s + Offset(0, h));
+    final (gx, gy) = iso.toGrid(s + Offset(0, h));
     if (gx > bx && gx < bx + bw && gy > by && gy < by + bh) return true;
   }
   return false;
@@ -135,28 +143,31 @@ String? bubbleIcon(Farm farm, Obj o) {
 Offset bubbleAt(Iso iso, Obj o) => iso.p(o.x + o.w / 2, o.y + o.h / 2, objHeight(o) + 10);
 
 Obj? hitTest(Farm farm, Offset s, [ViewState? view]) {
+  final iso = view?.iso ?? worldIso;
+  final far = view?.land == 1;
   // Bubbles are drawn above everything, so a tap on one wins even when a
   // building stands in front of its owner.
   Obj? bub;
   var bubD = 20.0 * 20.0;
   for (final o in farm.objs) {
-    if (bubbleIcon(farm, o) == null) continue;
-    final d = (bubbleAt(worldIso, o) - s).distanceSquared;
+    if (FarmFar.isFar(o.y) != far || bubbleIcon(farm, o) == null) continue;
+    final d = (bubbleAt(iso, o) - s).distanceSquared;
     if (d < bubD) {
       bub = o;
       bubD = d;
     }
   }
   if (bub != null) return bub;
-  final (gx, gy) = worldIso.toGrid(s);
+  final (gx, gy) = iso.toGrid(s);
   Obj? best;
   var bestDepth = -1;
   for (final o in farm.objs) {
+    if (FarmFar.isFar(o.y) != far) continue;
     // its tile, or what is drawn above it: the sprite's real pixels when
     // it was drawn from art, else a box shaped like the code-drawn model
     final sprites = view?.drawn[o.id];
     var hit = o.contains(gx.floor(), gy.floor()) ||
-        (sprites != null && sprites.isNotEmpty ? sprites.any((h) => Sprites.solidAt(h, s)) : _bodyHit(o, s));
+        (sprites != null && sprites.isNotEmpty ? sprites.any((h) => Sprites.solidAt(h, s)) : _bodyHit(o, s, iso));
     if (hit && depthOf(o) > bestDepth) {
       best = o;
       bestDepth = depthOf(o);
@@ -175,25 +186,37 @@ class FarmPainter extends CustomPainter {
   @override
   void paint(Canvas c, Size size) {
     final t = clock.value;
-    final iso = worldIso;
-    c.drawRect(Offset.zero & size, Paint()..color = const Color(0xFF9FCB63));
+    final iso = view.iso;
+    final far = view.land == 1;
+    c.drawRect(Offset.zero & size, Paint()..color = far ? waterDeep : const Color(0xFF9FCB63));
     // Recorded again when the farm changes, or when sprites finish loading
     // after the first frame (the ground uses some).
-    if (cache.rev != farm.rev || cache.pic == null || cache.sprites != Sprites.count) {
+    if (cache.land != view.land || cache.rev != farm.rev || cache.pic == null || cache.sprites != Sprites.count) {
       final rec = ui.PictureRecorder();
-      drawGround(Canvas(rec), iso, farm);
+      final g = Canvas(rec);
+      if (far) {
+        drawFarGround(g, iso, farm);
+      } else {
+        drawGround(g, iso, farm);
+        drawHomeDock(g, iso, farm);
+      }
       cache.pic?.dispose();
       cache.pic = rec.endRecording();
       cache.rev = farm.rev;
+      cache.land = view.land;
       cache.sprites = Sprites.count;
     }
     c.drawPicture(cache.pic!);
-    drawWaterAnim(c, iso, t);
+    if (!far) drawWaterAnim(c, iso, t);
     final night = nightOf(farm);
     final rain = weatherAt(farm.now()) == Weather.rain;
     chatterFrame(farm);
-    drawWaterLife(c, iso, t, night: night, docked: farm.traderHere);
-    drawStreetLamps(c, iso, farm, night);
+    if (far) {
+      drawFarWater(c, iso, t, night: night);
+    } else {
+      drawWaterLife(c, iso, t, night: night, docked: farm.traderHere);
+      drawStreetLamps(c, iso, farm, night);
+    }
 
     // selection footprint under the object
     final sel = view.selected;
@@ -203,7 +226,7 @@ class FarmPainter extends CustomPainter {
           Color.fromRGBO(255, 235, 59, .6 + .4 * pulse), 2.5);
     }
 
-    final list = farm.objs.where((o) => o != view.moving).toList()
+    final list = farm.objs.where((o) => o != view.moving && FarmFar.isFar(o.y) == far).toList()
       ..sort((a, b) {
         final d = depthOf(a).compareTo(depthOf(b));
         return d != 0 ? d : a.x.compareTo(b.x);
@@ -213,7 +236,7 @@ class FarmPainter extends CustomPainter {
     final shown = c.getLocalClipBounds().inflate(160);
     // villagers and free-range animals, slotted in by depth among the objects
     final life = [
-      for (final a in villageLife(farm, iso, t, night: night, rain: rain))
+      for (final a in villageLife(farm, iso, t, night: night, rain: rain, far: far))
         if (shown.contains(a.at)) a,
     ]..sort((a, b) => a.depth.compareTo(b.depth));
     for (final o in list) {
@@ -247,8 +270,8 @@ class FarmPainter extends CustomPainter {
       final onScreen = list.where((o) => view.drawn.containsKey(o.id));
       drawNightTint(c, area, night, lit);
       final glow = glowOf(night);
-      if (!rain) drawWaterSky(c, iso, t, glow, lit);
-      drawNightLights(c, iso, farm, onScreen, t, glow);
+      if (!rain && !far) drawWaterSky(c, iso, t, glow, lit);
+      drawNightLights(c, iso, farm, onScreen, t, glow, roads: !far);
       if (!rain) drawFireflies(c, iso, onScreen, t, glow);
     }
 
@@ -257,7 +280,7 @@ class FarmPainter extends CustomPainter {
     _ghost(c, iso, t);
     if (!view.visiting) _lotSigns(c, iso);
     _readyBubbles(c, iso, t, list);
-    if (sel != null && view.moving == null) _progressBar(c, iso, sel);
+    if (sel != null && view.moving == null && FarmFar.isFar(sel.y) == far) _progressBar(c, iso, sel);
     _petals(c, (Offset.zero & size).intersect(c.getLocalClipBounds()), t);
     if (!view.visiting) _tutArrow(c, iso, t);
     _floats(c, iso, t);
@@ -355,9 +378,11 @@ class FarmPainter extends CustomPainter {
   }
 
   void _lotSigns(Canvas c, Iso iso) {
-    for (var lot = 0; lot < lotsPerSide * lotsPerSide; lot++) {
-      if (farm.lots.contains(lot) || !farm.lotAdjacent(lot)) continue;
-      final lx = (lot % lotsPerSide) * lotSize, ly = (lot ~/ lotsPerSide) * lotSize;
+    final far = view.land == 1, side = far ? farLotsPerSide : lotsPerSide;
+    for (var i = 0; i < side * side; i++) {
+      final lot = far ? farLotBase + i : i;
+      if ((far ? farm.farLots : farm.lots).contains(i) || !farm.lotAdjacent(lot)) continue;
+      final lx = (i % side) * lotSize, ly = (far ? farY : 0) + (i ~/ side) * lotSize;
       final cy = ly == 0 ? 4.0 : ly + lotSize / 2;
       final f = iso.p(lx + lotSize / 2, cy);
       line(c, f, f - const Offset(0, 22), woodDark, 2.5);
@@ -368,8 +393,8 @@ class FarmPainter extends CustomPainter {
             ..color = woodDark
             ..style = PaintingStyle.stroke
             ..strokeWidth = 1.5);
-      final lvl = farm.nextLotLevel;
-      final label = farm.level < lvl ? '🔒 Cấp $lvl' : '${fmtNum(farm.nextLotPrice)} xu';
+      final lvl = farm.lotLevelOf(lot);
+      final label = farm.level < lvl ? '🔒 Cấp $lvl' : '${fmtNum(farm.lotPriceOf(lot))} xu';
       text(c, 'MUA ĐẤT', r.center - const Offset(0, 5), 7, color: const Color(0xFFFFF3D6), weight: FontWeight.w900);
       text(c, label, r.center + const Offset(0, 5.5), 7.5, color: const Color(0xFFFFFFFF), weight: FontWeight.w800);
     }
@@ -440,7 +465,7 @@ class FarmPainter extends CustomPainter {
     final u = t - slot * period;
     if (u > 15) return;
     final o = fields[(hash2(slot, 91) * fields.length).floor() % fields.length];
-    final guarded = farm.objs.any((s) => s.type == 'bu_nhin' && (s.x - o.x).abs() <= 3 && (s.y - o.y).abs() <= 3);
+    final guarded = list.any((s) => s.type == 'bu_nhin' && (s.x - o.x).abs() <= 3 && (s.y - o.y).abs() <= 3);
     final side = hash2(slot, 92) < .5 ? -1.0 : 1.0;
     final n = 3 + (hash2(slot, 93) * 3).floor();
     double ease(double k) => 1 - (1 - k) * (1 - k);

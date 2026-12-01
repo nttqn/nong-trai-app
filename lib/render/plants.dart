@@ -208,6 +208,21 @@ void drawBedCrop(Canvas c, String id, Offset b, double g, bool ripe, double t, i
           circle(c, b + Offset(-5 + i * 3.3, -8 * s + (i % 2) * 2), 1.2, const Color(0xFF4A148C));
         }
       }
+    case 'hoasen':
+      // lotus: round leaves on stalks, a pink flower when ripe
+      for (var i = 0; i < 3; i++) {
+        final p = b + Offset(-6 + i * 6.0 + sway * .5, -5 * s - (i % 2) * 4 * s);
+        line(c, b + Offset(-3 + i * 3.0, 0), p, const Color(0xFF5E8F3A), 1);
+        oval(c, p, 5.5 * s, 2.6 * s, i.isEven ? const Color(0xFF4E9A4A) : const Color(0xFF69B05A));
+      }
+      if (ripe) {
+        final p = b + Offset(sway, -13 * s);
+        line(c, b, p, const Color(0xFF5E8F3A), 1);
+        for (var k = 0; k < 5; k++) {
+          oval(c, p + Offset(-3.2 + k * 1.6, -(k == 2 ? 2.0 : .6)), 1.5, 3, k.isEven ? const Color(0xFFF48FB1) : const Color(0xFFF06292));
+        }
+        circle(c, p + const Offset(0, .6), 1.3, const Color(0xFFFFEB3B));
+      }
     default:
       oval(c, b + Offset(0, -4 * s), 5 * s, 4 * s, leaf);
   }
@@ -306,6 +321,8 @@ void drawTree(Canvas c, String type, Offset f, double fruit, double t, int seed)
         'cay_nhan' => (const Color(0xFF3E6E26), const Color(0xFFC8A165), 17.0),
         'cay_hong' => (const Color(0xFF6B9A3A), const Color(0xFFFF7A1A), 15.0),
         'cay_cam' => (const Color(0xFF2E7D32), const Color(0xFFFF9800), 15.0),
+        'cay_chomchom' => (const Color(0xFF3B7D2E), const Color(0xFFE53935), 16.0),
+        'cay_thanhlong' => (const Color(0xFF4C8C3A), const Color(0xFFEC407A), 13.0),
         'cay_mit' => (const Color(0xFF33691E), const Color(0xFFC0CA33), 19.0),
         _ => (leaf, const Color(0xFFFFC107), 15.0),
       };

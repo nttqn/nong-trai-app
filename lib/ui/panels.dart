@@ -87,7 +87,7 @@ class ObjPanel extends StatelessWidget {
   String _title() {
     if (o.type == 'nha_phu') return 'Nhà con cháu · ${houseLevels[o.level].name}';
     if (o.def.kind == BKind.house) return houseLevels[o.level].name;
-    if (o.def.kind == BKind.storage) return warehouseLevels[o.level].name;
+    if (o.def.kind == BKind.storage) return warehouseLevels[o.level.clamp(0, warehouseLevels.length - 1)].name;
     if (paidStores.containsKey(o.type)) return paidStoreLevel(o).name;
     if (o.def.kind == BKind.pen) return '${o.def.name} (${o.count}/${farm.penMax(o)})';
     return o.def.name;
@@ -186,7 +186,7 @@ class ObjPanel extends StatelessWidget {
       ]);
     }
     final plot = o.def.kind == BKind.paddy ? Plot.paddy : Plot.bed;
-    final list = crops.values.where((c) => c.plot == plot).toList();
+    final list = crops.values.where((c) => c.plot == plot && (FarmFar.isFar(o.y) || !farCrops.contains(c.id))).toList();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const Text('Chọn giống để gieo (chạm tiếp các ô trống để gieo nhanh):',
           style: TextStyle(fontSize: 12.5, color: brownLight)),
@@ -473,7 +473,7 @@ class ObjPanel extends StatelessWidget {
 
   // ---------------------------------------------------------------- house
   Widget _warehouse() {
-    final cur = warehouseLevels[o.level];
+    final cur = warehouseLevels[o.level.clamp(0, warehouseLevels.length - 1)];
     final n = farm.nextWarehouse(o);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('Chứa thêm ${cur.storage} · Kho chung: ${farm.stored}/${farm.storageCap}',
@@ -695,12 +695,12 @@ class LotPanel extends StatelessWidget {
           Expanded(
             child: Text(
                 adj
-                    ? 'Mảnh ${lotSize}x$lotSize ô. Giá ${fmtNum(farm.nextLotPrice)} xu, cần cấp ${farm.nextLotLevel}.'
+                    ? 'Mảnh ${lotSize}x$lotSize ô. Giá ${fmtNum(farm.lotPriceOf(lot))} xu, cần cấp ${farm.lotLevelOf(lot)}.'
                     : 'Hãy mua những mảnh liền kề đất nhà trước.',
                 style: const TextStyle(color: brownLight)),
           ),
           PillButton('Mua đất',
-              leading: Coin(farm.nextLotPrice, size: 12, color: Colors.white),
+              leading: Coin(farm.lotPriceOf(lot), size: 12, color: Colors.white),
               onTap: err == null
                   ? () {
                       report(farm.buyLot(lot), ok: 'Đã mua thêm đất!');

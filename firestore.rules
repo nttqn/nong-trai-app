@@ -5,9 +5,15 @@ service cloud.firestore {
     // Each player reads and writes only their own farm.
     match /farms/{uid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
-      allow create, update: if request.auth != null && request.auth.uid == uid
+      allow create: if request.auth != null && request.auth.uid == uid
         && request.resource.data.data is string
         && request.resource.data.data.size() < 900000;
+      // a game older than the one that made the save must not write over
+      // it (1.16.0: it would drop the cù lao)
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 900000
+        && request.resource.data.get('ver', 0) >= resource.data.get('ver', 0);
     }
 
     // Cập nhật (1.10.0): config/app.min, the oldest version still allowed

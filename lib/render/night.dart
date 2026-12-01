@@ -48,7 +48,7 @@ void _glow(Canvas c, Offset at, double r, Color col, double a, {double flat = 1}
 }
 
 /// Lamplight: houses and their windows, busy workshops, festival lanterns.
-void drawNightLights(Canvas c, Iso iso, Farm farm, Iterable<Obj> shown, double t, double n) {
+void drawNightLights(Canvas c, Iso iso, Farm farm, Iterable<Obj> shown, double t, double n, {bool roads = true}) {
   // with the village transformer station the houses have electric light
   final electric = farm.objs.any((o) => o.type == 'tram_dien');
   final lamp = electric ? const Color(0xFFFFF1C9) : const Color(0xFFFFB74D);
@@ -87,6 +87,7 @@ void drawNightLights(Canvas c, Iso iso, Farm farm, Iterable<Obj> shown, double t
       default:
     }
   }
+  if (!roads) return;
   // solar lamps (Đèn đường năng lượng mặt trời) down the other side
   if (farm.has('den_duong')) {
     for (var y = 1; y < mapSize; y += 4) {

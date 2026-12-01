@@ -15,7 +15,9 @@ Map<String, dynamic> villageSnapshot(Farm f) => {
       'projects': f.projects.toList(),
       if (f.projectLv.isNotEmpty) 'projectLv': f.projectLv,
       'objs': [
-        for (final o in f.objs) {...o.toJson()}..remove('j'),
+        // the cù lao is not shown to neighbours (yet)
+        for (final o in f.objs)
+          if (o.y < farY) {...o.toJson()}..remove('j'),
       ],
     };
 

@@ -50,7 +50,8 @@ void drawObj(Canvas c, Iso iso, Farm farm, Obj o, double t) {
       // until their own art is in (PROMPTS.md đợt 17)
       if (!sprite('nha_${o.level}') && !(o.level > 4 && sprite('nha_4'))) drawHouse(c, iso, x, y, o.level, t);
     case BKind.storage:
-      if (!sprite('nha_kho_${o.level}') && !(o.level > 2 && sprite('nha_kho_2')) && !sprite('nha_kho')) {
+      // levels without art of their own look like the highest that has
+      if (!sprite('nha_kho_${o.level}') && !(o.level > 4 && sprite('nha_kho_4')) && !(o.level > 2 && sprite('nha_kho_2')) && !sprite('nha_kho')) {
         _warehouse(c, iso, x, y, o.level);
       }
     case BKind.project:
@@ -565,6 +566,20 @@ void _factory(Canvas c, Iso iso, Farm farm, Obj o, double t) {
         oval(c, b + const Offset(0, -3), 6, 3.5, const Color(0xFFB08A55));
         for (var i = 0; i < 4; i++) {
           oval(c, b + Offset(-3 + i * 2.0, -5), 1.6, 1.1, const Color(0xFFFFF59D));
+        }
+      }
+    case 'lo_keo':
+      wallBox(c, iso, x + .2, y + .25, 1.4, 1.1, 0, 20, const Color(0xFFE9D8A6));
+      leftWallRect(c, iso, x + .5, y + 1.35, x + 1.0, 0, 14, doorCol);
+      gableRoof(c, iso, x + .2, y + .25, 1.4, 1.1, 20, 12, RoofStyle.thatch, gableWall: const Color(0xFFE9D8A6));
+      // a pan of coconut candy on the stove, coconuts beside it
+      {
+        final p = iso.p(x + 1.6, y + .75);
+        box(c, iso, x + 1.4, y + .55, .45, .45, 0, 8, const Color(0xFFB0643A), const Color(0xFF8E4E2C), const Color(0xFF7A4224));
+        oval(c, p + const Offset(0, -9), 9, 4, const Color(0xFF6D6D6D));
+        oval(c, p + const Offset(0, -9.5), 7, 2.8, working ? const Color(0xFFFFF3D6) : const Color(0xFF8D7A5B));
+        for (var i = 0; i < 3; i++) {
+          circle(c, iso.p(x + 1.4 + i * .18, y + 1.5) - const Offset(0, 4), 4, i.isEven ? const Color(0xFF7CB342) : const Color(0xFF8D6E4C));
         }
       }
     case 'xuong_mut':

@@ -12,6 +12,7 @@ import '../render/farm_painter.dart';
 import 'market_ui.dart';
 import 'bond_sheet.dart' show Portrait;
 import 'calendar_sheet.dart' show FestOrderCard;
+import 'tidy_dialog.dart';
 import 'widgets.dart';
 
 typedef Report = void Function(String? err, {String? ok});
@@ -26,10 +27,10 @@ class ShopSheet extends StatefulWidget {
 
 class _ShopSheetState extends State<ShopSheet> {
   static const tabs = [
-    ('Trồng trọt', ['ruong', 'luong', 'san_phoi', 'cay_chuoi', 'cay_xoai', 'cay_dua', 'cay_buoi', 'cay_vai', 'cay_nhan', 'cay_hong', 'cay_cam', 'cay_mit', 'cay_cau']),
+    ('Trồng trọt', ['ruong', 'luong', 'san_phoi', 'cay_chuoi', 'cay_xoai', 'cay_dua', 'cay_buoi', 'cay_vai', 'cay_nhan', 'cay_hong', 'cay_cam', 'cay_mit', 'cay_cau', 'cay_chomchom', 'cay_thanhlong']),
     ('Chăn nuôi', ['chuong_ga', 'chuong_vit', 'chuong_lon', 'chuong_trau', 'chuong_bo', 'chuong_de', 'vuon_ong', 'nha_tam', 'ao']),
     ('Nhà cửa', ['nha_phu', 'nha_kho', 'ham_chua', 'vua_lua']),
-    ('Chế biến', [ 'may_xay', 'lo_banh', 'xuong_mia', 'xuong_ca', 'xuong_dau', 'xuong_che', 'khung_cui', 'xuong_mut']),
+    ('Chế biến', [ 'may_xay', 'lo_banh', 'xuong_mia', 'xuong_ca', 'xuong_dau', 'xuong_che', 'khung_cui', 'xuong_mut', 'lo_keo']),
     ('Trang trí', ['hang_rao', 'duong_gach', 'tre', 'rom_dong', 'chum', 'bu_nhin', 'cho', 'chong_tre', 'cong_ngo', 'hoa_dao',
       'gian_hoa', 'cay_da', 'cot_den', 'ao_sen', 'cay_mai', 'hon_non_bo']),
   ];
@@ -115,6 +116,10 @@ class _ShopSheetState extends State<ShopSheet> {
           else if (locked)
             Text('🔒 Cấp ${id == 'nha_phu' ? extraHouseLevels[f.extraHouseCount.clamp(0, extraHouseLevels.length - 1)] : d.level}',
                 style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: red))
+          else if (f.land == 0 && farOnlyBuildings.contains(id))
+            const Text('⛵ Ở cù lao', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Color(0xFF1565C0)))
+          else if (f.land == 1 && !f.farAllowed(id))
+            const Text('🏡 Ở bờ nhà', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Color(0xFF1565C0)))
           else
             Coin(f.buildCost(id), size: 12.5, color: f.coins >= f.buildCost(id) ? brown : red),
           if (owned != null && owned > 0)
@@ -135,10 +140,35 @@ class StorageSheet extends StatefulWidget {
 }
 
 class _StorageSheetState extends State<StorageSheet> {
+  /// Rows keep the order they had when the sheet opened (or the sort was
+  /// changed), so nothing jumps away under a finger selling.
+  bool _byCount = true;
+  late List<String> _order = _sorted();
+
+  List<String> _sorted() {
+    final ids = items.keys.toList();
+    final at = {for (final (i, id) in ids.indexed) id: i};
+    final f = widget.farm;
+    if (_byCount) {
+      ids.sort((a, b) {
+        final d = f.countOf(b).compareTo(f.countOf(a));
+        return d != 0 ? d : at[a]!.compareTo(at[b]!);
+      });
+    }
+    return ids;
+  }
+
+  Future<void> _tidy() async {
+    final said = await showTidyDialog(context, widget.farm);
+    if (!mounted) return;
+    if (said != null) widget.report(null, ok: said);
+    setState(() => _order = _sorted());
+  }
+
   @override
   Widget build(BuildContext context) {
     final f = widget.farm;
-    final ids = items.keys.where((k) => f.countOf(k) > 0).toList();
+    final ids = _order.where((k) => f.countOf(k) > 0).toList();
     return Column(children: [
       SheetHeader('Kho & Chợ', trailing: Coin(f.coins, size: 15)),
       Padding(
@@ -151,7 +181,7 @@ class _StorageSheetState extends State<StorageSheet> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(6),
               child: LinearProgressIndicator(
-                value: f.stored / f.storageCap,
+                value: (f.stored / f.storageCap).clamp(0.0, 1.0),
                 minHeight: 9,
                 color: f.stored >= f.storageCap ? red : green,
                 backgroundColor: creamDark,
@@ -160,9 +190,19 @@ class _StorageSheetState extends State<StorageSheet> {
           ),
         ]),
       ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+        child: Align(alignment: Alignment.centerLeft, child: Wrap(spacing: 8, runSpacing: 6, children: [
+          PillButton('🧹 Dọn kho', dense: true, color: f.stockTight ? red : green, onTap: _tidy),
+          PillButton(_byCount ? '↕ Nhiều nhất' : '↕ Theo loại', dense: true, color: brownLight, onTap: () => setState(() {
+                _byCount = !_byCount;
+                _order = _sorted();
+              })),
+        ])),
+      ),
       const Padding(
         padding: EdgeInsets.fromLTRB(16, 6, 16, 0),
-        child: Text('Bán cho lái buôn được giá gốc. Giữ nút "Bán 1" để bán liên tục. Giao đơn hàng cho bà con lãi hơn nhiều!',
+        child: Text('Giữ nút "Bán 1" để bán liên tục. Chạm hình nông sản để khóa 🔒, không bị dọn hay bán hết. Giao đơn cho bà con lãi hơn nhiều!',
             style: TextStyle(fontSize: 12, color: brownLight)),
       ),
       Expanded(
@@ -197,7 +237,15 @@ class _StorageSheetState extends State<StorageSheet> {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: cardDeco(color: Colors.white),
       child: Row(children: [
-        ItemIcon(id),
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => setState(() => f.toggleLock(id)),
+          child: Stack(clipBehavior: Clip.none, children: [
+            ItemIcon(id),
+            if (f.lockedItems.contains(id))
+              const Positioned(right: -6, bottom: -4, child: Text('🔒', style: TextStyle(fontSize: 14))),
+          ]),
+        ),
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -223,7 +271,7 @@ class _StorageSheetState extends State<StorageSheet> {
           builder: (tap) => PillButton('Bán 1', dense: true, color: gold, onTap: tap),
         ),
         const SizedBox(width: 6),
-        if (n > 1) PillButton('Bán hết', dense: true, color: const Color(0xFFE08A2E), onTap: () => sell(n)),
+        if (n > 1 && !f.lockedItems.contains(id)) PillButton('Bán hết', dense: true, color: const Color(0xFFE08A2E), onTap: () => sell(n)),
         if (f.level >= FarmMore.marketLevel)
           IconButton(
             tooltip: 'Bày lên sạp chợ phiên',

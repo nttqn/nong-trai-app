@@ -34,6 +34,8 @@ const items = <String, ItemDef>{
   'la_dau': ItemDef('la_dau', 'Lá dâu tằm', '🌿', 30, Color(0xFF8BC34A)),
   'coi': ItemDef('coi', 'Cói', '🌾', 55, Color(0xFFB5C46A)),
   'nepcam': ItemDef('nepcam', 'Thóc nếp cẩm', '🌾', 70, Color(0xFF7E57C2)),
+  // cù lao
+  'hatsen': ItemDef('hatsen', 'Hạt sen', '🪷', 48, Color(0xFFF8BBD0)),
   // animals
   'trung': ItemDef('trung', 'Trứng gà', '🥚', 12, Color(0xFFF3E3C3)),
   'trungvit': ItemDef('trungvit', 'Trứng vịt', '🥚', 18, Color(0xFFB9DCD2)),
@@ -61,6 +63,8 @@ const items = <String, ItemDef>{
   'camvinh': ItemDef('camvinh', 'Cam', '🍊', 100, Color(0xFFFFA726)),
   'mit': ItemDef('mit', 'Mít', '🍈', 125, Color(0xFFCDDC39)),
   'cau': ItemDef('cau', 'Quả cau', '🫒', 150, Color(0xFF9CCC65)),
+  'chomchom': ItemDef('chomchom', 'Chôm chôm', '🍒', 92, Color(0xFFEF5350)),
+  'thanhlong': ItemDef('thanhlong', 'Thanh long', '🐉', 105, Color(0xFFEC407A)),
   // processed
   'gao': ItemDef('gao', 'Gạo', '🍚', 14, Color(0xFFFFFFFF)),
   'cam': ItemDef('cam', 'Cám', '🟫', 5, Color(0xFFBCAAA4)),
@@ -110,6 +114,12 @@ const items = <String, ItemDef>{
   'tracuc': ItemDef('tracuc', 'Trà hoa cúc', '🍵', 320, Color(0xFFFFD54F)),
   'vaisay': ItemDef('vaisay', 'Vải sấy', '🟤', 300, Color(0xFFBC6C5A)),
   'longnhan': ItemDef('longnhan', 'Long nhãn', '🫘', 390, Color(0xFFD7A86E)),
+  // cù lao
+  'keodua': ItemDef('keodua', 'Kẹo dừa', '🍬', 375, Color(0xFFEFE0C0)),
+  'chomchomngam': ItemDef('chomchomngam', 'Chôm chôm ngâm', '🫙', 385, Color(0xFFFFAB91)),
+  'mutsen': ItemDef('mutsen', 'Mứt sen', '🍡', 400, Color(0xFFFFF3E0)),
+  'nuocthanhlong': ItemDef('nuocthanhlong', 'Nước thanh long', '🧃', 300, Color(0xFFF06292)),
+  'chesen': ItemDef('chesen', 'Chè sen long nhãn', '🥣', 660, Color(0xFFFFE0B2)),
 };
 
 ItemDef item(String id) => items[id]!;
@@ -145,6 +155,8 @@ const crops = <String, CropDef>{
   'nghe': CropDef('nghe', 'Nghệ', Plot.bed, 31, 5400, 24, 'nghe', 2, 12),
   'dau_tam': CropDef('dau_tam', 'Dâu tằm', Plot.bed, 32, 3600, 15, 'la_dau', 2, 8),
   'coi': CropDef('coi', 'Cói', Plot.paddy, 34, 6000, 25, 'coi', 2, 13),
+  // only on the cù lao (farm_far.dart)
+  'hoasen': CropDef('hoasen', 'Sen', Plot.bed, 27, 5760, 24, 'hatsen', 2, 12),
   'nep_cam': CropDef('nep_cam', 'Lúa nếp cẩm', Plot.paddy, 38, 7200, 30, 'nepcam', 2, 16, bonus: 'rom'),
 };
 
@@ -163,6 +175,9 @@ const trees = <String, TreeDef>{
   'cay_vai': TreeDef('cay_vai', 'Cây vải', 17, 1300, 9000, 'vai', 3, 11),
   'cay_nhan': TreeDef('cay_nhan', 'Cây nhãn', 23, 1800, 10800, 'nhan', 3, 13),
   'cay_hong': TreeDef('cay_hong', 'Cây hồng', 27, 2400, 12600, 'hong', 3, 15),
+  // only on the cù lao (farm_far.dart)
+  'cay_chomchom': TreeDef('cay_chomchom', 'Cây chôm chôm', 25, 2300, 11520, 'chomchom', 3, 14),
+  'cay_thanhlong': TreeDef('cay_thanhlong', 'Cây thanh long', 28, 2700, 12960, 'thanhlong', 3, 15),
   'cay_cam': TreeDef('cay_cam', 'Cây cam', 33, 3000, 14400, 'camvinh', 3, 17),
   'cay_mit': TreeDef('cay_mit', 'Cây mít', 36, 3800, 16200, 'mit', 3, 20),
   'cay_cau': TreeDef('cay_cau', 'Cây cau', 40, 5000, 18000, 'cau', 3, 22),
@@ -267,6 +282,12 @@ const recipes = <String, RecipeDef>{
   'tracuc': RecipeDef('tracuc', 'xuong_che', 22, {'cuc': 3}, 'tracuc', 1, 2700, 13),
   'vaisay': RecipeDef('vaisay', 'xuong_che', 23, {'vai': 3}, 'vaisay', 1, 3600, 13),
   'longnhan': RecipeDef('longnhan', 'xuong_che', 24, {'nhan': 3}, 'longnhan', 1, 4200, 16),
+  // Lò kẹo cù lao
+  'keodua': RecipeDef('keodua', 'lo_keo', 25, {'dua_xiem': 3, 'duong': 1}, 'keodua', 1, 3000, 14),
+  'chomchomngam': RecipeDef('chomchomngam', 'lo_keo', 26, {'chomchom': 3}, 'chomchomngam', 1, 3600, 15),
+  'mutsen': RecipeDef('mutsen', 'lo_keo', 27, {'hatsen': 3, 'duong': 1}, 'mutsen', 1, 3600, 15),
+  'nuocthanhlong': RecipeDef('nuocthanhlong', 'lo_keo', 28, {'thanhlong': 2}, 'nuocthanhlong', 1, 1500, 10),
+  'chesen': RecipeDef('chesen', 'lo_keo', 30, {'hatsen': 2, 'longnhan': 1}, 'chesen', 1, 3000, 17),
 };
 
 /// Dishes of 1.15: never asked for by workshop upgrades, so what players had
@@ -316,9 +337,9 @@ const buildings = <String, BuildingDef>{
   'chuong_bo': BuildingDef('chuong_bo', 'Chuồng bò', BKind.pen, 2, 2, 12, 1600,
       desc: 'Bò sữa ăn rơm, cho sữa.', xp: 22),
   'ham_chua': BuildingDef('ham_chua', 'Hầm chứa', BKind.deco, 2, 2, 1, 0,
-      desc: 'Hầm đá ong mát lạnh: thêm 250 chỗ chứa, nâng cấp bằng xu lên 500, 1000, 3000. Mở bằng gói Hầm chứa trong Cửa hàng.', unique: true),
+      desc: 'Hầm đá ong mát lạnh: thêm 250 chỗ chứa, nâng cấp bằng xu lên 500, 1000, 3000, 6000. Mở bằng gói Hầm chứa trong Cửa hàng.', unique: true),
   'vua_lua': BuildingDef('vua_lua', 'Vựa lúa', BKind.deco, 2, 2, 1, 0,
-      desc: 'Vựa lúa sàn gỗ, cót tre đầy ắp: thêm 500 chỗ chứa, nâng cấp bằng xu lên 1000, 2000, 6000. Mở bằng gói Vựa lúa trong Cửa hàng.', unique: true),
+      desc: 'Vựa lúa sàn gỗ, cót tre đầy ắp: thêm 500 chỗ chứa, nâng cấp bằng xu lên 1000, 2000, 6000, 12000. Mở bằng gói Vựa lúa trong Cửa hàng.', unique: true),
   'nha_kho': BuildingDef('nha_kho', 'Nhà kho', BKind.storage, 2, 2, 3, 600,
       desc: 'Thêm chỗ chứa nông sản cho kho chung. Nâng cấp được.', xp: 10),
   'may_xay': BuildingDef('may_xay', 'Máy xay xát', BKind.factory, 2, 2, 3, 400,
@@ -343,6 +364,10 @@ const buildings = <String, BuildingDef>{
       desc: 'Ươm tơ, dệt lụa, dệt chiếu cói, sửa tráp ăn hỏi.', xp: 45),
   'xuong_mut': BuildingDef('xuong_mut', 'Bếp chè mứt', BKind.factory, 2, 2, 36, 12000,
       desc: 'Sên mứt cam, làm nghệ mật ong, sữa chua nếp cẩm.', xp: 50),
+  'lo_keo': BuildingDef('lo_keo', 'Lò kẹo cù lao', BKind.factory, 2, 2, 25, 30000,
+      desc: 'Kẹo dừa, chôm chôm ngâm, mứt sen, nước thanh long, chè sen long nhãn.', xp: 60),
+  'cay_chomchom': BuildingDef('cay_chomchom', 'Cây chôm chôm', BKind.tree, 1, 1, 25, 2300),
+  'cay_thanhlong': BuildingDef('cay_thanhlong', 'Cây thanh long', BKind.tree, 1, 1, 28, 2700),
   'cay_cam': BuildingDef('cay_cam', 'Cây cam', BKind.tree, 1, 1, 33, 3000),
   'cay_mit': BuildingDef('cay_mit', 'Cây mít', BKind.tree, 1, 1, 36, 3800),
   'cay_cau': BuildingDef('cay_cau', 'Cây cau', BKind.tree, 1, 1, 40, 5000),
@@ -616,6 +641,10 @@ const warehouseLevels = [
   // 1.10: storage for the mid game, when the item list keeps growing
   WarehouseLevel('Kho bê tông', 350, 30000, 25),
   WarehouseLevel('Kho tổng', 600, 90000, 35),
+  // 1.16: for the late game, which had nothing left to spend on
+  WarehouseLevel('Kho lạnh', 1200, 400000, 45),
+  WarehouseLevel('Kho liên xã', 2500, 1500000, 55),
+  WarehouseLevel('Tổng kho vùng', 5000, 5000000, 65),
 ];
 
 /// Extra houses (nhà con cháu): the n-th one needs this level and price.

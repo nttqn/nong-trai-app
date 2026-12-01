@@ -67,6 +67,16 @@ Game miễn phí, chơi trọn vẹn không cần nạp. Có quảng cáo; nhi�
 
 Hỗ trợ: trungsmail@gmail.com
 
+## Có gì mới (bản 1.16.0, ≤ 500 ký tự)
+⛵ Cù lao bên sông (cấp 25): dựng Bến đò, chú Tám chở sang vùng đất phù sa mới
+🌳 Cây ăn quả ở cù lao ra quả nhanh hơn 10%
+🪷 Trồng sen, chôm chôm, thanh long
+🍬 Lò kẹo cù lao: kẹo dừa, chôm chôm ngâm, mứt sen, nước thanh long, chè sen long nhãn
+🧹 Dọn kho một chạm, khóa món muốn giữ
+📦 Nhà kho thêm 3 cấp, Hầm chứa và Vựa lúa thêm 1 cấp
+⭐ Thưởng kinh nghiệm từ công trình được tính đúng, không còn làm tròn sai
+Cảm ơn bạn Đức Sảo đã góp ý!
+
 ## Có gì mới (bản 1.15.0, ≤ 500 ký tự)
 🍲 11 món chế biến mới: bánh khoai, bánh chuối, nộm rau muống, trứng vịt muối, nước ép dưa hấu, ruốc cá chép, chè bưởi, tôm chua, trà hoa cúc, vải sấy, long nhãn
 📋 Món trong xưởng xếp theo cấp mở khóa, dễ tìm hơn
@@ -153,6 +163,15 @@ Cảnh đêm dịu mắt hơn: làng không còn tối sẫm, vẫn giữ trăng
 
 ## Có gì mới (bản 1.0.0)
 Phiên bản đầu tiên: ruộng lúa, vườn rau, chuồng trại, ao cá, làng nghề, công trình nông thôn mới, hàng xóm và chợ phiên. Lịch âm với mùa vụ và 7 lễ hội, sân phơi thóc, album Ký ức làng quê.
+
+## What's new (1.16.0, en-US)
+⛵ The river island (level 25): build the ferry landing and cross to new fertile land
+🌳 Fruit trees bear 10% sooner on the island
+🪷 Grow lotus, rambutan and dragon fruit
+🍬 Island candy workshop: coconut candy, rambutan in syrup, lotus seed jam, dragon fruit juice, lotus and longan sweet soup
+🧹 One-tap storage clean-up, lock what you want to keep
+📦 Three more warehouse levels, one more for the Cellar and the Granary
+⭐ Experience bonuses from village projects now add up exactly
 
 ## What's new (1.15.0, en-US)
 🍲 11 new dishes: sweet potato cakes, banana cakes, water spinach salad, salted duck eggs, watermelon juice, carp floss, pomelo sweet soup, pickled shrimp, chrysanthemum tea, dried lychees and dried longans

@@ -277,3 +277,40 @@ void demoBrickYard(Farm f) {
   }
   f.fx.clear();
 }
+
+/// The ferry built and a few things growing on the cù lao (?far on web
+/// demos); [stay] to be standing there.
+void demoFar(Farm f, {bool stay = true}) {
+  f.level = math.max(f.level, 32);
+  f.coins += 2000000;
+  f.inv.addAll(farOpenGoods);
+  f.openFar();
+  f.land = 1;
+  f.buyLot(farLotBase + farFirstLot + 1);
+  f.buyLot(farLotBase + farFirstLot - farLotsPerSide);
+  f.objs.removeWhere((o) => o.y >= farY && o.def.kind == BKind.obstacle && f.owned(o.x, o.y));
+  f.rev++;
+  f.move(f.objs.last, f.objs.last.x, f.objs.last.y); // refresh what stands where
+  final now = f.now();
+  void put(String type, int x, int y, {String? crop, double prog = .5}) {
+    if (f.build(type, x, farY + y) != null) return;
+    final o = f.objs.last;
+    if (crop != null) o.crop = crop;
+    if (crop != null || o.def.kind == BKind.tree) {
+      o.start = now - (600000 * prog).round();
+      o.end = o.start + 600000;
+    }
+  }
+
+  for (var i = 0; i < 9; i++) {
+    put('luong', 7 + i % 3, 14 + i ~/ 3, crop: 'hoasen', prog: [.1, .6, 1.2][i % 3]);
+  }
+  for (var i = 0; i < 4; i++) {
+    put('cay_chomchom', 11, 13 + i, prog: i.isEven ? 1.2 : .5);
+    put('cay_thanhlong', 14 + i, 19, prog: i.isEven ? 1.2 : .5);
+  }
+  put('lo_keo', 14, 21);
+  put('ao', 7, 21);
+  f.land = stay ? 1 : 0;
+  f.fx.clear();
+}

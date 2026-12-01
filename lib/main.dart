@@ -85,6 +85,8 @@ class _BootState extends State<_Boot> {
             f.rollWeek();
             f.weekPts = int.parse(q['weekpts']!);
           }
+          // ?far=1: the ferry built, standing on the cù lao
+          if (q['far'] != null) demoFar(f, stay: q['far'] != '0');
           // ?ties=1: upgraded workshops, hearts and OCOP stars
           if (q['ties'] != null) demoTies(f);
           // ?paid=1: every pack bought, the Hầm chứa placed near (fx, fy)
@@ -140,6 +142,13 @@ class _BootState extends State<_Boot> {
             f.tickOrders();
             f.mem[q['memcard']!] = 1;
             f.memFresh.add(q['memcard']!);
+          }
+          // ?full=1: the barn nearly full
+          if (q['full'] != null) {
+            for (final (i, id) in items.keys.take(40).indexed) {
+              f.inv[id] = 5 + (i * 37) % 60;
+            }
+            f.inv['chuoi'] = f.countOf('chuoi') + f.storageCap - f.stored - 2;
           }
           if (q['hungry'] != null) {
             for (final o in f.objs) {
