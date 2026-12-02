@@ -149,7 +149,10 @@ class Neighbors extends ChangeNotifier {
   static VillageInfo? _info(String id, Map<String, dynamic> m) {
     final name = m['name'];
     if (name is! String || name.isEmpty) return null;
-    return VillageInfo(id, name, (m['level'] as num?)?.toInt() ?? 1, (m['house'] as num?)?.toInt() ?? 0,
+    final level = (m['level'] as num?)?.toInt() ?? 1;
+    // edited saves (two cấp 1001 villages, 2026-12-02): same cap as the boards
+    if (level < 1 || level > 300) return null;
+    return VillageInfo(id, name, level, (m['house'] as num?)?.toInt() ?? 0,
         m['title'] is String ? m['title'] as String : '');
   }
 
