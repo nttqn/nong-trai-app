@@ -52,6 +52,7 @@ import 'panels.dart';
 import 'quest_sheet.dart';
 import 'river_sheet.dart';
 import 'trader_sheet.dart';
+import '../services/review.dart';
 import '../services/share.dart';
 import 'week_sheet.dart';
 import 'sheets.dart';
@@ -166,6 +167,7 @@ class _FarmScreenState extends State<FarmScreen>
       _onCloud();
       _loadErrorNotice();
       UpdateService.instance.check(context, () => widget.save.saveNow(farm));
+      unawaited(ReviewService.instance.init());
       Future.delayed(const Duration(milliseconds: 1500), _maybeLoginGift);
     });
     farm.onSound = (c) => SoundService.instance.play(c);
@@ -321,6 +323,7 @@ class _FarmScreenState extends State<FarmScreen>
       for (final r in recipes.values)
         if (r.level == l) '🍳 ${item(r.product).name}',
     ];
+    var happy = false;
     await showDialog(
       context: context,
       builder: (c) => AlertDialog(
@@ -364,12 +367,20 @@ class _FarmScreenState extends State<FarmScreen>
                               'Trồng lúa, nuôi gà, câu cá, đón hội làng. Vào chơi cùng mình nhé!',
                         )),
               ),
-              PillButton('Tuyệt vời!', onTap: () => Navigator.pop(c)),
+              PillButton('Tuyệt vời!', onTap: () {
+                happy = true;
+                Navigator.pop(c);
+              }),
             ]),
           ),
         ],
       ),
     );
+    // the store's rating card, rarely (ReviewService), only after
+    // "Tuyệt vời!": not over an ad, a share or the next level-up
+    if (!happy || !mounted || _levelUps.isNotEmpty || farm.tutStep != null) return;
+    await Future.delayed(const Duration(milliseconds: 700));
+    if (mounted && _levelUps.isEmpty) unawaited(ReviewService.instance.maybeAsk(l));
   }
 
   // ---------------------------------------------------------------- neighbours
@@ -915,6 +926,19 @@ class _FarmScreenState extends State<FarmScreen>
             onTap: () => _invite(bc),
           ),
         ),
+        if (!kIsWeb)
+          ListTile(
+            dense: true,
+            leading: const Text('⭐', style: TextStyle(fontSize: 22)),
+            title: const Text('Đánh giá game', style: TextStyle(color: brown, fontWeight: FontWeight.w900)),
+            subtitle: const Text('Chấm sao và góp ý trên cửa hàng, giúp game ngày càng hay hơn',
+                style: TextStyle(color: brownLight, fontSize: 12)),
+            trailing: const Icon(Icons.open_in_new_rounded, color: brownLight),
+            onTap: () {
+              Navigator.pop(c);
+              ReviewService.instance.openStore();
+            },
+          ),
         const SheetHeader('Lưu trữ đám mây'),
         const CloudTile(),
         ListTile(

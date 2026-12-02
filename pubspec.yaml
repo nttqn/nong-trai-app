@@ -60,6 +60,7 @@ dependencies:
   timezone: ^0.11.2
   # same as number99-app
   share_plus: 13.3.1
+  in_app_review: 2.0.12 # Play in-app review + SKStoreReviewController
 
 dev_dependencies:
   flutter_test:
