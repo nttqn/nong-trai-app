@@ -383,9 +383,16 @@ class ObjPanel extends StatelessWidget {
             ItemIcon(r.product, size: 30),
             const SizedBox(width: 4),
             Expanded(
-              child: Text(item(r.product).name,
-                  maxLines: 2,
-                  style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: brown)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(item(r.product).name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: brown, height: 1.15)),
+                // how many are in the barn already (asked for, 1.16)
+                Text('Có: ${farm.countOf(r.product)}',
+                    maxLines: 1,
+                    style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: brownLight, height: 1.15)),
+              ]),
             ),
           ]),
           const Spacer(),

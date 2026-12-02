@@ -295,6 +295,23 @@ void main() {
         await tt.tap(find.text('Để sau'));
         await tt.pump(const Duration(seconds: 1));
       }
+      // every recipe card of every workshop (1.16: "Có: N" under the name),
+      // on a surface wide enough that the horizontal list builds them all
+      for (final lv in [99, 1]) {
+        f.level = lv;
+        for (final b in buildings.values.where((b) => recipesFor(b.id).isNotEmpty)) {
+          final w = 130.0 * recipesFor(b.id).length + 60;
+          await tt.binding.setSurfaceSize(Size(w, 720));
+          await tt.pumpWidget(MaterialApp(
+            home: MediaQuery(
+              data: MediaQueryData(size: Size(w, 720), textScaler: TextScaler.linear(scale)),
+              child: Scaffold(body: SingleChildScrollView(child: ObjPanel(f, Obj(7001, b.id, 0, 0), a))),
+            ),
+          ));
+          await tt.pump();
+          expect(tt.takeException(), isNull, reason: '${b.id} cấp $lv');
+        }
+      }
       await tt.pumpWidget(const SizedBox());
     });
   }
