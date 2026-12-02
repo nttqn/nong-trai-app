@@ -246,6 +246,7 @@ class CloudSave extends ChangeNotifier {
           Neighbors.instance.setMyName(cur.name);
           unawaited(Neighbors.instance.publish(cur, force: true));
           unawaited(Neighbors.instance.pull(cur, force: true));
+          Neighbors.instance.watchStalls(cur);
           unawaited(RankPrizes.instance.settle(cur));
         }
       }

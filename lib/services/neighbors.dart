@@ -292,6 +292,35 @@ class Neighbors extends ChangeNotifier {
     }
   }
 
+  StreamSubscription<bool>? _stallSub;
+  String? _stallUid;
+
+  /// While the game is open: a stall bought by someone pays at once, with
+  /// its line in [inbox] (the farm screen shows it).
+  void watchStalls(Farm f) {
+    final uid = myUid;
+    if (!available || uid == null) return unwatchStalls();
+    if (_stallSub != null && _stallUid == uid) return;
+    unwatchStalls();
+    _stallUid = uid;
+    _stallSub = Market.instance.soldWatch(uid).listen((sold) async {
+      if (!sold) return;
+      final lines = await Market.instance.collect(f);
+      if (lines.isEmpty) return;
+      inbox.addAll(lines);
+      notifyListeners();
+    }, onError: (Object e) {
+      debugPrint('stall watch failed: $e');
+      _stallSub = null;
+    });
+  }
+
+  void unwatchStalls() {
+    _stallSub?.cancel();
+    _stallSub = null;
+    _stallUid = null;
+  }
+
   /// A steal at a farm with [catchChance] gets caught.
   static bool caught(double catchChance, math.Random rng) => rng.nextDouble() < catchChance;
 }

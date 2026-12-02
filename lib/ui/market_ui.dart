@@ -9,6 +9,7 @@ import '../core/defs.dart';
 import '../core/farm.dart';
 import '../services/cloud.dart';
 import '../services/market.dart';
+import '../services/neighbors.dart';
 import '../services/sound.dart';
 import 'widgets.dart';
 
@@ -142,6 +143,23 @@ class MyStalls extends StatefulWidget {
 
 class _MyStallsState extends State<MyStalls> {
   final Set<int> _busy = {};
+
+  // a stall bought while this is open drops off the list at once
+  void _sold() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    Neighbors.instance.addListener(_sold);
+  }
+
+  @override
+  void dispose() {
+    Neighbors.instance.removeListener(_sold);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

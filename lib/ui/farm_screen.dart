@@ -168,6 +168,7 @@ class _FarmScreenState extends State<FarmScreen>
       _loadErrorNotice();
       UpdateService.instance.check(context, () => widget.save.saveNow(farm));
       unawaited(ReviewService.instance.init());
+      Neighbors.instance.watchStalls(farm);
       Future.delayed(const Duration(milliseconds: 1500), _maybeLoginGift);
     });
     farm.onSound = (c) => SoundService.instance.play(c);
@@ -211,6 +212,7 @@ class _FarmScreenState extends State<FarmScreen>
     WidgetsBinding.instance.removeObserver(this);
     CloudSave.instance.removeListener(_onCloud);
     Neighbors.instance.removeListener(_onNeighbors);
+    Neighbors.instance.unwatchStalls();
     PurchaseService.instance.message.removeListener(_onPurchaseMessage);
     RankPrizes.instance.news.removeListener(_onRankNews);
     _ticker.dispose();
@@ -227,6 +229,7 @@ class _FarmScreenState extends State<FarmScreen>
       final saved = widget.save.saveNow(farm);
       if (s == AppLifecycleState.paused) {
         ChatService.instance.unwatch();
+        Neighbors.instance.unwatchStalls();
         NotifyService.instance.scheduleFor(farm);
         // uploads wait up to ten minutes; leaving the game sends what's due
         saved.then((_) => CloudSave.instance.flush());
@@ -235,6 +238,7 @@ class _FarmScreenState extends State<FarmScreen>
       NotifyService.instance.cancelAll();
       unawaited(ChatService.instance.watch());
       Neighbors.instance.pull(farm);
+      Neighbors.instance.watchStalls(farm);
       RankPrizes.instance.settle(farm);
       _maybeLoginGift();
     }

@@ -147,6 +147,12 @@ class Market {
     return null;
   }
 
+  /// Seller side, while the game is open: true each time one of [uid]'s
+  /// stalls shows a buyer (one read per change; before, sales only came in
+  /// when the game was opened again).
+  Stream<bool> soldWatch(String uid) =>
+      _col.where('owner', isEqualTo: uid).snapshots().map((s) => s.docs.any((d) => d.data()['buyer'] != null));
+
   /// Seller side: coins for stalls that were bought. Lines for the inbox.
   Future<List<String>> collect(Farm f) async {
     final uid = _nb.myUid;
