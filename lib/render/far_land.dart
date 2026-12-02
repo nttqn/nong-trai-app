@@ -15,6 +15,12 @@ const _bank = Color(0xFF9C7A4D);
 /// Tiles of the ferry landing on the home bank (the river is y -1..1).
 const dockX = 18.0, dockY = -.1;
 
+/// The landing at the cù lao's front, all of it over the water in front of
+/// the last row of land. Drawn among the objects by depth (FarmPainter): from
+/// the ground layer, beds on that row were painted over its roof.
+const farDockX = 7.0, farDockY = farY + farSize - .1;
+const farDockDepth = farDockX + 2 + farDockY + 2;
+
 void drawFarGround(Canvas c, Iso iso, Farm farm) {
   bool land(int x, int fy) => FarmFar.terrain(x, fy) == 'grass';
   // the river all around
@@ -90,7 +96,6 @@ void drawFarGround(Canvas c, Iso iso, Farm farm) {
       }
     }
   }
-  drawDock(c, iso, 7, farY + farSize - .6);
 }
 
 /// A clump of nipa palm (dừa nước): `dua_nuoc` art when there is some.

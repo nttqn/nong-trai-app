@@ -243,11 +243,17 @@ class FarmPainter extends CustomPainter {
       if (isFlatObj(o) && shown.contains(iso.p(o.x + .5, o.y + .5))) drawObj(c, iso, farm, o, t);
     }
     var li = 0;
+    // the cù lao's landing: in front of what stands on its last row of land
+    var dock = !far;
     for (final o in list) {
       final d = depthOf(o);
       Sprites.rec = null;
       while (li < life.length && life[li].depth < d) {
         life[li++].draw(c);
+      }
+      if (!dock && d > farDockDepth) {
+        dock = true;
+        drawDock(c, iso, farDockX, farDockY);
       }
       if (isFlatObj(o) || !shown.contains(iso.p(o.x + o.w / 2, o.y + o.h / 2))) continue;
       Sprites.rec = view.drawn[o.id] = [];
@@ -255,6 +261,7 @@ class FarmPainter extends CustomPainter {
       if (o.level > 0) _levelStars(c, iso, o);
     }
     Sprites.rec = null;
+    if (!dock) drawDock(c, iso, farDockX, farDockY);
     while (li < life.length) {
       life[li++].draw(c);
     }
