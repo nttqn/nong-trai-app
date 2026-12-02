@@ -195,3 +195,45 @@ Free to play, fully playable without paying. Contains ads; many are optional and
 The game is in Vietnamese.
 
 Support: trungsmail@gmail.com
+
+---
+
+# Có gì mới – iOS 1.15.0
+
+## Tiếng Việt
+• 11 món chế biến mới: bánh khoai, bánh chuối, nộm rau muống, trứng vịt muối, nước ép dưa hấu, ruốc cá chép, chè bưởi, tôm chua, trà hoa cúc, vải sấy, long nhãn
+• Món trong xưởng xếp theo cấp mở khóa, dễ tìm hơn
+• Bản đồ có 3 mục: Đang chơi, Cùng cấp, Top; chạm tên trên bảng xếp hạng để ghé thăm
+• Kênh Thế Giới: chờ 20 giây giữa hai tin thay vì 2 phút
+Cảm ơn bà con đã góp ý!
+
+## English (U.S.)
+• 11 new dishes: sweet potato cakes, banana cakes, water spinach salad, salted duck eggs, watermelon juice, carp floss, pomelo sweet soup, pickled shrimp, chrysanthemum tea, dried lychees and dried longans
+• Workshop recipes are sorted by unlock level
+• The map has three tabs: Active, Same level and Top; tap a name on the leaderboard to visit
+• World Chat: 20 seconds between messages instead of 2 minutes
+Thank you for your feedback!
+
+---
+
+# Có gì mới – iOS 1.16.0
+
+## Tiếng Việt
+• Cù lao bên sông (cấp 25): dựng Bến đò, chú Tám chở sang vùng đất phù sa mới
+• Cây ăn quả ở cù lao ra quả nhanh hơn 10%
+• Trồng sen, chôm chôm, thanh long
+• Lò kẹo cù lao: kẹo dừa, chôm chôm ngâm, mứt sen, nước thanh long, chè sen long nhãn
+• Dọn kho một chạm, khóa món muốn giữ
+• Nhà kho thêm 3 cấp, Hầm chứa và Vựa lúa thêm 1 cấp
+• Thưởng kinh nghiệm từ công trình được tính đúng, không còn làm tròn sai
+Cảm ơn bạn Đức Sảo đã góp ý!
+
+## English (U.S.)
+• The river island (level 25): build the ferry landing and cross to new fertile land
+• Fruit trees bear 10% sooner on the island
+• Grow lotus, rambutan and dragon fruit
+• Island candy workshop: coconut candy, rambutan in syrup, lotus seed jam, dragon fruit juice, lotus and longan sweet soup
+• One-tap storage clean-up, lock what you want to keep
+• Three more warehouse levels, one more for the Cellar and the Granary
+• Experience bonuses from village projects now add up exactly
+Thank you for your feedback!
