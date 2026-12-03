@@ -145,6 +145,9 @@ class _StorageSheetState extends State<StorageSheet> {
   /// Rows keep the order they had when the sheet opened (or the sort was
   /// changed), so nothing jumps away under a finger selling.
   bool _byCount = true;
+
+  /// The tab shown, null for all; kept while the game runs.
+  static ItemGroup? _group;
   late List<String> _order = _sorted();
 
   List<String> _sorted() {
@@ -170,7 +173,9 @@ class _StorageSheetState extends State<StorageSheet> {
   @override
   Widget build(BuildContext context) {
     final f = widget.farm;
-    final ids = _order.where((k) => f.countOf(k) > 0).toList();
+    final all = _order.where((k) => f.countOf(k) > 0).toList();
+    final g = _group;
+    final ids = g == null ? all : all.where((k) => itemGroup(k) == g).toList();
     return Column(children: [
       SheetHeader('Kho & Chợ', trailing: Coin(f.coins, size: 15)),
       Padding(
@@ -217,24 +222,66 @@ class _StorageSheetState extends State<StorageSheet> {
         child: Text('Giữ nút "Bán 1" để bán liên tục. Chạm hình nông sản để khóa 🔒, không bị dọn hay bán hết. Giao đơn cho bà con lãi hơn nhiều!',
             style: TextStyle(fontSize: 12, color: brownLight)),
       ),
+      _tabs(all),
       Expanded(
         child: ListView(
           padding: const EdgeInsets.only(bottom: 12),
           children: [
-            MyStalls(f, (m, {error = false}) {
-              widget.report(error ? m : null, ok: error ? null : m);
-              if (mounted) setState(() {});
-            }),
+            if (g == null)
+              MyStalls(f, (m, {error = false}) {
+                widget.report(error ? m : null, ok: error ? null : m);
+                if (mounted) setState(() {});
+              }),
             if (ids.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(30),
-                child: Center(child: Text('Kho đang trống', style: TextStyle(color: brownLight))),
+              Padding(
+                padding: const EdgeInsets.all(30),
+                child: Center(
+                    child: Text(g == null ? 'Kho đang trống' : 'Chưa có món nào loại này',
+                        style: const TextStyle(color: brownLight))),
               ),
             for (final id in ids) Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 0), child: _row(id)),
           ],
         ),
       ),
     ]);
+  }
+
+  /// Tất cả, then one chip per group with how many goods it holds.
+  Widget _tabs(List<String> all) {
+    final f = widget.farm;
+    final n = {for (final g in ItemGroup.values) g: 0};
+    for (final id in all) {
+      n[itemGroup(id)] = n[itemGroup(id)]! + f.countOf(id);
+    }
+    Widget chip(String label, ItemGroup? g) {
+      final on = _group == g;
+      return Padding(
+        padding: const EdgeInsets.only(right: 6),
+        child: ChoiceChip(
+          label: Text(label),
+          selected: on,
+          showCheckmark: false,
+          visualDensity: VisualDensity.compact,
+          selectedColor: green,
+          backgroundColor: Colors.white,
+          side: BorderSide(color: on ? green : const Color(0xFFD9B97A)),
+          labelStyle: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: on ? Colors.white : brown),
+          onSelected: (_) => setState(() => _group = g),
+        ),
+      );
+    }
+
+    return SizedBox(
+      height: 44,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(12, 6, 6, 0),
+        children: [
+          chip('Tất cả', null),
+          for (final g in ItemGroup.values) chip('${g.label} ${fmtNum(n[g]!)}', g),
+        ],
+      ),
+    );
   }
 
   Widget _row(String id) {

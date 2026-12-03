@@ -124,6 +124,36 @@ const items = <String, ItemDef>{
 
 ItemDef item(String id) => items[id]!;
 
+/// Kho tabs (a player's review: cakes with cakes, eggs with eggs).
+enum ItemGroup { crop, animal, fish, fruit, food }
+
+extension ItemGroupInfo on ItemGroup {
+  String get label => switch (this) {
+        ItemGroup.crop => '🌾 Lúa & rau màu',
+        ItemGroup.animal => '🥚 Vật nuôi',
+        ItemGroup.fish => '🐟 Thủy sản',
+        ItemGroup.fruit => '🍊 Trái cây',
+        ItemGroup.food => '🍰 Chế biến',
+      };
+}
+
+/// [items] is written in groups; each group starts at one of these ids and
+/// runs to the next (items added later go at the end of their group).
+const _groupStarts = {'thoc': ItemGroup.crop, 'trung': ItemGroup.animal, 'caro': ItemGroup.fish,
+    'chuoi': ItemGroup.fruit, 'gao': ItemGroup.food};
+
+final Map<String, ItemGroup> _groupOf = () {
+  final m = <String, ItemGroup>{};
+  var g = ItemGroup.crop;
+  for (final id in items.keys) {
+    g = _groupStarts[id] ?? g;
+    m[id] = g;
+  }
+  return m;
+}();
+
+ItemGroup itemGroup(String id) => _groupOf[id] ?? ItemGroup.food;
+
 /// Which kind of plot a crop grows on.
 enum Plot { paddy, bed }
 
