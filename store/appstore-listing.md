@@ -237,3 +237,25 @@ Cảm ơn bạn Đức Sảo đã góp ý!
 • Three more warehouse levels, one more for the Cellar and the Granary
 • Experience bonuses from village projects now add up exactly
 Thank you for your feedback!
+
+# Có gì mới – iOS 1.17.0
+
+## Tiếng Việt
+• Ảnh đại diện: chọn 1 trong 24 ảnh, hiện cạnh tên nông trại trên bảng xếp hạng, chat và bản đồ
+• Bảng Giàu có: xếp hạng theo giá trị hàng trong kho và sạp
+• Kho chia tab: Lúa và rau màu, Vật nuôi, Thủy sản, Trái cây, Chế biến
+• 6 món mới: tương Bần, đậu phụ nhồi thịt, sữa chua dê, chè ngô, chè chuối, bánh flan
+• Kho đầy sẽ gợi ý mở rộng kho trước khi dọn kho
+• Chợ phiên: hàng bán được trả tiền ngay khi đang chơi, sửa lỗi Dọn về
+• Thêm Fanpage trong Menu
+Cảm ơn bà con đã góp ý!
+
+## English (U.S.)
+• Avatars: pick one of 24 pictures, shown next to your farm name on boards, chat and the map
+• Richest Farms board: ranked by the worth of goods in your barn and stall
+• Barn tabs: Crops, Livestock, Fish, Fruit, Processed goods
+• 6 new dishes: Bần soy sauce, stuffed tofu, goat yogurt, corn sweet soup, banana sweet soup, flan
+• A full barn now offers an upgrade before clearing out
+• Market: sales pay out right away while you play; fixed bringing goods back home
+• Fanpage link in the Menu
+Thanks to everyone who sent feedback!
