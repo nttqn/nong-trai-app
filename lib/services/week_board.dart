@@ -7,6 +7,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
+import '../core/avatars.dart';
 import '../core/farm.dart';
 import 'cloud.dart';
 import 'leaderboard.dart';
@@ -14,11 +15,13 @@ import 'leaderboard.dart';
 class WeekRow {
   final String uid, name;
   final int level, pts;
-  const WeekRow(this.uid, this.name, this.level, this.pts);
+  /// Ảnh đại diện id ('' = default).
+  final String av;
+  const WeekRow(this.uid, this.name, this.level, this.pts, [this.av = '']);
 
   static WeekRow? fromDoc(String id, Map<String, dynamic> m) {
     try {
-      return WeekRow(id, m['name'] as String, (m['level'] as num).toInt(), (m['pts'] as num).toInt());
+      return WeekRow(id, m['name'] as String, (m['level'] as num).toInt(), (m['pts'] as num).toInt(), avatarOf(m['av']));
     } catch (_) {
       return null;
     }
@@ -73,7 +76,7 @@ class WeekBoard {
     final uid = myUid;
     final week = _week(f), pts = _pts(f);
     if (!canSubmit || uid == null || f.name.trim().isEmpty || pts <= 0 || week != f.weekNow) return;
-    final key = '$week|$pts|${f.level}|${f.name}';
+    final key = '$week|$pts|${f.level}|${f.name}|${f.avatar}';
     if (key == _sent) return;
     final at = _sentAt;
     if (!force && week == _sentWeek && at != null && DateTime.now().difference(at) < Leaderboard.quiet) return;
@@ -82,6 +85,7 @@ class WeekBoard {
         'name': f.name.length > 24 ? f.name.substring(0, 24) : f.name,
         'level': f.level,
         'pts': pts,
+        if (f.avatar.isNotEmpty) 'av': f.avatar,
         'updated': FieldValue.serverTimestamp(),
       }).timeout(const Duration(seconds: 10));
       _sent = key;

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
+import '../core/avatars.dart';
 import '../core/defs.dart';
 import '../core/farm.dart';
 import '../core/village.dart';
@@ -20,7 +21,9 @@ class VillageInfo {
 
   /// Place on the level board (the map's Top tab only).
   final int? rank;
-  const VillageInfo(this.uid, this.name, this.level, this.house, [this.title = '', this.rank]);
+  /// Ảnh đại diện id ('' = default).
+  final String av;
+  const VillageInfo(this.uid, this.name, this.level, this.house, [this.title = '', this.rank, this.av = '']);
 }
 
 /// The tabs of the region map.
@@ -50,7 +53,7 @@ List<VillageInfo> mapOrder(List<VillageInfo> rows, VillageInfo? mine) {
   for (final v in rows) {
     if (!seen.add(v.uid)) continue;
     if (mine != null && v.uid == mine.uid) {
-      own = VillageInfo(mine.uid, mine.name, mine.level, mine.house, mine.title, v.rank);
+      own = VillageInfo(mine.uid, mine.name, mine.level, mine.house, mine.title, v.rank, mine.av);
     } else {
       rest.add(v);
     }
@@ -143,7 +146,7 @@ class Neighbors extends ChangeNotifier {
   VillageInfo? mine(Farm f) {
     final uid = myUid;
     if (uid == null || f.name.trim().isEmpty || Leaderboard.instance.hidden) return null;
-    return VillageInfo(uid, f.name, f.level, f.houseLevel, f.title);
+    return VillageInfo(uid, f.name, f.level, f.houseLevel, f.title, null, f.avatar);
   }
 
   static VillageInfo? _info(String id, Map<String, dynamic> m) {
@@ -153,7 +156,7 @@ class Neighbors extends ChangeNotifier {
     // edited saves (two cấp 1001 villages, 2026-12-02): same cap as the boards
     if (level < 1 || level > 300) return null;
     return VillageInfo(id, name, level, (m['house'] as num?)?.toInt() ?? 0,
-        m['title'] is String ? m['title'] as String : '');
+        m['title'] is String ? m['title'] as String : '', null, avatarOf(m['av']));
   }
 
   /// One page of a map tab; [after] is the [VillagePage.next] before.
@@ -192,7 +195,7 @@ class Neighbors extends ChangeNotifier {
         final p = await Leaderboard.instance.top(LbBoard.level, after: cursor, limit: pageSize);
         final next = p.next;
         return VillagePage([
-          for (final (i, e) in p.rows.indexed) VillageInfo(e.uid, e.name, e.level, e.house, '', n + i + 1),
+          for (final (i, e) in p.rows.indexed) VillageInfo(e.uid, e.name, e.level, e.house, '', n + i + 1, e.av),
         ], next == null ? null : (next, n + p.rows.length));
     }
   }

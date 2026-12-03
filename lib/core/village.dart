@@ -11,6 +11,7 @@ Map<String, dynamic> villageSnapshot(Farm f) => {
       'level': f.level,
       'house': f.houseLevel,
       if (f.title.isNotEmpty) 'title': f.title,
+      if (f.avatar.isNotEmpty) 'av': f.avatar,
       'lots': f.lots.toList(),
       'projects': f.projects.toList(),
       if (f.projectLv.isNotEmpty) 'projectLv': f.projectLv,
@@ -38,6 +39,7 @@ Farm farmFromVillage(Map<String, dynamic> m, {NowFn? now}) => Farm.fromJson({
       'stats': const <String, int>{},
       'name': m['name'] ?? '',
       if (m['title'] is String) 'title': m['title'],
+      if (m['av'] is String) 'av': m['av'],
     }, now: now);
 
 /// One thing a neighbour did on this farm, waiting in the owner's inbox.

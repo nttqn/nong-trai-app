@@ -1,6 +1,8 @@
-/// Kênh Thế Giới: one public chat for every signed-in farmer (same design
-/// as kiem-hiep-app). The rules here are mirrored by the server's
-/// (database.rules.json), which is what actually enforces them.
+// Kênh Thế Giới: one public chat for every signed-in farmer (same design
+// as kiem-hiep-app). The rules here are mirrored by the server's
+// (database.rules.json), which is what actually enforces them.
+import 'avatars.dart';
+
 const int chatMaxLen = 120;
 
 /// The newest this many messages are shown.
@@ -20,6 +22,7 @@ class ChatMsg {
     required this.level,
     required this.text,
     required this.at,
+    this.av = '',
   });
 
   final String id;
@@ -33,6 +36,9 @@ class ChatMsg {
   /// Server time, ms since epoch.
   final int at;
 
+  /// The sender's Ảnh đại diện id ('' = default).
+  final String av;
+
   static ChatMsg? fromMap(String id, Object? v) {
     if (v is! Map) return null;
     try {
@@ -44,6 +50,7 @@ class ChatMsg {
         // The sender's app filters too; filter again for old or modded ones.
         text: chatCensor(v['text'] as String),
         at: (v['at'] as num).toInt(),
+        av: avatarOf(v['av']),
       );
     } catch (_) {
       return null;

@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'achievements.dart';
+import 'avatars.dart';
 import 'bond.dart';
 import 'calendar.dart';
 import 'clock.dart';
@@ -234,6 +235,8 @@ class Farm {
   int savedAt = 0;
   /// Farm name shown on the leaderboard (empty until the player picks one).
   String name = '';
+  /// Ảnh đại diện (core/avatars.dart), '' until the player picks one.
+  String avatar = '';
 
   Farm({NowFn? now}) : now = now ?? wallClock;
 
@@ -1578,6 +1581,7 @@ class Farm {
         'quest': quest, 'questBase': questBase, 'qv': questChainVersion,
         'savedAt': savedAt,
         if (name.isNotEmpty) 'name': name,
+        if (avatar.isNotEmpty) 'av': avatar,
         if (loginDay != 0) 'login': [loginDay, loginStreak],
         if (ach.isNotEmpty) 'ach': ach,
         if (title.isNotEmpty) 'title': title,
@@ -1641,6 +1645,7 @@ class Farm {
       ..questBase = j['questBase'] ?? 0
       ..savedAt = j['savedAt'] ?? 0
       ..name = j['name'] ?? ''
+      ..avatar = avatarOf(j['av'])
       ..title = j['title'] ?? ''
       ..tut = j['tut'] ?? tutDone
       ..moonKey = j['moon'] ?? '';

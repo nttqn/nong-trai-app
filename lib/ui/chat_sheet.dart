@@ -10,6 +10,7 @@ import '../core/chat.dart';
 import '../core/farm.dart';
 import '../services/chat.dart';
 import '../services/cloud.dart';
+import 'avatar.dart';
 import 'cloud_tile.dart' show signInPick;
 import 'leaderboard_sheet.dart';
 import 'widgets.dart';
@@ -231,13 +232,29 @@ class _ChatSheetState extends State<ChatSheet> {
   }
 
   Widget _row(ChatMsg m, bool mine) {
+    final face = Padding(
+      padding: EdgeInsets.only(left: mine ? 6 : 0, right: mine ? 0 : 6, bottom: 6),
+      child: Avatar(m.av, size: 34),
+    );
+    return Row(
+      mainAxisAlignment: mine ? MainAxisAlignment.end : MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        if (!mine) face,
+        Flexible(child: _bubble(m, mine)),
+        if (mine) face,
+      ],
+    );
+  }
+
+  Widget _bubble(ChatMsg m, bool mine) {
     return Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
       child: GestureDetector(
         onTap: mine ? null : () => _actions(m),
         child: Container(
           constraints: const BoxConstraints(maxWidth: 420),
-          margin: EdgeInsets.only(bottom: 6, left: mine ? 36 : 0, right: mine ? 0 : 36),
+          margin: EdgeInsets.only(bottom: 6, left: mine ? 28 : 0, right: mine ? 0 : 28),
           padding: const EdgeInsets.fromLTRB(10, 6, 10, 7),
           decoration: BoxDecoration(
             color: mine ? const Color(0xFFE4F2D2) : Colors.white,

@@ -9,6 +9,7 @@ import '../services/cloud.dart';
 import '../services/leaderboard.dart';
 import '../services/rank_prizes.dart';
 import '../services/week_board.dart';
+import 'avatar.dart';
 import 'leaderboard_sheet.dart' show askFarmName;
 import 'visit_screen.dart';
 import 'widgets.dart';
@@ -260,6 +261,8 @@ class _BoardListState extends State<BoardList> {
             width: 34,
             child: Text(medal,
                 style: TextStyle(fontWeight: FontWeight.w900, color: brown, fontSize: place >= 1000 ? 11.5 : 15))),
+        Avatar(me ? f.avatar : r.av, size: 28),
+        const SizedBox(width: 8),
         Expanded(
           child: Text(r.name,
               maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, color: brown)),

@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/avatars.dart';
 import '../core/farm.dart';
 import 'cloud.dart';
 import 'neighbors.dart';
@@ -26,7 +27,9 @@ extension LbBoardInfo on LbBoard {
 class LbEntry {
   final String uid, name;
   final int level, score, orders, village, house;
-  const LbEntry(this.uid, this.name, this.level, this.score, this.orders, this.village, this.house);
+  /// Ảnh đại diện id ('' = default).
+  final String av;
+  const LbEntry(this.uid, this.name, this.level, this.score, this.orders, this.village, this.house, [this.av = '']);
 
   int projects() => village ~/ 1000;
 
@@ -46,6 +49,7 @@ class LbEntry {
         (m['orders'] as num?)?.toInt() ?? 0,
         (m['village'] as num?)?.toInt() ?? 0,
         (m['house'] as num?)?.toInt() ?? 0,
+        avatarOf(m['av']),
       );
     } catch (_) {
       return null;
@@ -69,6 +73,7 @@ Map<String, Object> lbRow(Farm f) => {
       // Projects first, level breaks ties.
       'village': f.projects.length * 1000 + f.level.clamp(0, 999),
       'house': f.houseLevel,
+      if (f.avatar.isNotEmpty) 'av': f.avatar,
     };
 
 /// Public leaderboard in Firestore (`leaderboard/{uid}`), fed by the cloud

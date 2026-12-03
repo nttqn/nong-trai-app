@@ -13,6 +13,7 @@
           "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24" },
           "level": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 999" },
           "text": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 120" },
+          "av": { ".validate": "newData.isString() && newData.val().length <= 20" },
           "at": { ".validate": "newData.val() === now" },
           "$other": { ".validate": false }
         }

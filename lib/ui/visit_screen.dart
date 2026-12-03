@@ -14,6 +14,7 @@ import '../core/farm.dart';
 import '../render/farm_painter.dart';
 import '../services/neighbors.dart';
 import '../services/sound.dart';
+import 'avatar.dart';
 import 'market_ui.dart';
 import 'widgets.dart';
 
@@ -247,9 +248,11 @@ class _VisitScreenState extends State<VisitScreen> with SingleTickerProviderStat
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.arrow_back_rounded, color: brown),
                   ),
+                  Avatar(nb.avatar, size: 40),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                      Text('🏡 ${widget.name}',
+                      Text(widget.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontWeight: FontWeight.w900, color: brown, fontSize: 16)),

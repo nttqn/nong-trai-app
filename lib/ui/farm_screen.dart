@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
+import '../core/avatars.dart';
 import '../core/defs.dart';
 import '../core/farm.dart';
 import '../core/quests.dart';
@@ -32,6 +33,7 @@ import '../services/game_time.dart';
 import '../services/sound.dart';
 import '../core/memories.dart';
 import 'album_sheet.dart';
+import 'avatar.dart';
 import 'bond_sheet.dart';
 import 'ocop_sheet.dart';
 import 'calendar_sheet.dart';
@@ -130,6 +132,8 @@ class _FarmScreenState extends State<FarmScreen>
             _openStorage();
           case 'map':
             _openMap();
+          case 'avatar':
+            pickAvatar(context, farm);
           case 'chat':
             _openChat();
           case 'paid':
@@ -919,6 +923,19 @@ class _FarmScreenState extends State<FarmScreen>
     showFarmSheet(
       context,
       (c) => ListView(padding: const EdgeInsets.all(8), children: [
+        StatefulBuilder(
+          builder: (bc, set) => ListTile(
+            dense: true,
+            leading: Avatar(farm.avatar, size: 36),
+            title: const Text('Ảnh đại diện', style: TextStyle(color: brown, fontWeight: FontWeight.w900)),
+            subtitle: Text(farm.name.isEmpty ? 'Chọn ảnh hiện cạnh tên ở chat, bảng xếp hạng' : farm.name,
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: brownLight, fontSize: 12)),
+            trailing: const Icon(Icons.edit_rounded, color: brownLight),
+            onTap: () async {
+              if (await pickAvatar(bc, farm)) set(() {});
+            },
+          ),
+        ),
         Builder(
           builder: (bc) => ListTile(
             dense: true,
@@ -1760,7 +1777,8 @@ class _FarmScreenState extends State<FarmScreen>
     final t = DateTime.now().millisecondsSinceEpoch;
     var i = 0;
     ChatMsg m(String name, int lv, String text) =>
-        ChatMsg(id: 'd${i++}', uid: name, name: name, level: lv, text: text, at: t - (12 - i) * 240000);
+        ChatMsg(id: 'd${i++}', uid: name, name: name, level: lv, text: text, at: t - (12 - i) * 240000,
+            av: avatars[name.length * 7 % avatars.length]);
     return [
       m('Vườn Bác Tư', 38, 'Chào bà con, sáng nay trời nắng đẹp phơi thóc được rồi!'),
       m('Trại Gà Út Hiền', 22, 'Ai có lá dâu dư bán em với ạ'),

@@ -18,7 +18,7 @@ class Portrait extends StatelessWidget {
   const Portrait(this.v, {super.key, this.size = 52});
 
   /// Pictures are enlarged a little; this keeps off-centre faces in the middle.
-  static const _faceX = {
+  static const faceX = {
     'anh_hai': .8, 'ba_tu': .2, 'chi_ba': .5, 'chu_bay': .8, 'co_hoa': .4, 'co_lan': .5,
     'ong_sau': .6, 'truong_thon': -1.0,
   };
@@ -37,7 +37,7 @@ class Portrait extends StatelessWidget {
       child: img != null
           ? Transform.scale(
               scale: 1.25,
-              alignment: Alignment(_faceX[v.id] ?? 0, -1),
+              alignment: Alignment(faceX[v.id] ?? 0, -1),
               child: RawImage(
                   image: img,
                   width: size,

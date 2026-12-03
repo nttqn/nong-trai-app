@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../core/farm.dart';
 import '../services/cloud.dart';
+import 'avatar.dart';
 import 'cloud_tile.dart' show signInPick;
 import '../services/leaderboard.dart';
 import 'visit_screen.dart';
@@ -275,6 +276,8 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
                         color: brownLight)),
               ),
               const SizedBox(width: 6),
+              Avatar(mine ? farm.avatar : e.av, size: 30),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(mine ? '${e.name} (bạn)' : e.name,
                     maxLines: 1,
@@ -323,6 +326,24 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
       ]);
     } else {
       body = Row(children: [
+        Tooltip(
+          message: 'Đổi ảnh đại diện',
+          child: GestureDetector(
+            onTap: () async {
+              if (await pickAvatar(context, farm) && mounted) setState(() {});
+            },
+            child: Stack(clipBehavior: Clip.none, children: [
+              Avatar(farm.avatar, size: 38),
+              const Positioned(
+                right: -3,
+                bottom: -3,
+                child: CircleAvatar(
+                    radius: 8, backgroundColor: cream, child: Icon(Icons.edit_rounded, size: 11, color: brownLight)),
+              ),
+            ]),
+          ),
+        ),
+        const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             Text(farm.name,

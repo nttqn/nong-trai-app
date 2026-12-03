@@ -282,7 +282,7 @@ class ChatService extends ChangeNotifier {
     final name = chatCensor(n.length > 24 ? n.substring(0, 24) : n);
     final level = farm.level.clamp(1, 999);
     if (debugMessages != null) {
-      messages.add(ChatMsg(id: 'z${messages.length}', uid: uid, name: name, level: level, text: text, at: now));
+      messages.add(ChatMsg(id: 'z${messages.length}', uid: uid, name: name, level: level, text: text, at: now, av: farm.avatar));
       lastSent = now;
       notifyListeners();
       return null;
@@ -298,6 +298,7 @@ class ChatService extends ChangeNotifier {
           'name': name,
           'level': level,
           'text': text,
+          if (farm.avatar.isNotEmpty) 'av': farm.avatar,
           'at': ServerValue.timestamp,
         },
         'chat/last/$uid': ServerValue.timestamp,

@@ -28,7 +28,8 @@ service cloud.firestore {
       allow read: if true;
       allow delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'level', 'score', 'orders', 'village', 'house', 'updated'])
+        && request.resource.data.keys().hasOnly(['name', 'level', 'score', 'orders', 'village', 'house', 'av', 'updated'])
+        && (!('av' in request.resource.data) || (request.resource.data.av is string && request.resource.data.av.size() <= 20))
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 24
@@ -125,7 +126,8 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
         && week.matches('20[0-9]{6}')
-        && request.resource.data.keys().hasOnly(['name', 'level', 'pts', 'updated'])
+        && request.resource.data.keys().hasOnly(['name', 'level', 'pts', 'av', 'updated'])
+        && (!('av' in request.resource.data) || (request.resource.data.av is string && request.resource.data.av.size() <= 20))
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 24
@@ -145,7 +147,8 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
         && week.matches('20[0-9]{6}')
-        && request.resource.data.keys().hasOnly(['name', 'level', 'pts', 'updated'])
+        && request.resource.data.keys().hasOnly(['name', 'level', 'pts', 'av', 'updated'])
+        && (!('av' in request.resource.data) || (request.resource.data.av is string && request.resource.data.av.size() <= 20))
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 24
@@ -164,7 +167,8 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
         && week.matches('20[0-9]{6}')
-        && request.resource.data.keys().hasOnly(['name', 'level', 'pts', 'updated'])
+        && request.resource.data.keys().hasOnly(['name', 'level', 'pts', 'av', 'updated'])
+        && (!('av' in request.resource.data) || (request.resource.data.av is string && request.resource.data.av.size() <= 20))
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 24
