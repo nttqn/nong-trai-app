@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
@@ -60,6 +61,9 @@ import 'week_sheet.dart';
 import 'sheets.dart';
 import 'tidy_dialog.dart';
 import 'widgets.dart';
+
+/// Mùa Lúa Chín's Facebook page (Menu and docs/).
+const fanpageUrl = 'https://www.facebook.com/profile.php?id=61597094519460';
 
 class FarmScreen extends StatefulWidget {
   final Farm farm;
@@ -953,6 +957,19 @@ class _FarmScreenState extends State<FarmScreen>
             trailing: const Icon(Icons.share_rounded, color: Color(0xFF1E88E5)),
             onTap: () => _invite(bc),
           ),
+        ),
+        ListTile(
+          dense: true,
+          leading: const Icon(Icons.facebook, color: Color(0xFF1877F2), size: 26),
+          title: const Text('Fanpage Facebook', style: TextStyle(color: brown, fontWeight: FontWeight.w900)),
+          subtitle: const Text('Tin mới, sự kiện, góp ý cùng bà con',
+              style: TextStyle(color: brownLight, fontSize: 12)),
+          trailing: const Icon(Icons.open_in_new_rounded, color: brownLight),
+          onTap: () {
+            Navigator.pop(c);
+            Analytics.instance.log('fanpage_open');
+            launchUrl(Uri.parse(fanpageUrl), mode: LaunchMode.externalApplication).catchError((_) => false);
+          },
         ),
         if (!kIsWeb)
           ListTile(
