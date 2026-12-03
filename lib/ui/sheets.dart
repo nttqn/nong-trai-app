@@ -134,7 +134,9 @@ class _ShopSheetState extends State<ShopSheet> {
 class StorageSheet extends StatefulWidget {
   final Farm farm;
   final Report report;
-  const StorageSheet(this.farm, this.report, {super.key});
+  /// Opens the shop (Hầm chứa, Vựa lúa) from the Mở rộng kho button.
+  final VoidCallback? onShop;
+  const StorageSheet(this.farm, this.report, {super.key, this.onShop});
   @override
   State<StorageSheet> createState() => _StorageSheetState();
 }
@@ -191,9 +193,19 @@ class _StorageSheetState extends State<StorageSheet> {
         ]),
       ),
       Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Text('💰 Giá trị kho: ${fmtNum(f.wealth)} xu · Bảng Giàu có 🏆',
+              style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFFB7791F), fontSize: 13)),
+        ),
+      ),
+      Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
         child: Align(alignment: Alignment.centerLeft, child: Wrap(spacing: 8, runSpacing: 6, children: [
-          PillButton('🧹 Dọn kho', dense: true, color: f.stockTight ? red : green, onTap: _tidy),
+          if (widget.onShop != null)
+            PillButton('🛍️ Mở rộng kho', dense: true, color: f.stockTight ? red : green, onTap: widget.onShop),
+          PillButton('🧹 Dọn kho', dense: true, color: brownLight, onTap: _tidy),
           PillButton(_byCount ? '↕ Nhiều nhất' : '↕ Theo loại', dense: true, color: brownLight, onTap: () => setState(() {
                 _byCount = !_byCount;
                 _order = _sorted();

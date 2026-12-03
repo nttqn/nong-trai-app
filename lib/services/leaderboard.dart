@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -8,18 +10,20 @@ import 'cloud.dart';
 import 'neighbors.dart';
 import 'week_board.dart';
 
-enum LbBoard { level, orders, village }
+enum LbBoard { level, orders, village, wealth }
 
 extension LbBoardInfo on LbBoard {
   String get field => switch (this) {
         LbBoard.level => 'score',
         LbBoard.orders => 'orders',
         LbBoard.village => 'village',
+        LbBoard.wealth => 'wealth',
       };
   String get label => switch (this) {
         LbBoard.level => 'Cấp độ',
         LbBoard.orders => 'Đơn hàng',
         LbBoard.village => 'Nông thôn mới',
+        LbBoard.wealth => 'Giàu có',
       };
 }
 
@@ -27,9 +31,12 @@ extension LbBoardInfo on LbBoard {
 class LbEntry {
   final String uid, name;
   final int level, score, orders, village, house;
+
+  /// Giá trị kho, xu (0 on rows from games without the Giàu có board).
+  final int wealth;
   /// Ảnh đại diện id ('' = default).
   final String av;
-  const LbEntry(this.uid, this.name, this.level, this.score, this.orders, this.village, this.house, [this.av = '']);
+  const LbEntry(this.uid, this.name, this.level, this.score, this.orders, this.village, this.house, [this.av = '', this.wealth = 0]);
 
   int projects() => village ~/ 1000;
 
@@ -37,6 +44,7 @@ class LbEntry {
         LbBoard.level => score,
         LbBoard.orders => orders,
         LbBoard.village => village,
+        LbBoard.wealth => wealth,
       };
 
   static LbEntry? fromDoc(String id, Map<String, dynamic> m) {
@@ -50,6 +58,7 @@ class LbEntry {
         (m['village'] as num?)?.toInt() ?? 0,
         (m['house'] as num?)?.toInt() ?? 0,
         avatarOf(m['av']),
+        (m['wealth'] as num?)?.toInt() ?? 0,
       );
     } catch (_) {
       return null;
@@ -73,6 +82,7 @@ Map<String, Object> lbRow(Farm f) => {
       // Projects first, level breaks ties.
       'village': f.projects.length * 1000 + f.level.clamp(0, 999),
       'house': f.houseLevel,
+      'wealth': math.min(f.wealth, f.level * wealthPerLevel),
       if (f.avatar.isNotEmpty) 'av': f.avatar,
     };
 
@@ -126,7 +136,11 @@ class Leaderboard extends ChangeNotifier {
     final row = lbRow(f);
     final key = row.toString();
     if (key == _sent) return;
-    final main = (Map.of(row)..remove('score')).toString();
+    // the score (XP) and the barn's worth move all the time: they wait
+    final main = (Map.of(row)
+          ..remove('score')
+          ..remove('wealth'))
+        .toString();
     final at = _sentAt;
     if (!force && main == _sentMain && at != null && DateTime.now().difference(at) < quiet) return;
     try {

@@ -132,6 +132,10 @@ class _FarmScreenState extends State<FarmScreen>
             _openStorage();
           case 'map':
             _openMap();
+          case 'lb':
+            showFarmSheet(context, (_) => LeaderboardSheet(farm, board: LbBoard.wealth), height: .8);
+          case 'full':
+            _barnFull();
           case 'avatar':
             pickAvatar(context, farm);
           case 'chat':
@@ -908,7 +912,10 @@ class _FarmScreenState extends State<FarmScreen>
   void _openStorage() {
     SoundService.instance.play('tap');
     _select(null);
-    showFarmSheet(context, (_) => StorageSheet(farm, _report));
+    showFarmSheet(context, (c) => StorageSheet(farm, _report, onShop: () {
+          Navigator.pop(c);
+          _openPaidShop();
+        }));
   }
 
   void _openOrders() {
@@ -1717,7 +1724,7 @@ class _FarmScreenState extends State<FarmScreen>
       child: SizedBox(
         width: double.infinity,
         child: Wrap(alignment: WrapAlignment.end, spacing: 8, runSpacing: 6, children: [
-        if (farm.tidyOffer) PillButton('🧹 Dọn kho', color: red, onTap: _tidy),
+        if (farm.tidyOffer) PillButton('📦 Kho đầy', color: red, onTap: _barnFull),
         if (farm.farOpen) _ferryPill(),
         if (redo > 0)
           PillButton('🌱 Gieo lại ($redo)', color: const Color(0xFF6D9B2F), onTap: () {
@@ -1736,7 +1743,7 @@ class _FarmScreenState extends State<FarmScreen>
         if (ripe > 0)
           PillButton('🧺 Thu hết ($ripe)', color: gold, onTap: () {
             final (n, err) = farm.harvestAll();
-            if (err != null && err.startsWith('Kho đầy') && farm.tidyOffer) unawaited(_tidy());
+            if (err != null && err.startsWith('Kho đầy') && farm.tidyOffer) unawaited(_barnFull());
             if (n == 0) {
               _report(err);
             } else {
@@ -1751,6 +1758,36 @@ class _FarmScreenState extends State<FarmScreen>
   Future<void> _tidy() async {
     final said = await showTidyDialog(context, farm);
     if (said != null && mounted) _say(said);
+  }
+
+  /// The barn is full: bigger storage first (Bảng Giàu có counts what is
+  /// kept), Dọn kho second.
+  Future<void> _barnFull() async {
+    final pick = await showDialog<String>(
+      context: context,
+      builder: (d) => AlertDialog(
+        backgroundColor: cream,
+        title: const Text('📦 Kho sắp đầy', style: TextStyle(fontWeight: FontWeight.w900, color: brown)),
+        content: Text(
+          'Kho đang chứa ${fmtNum(farm.stored)}/${fmtNum(farm.storageCap)}, '
+          'giá trị 💰 ${fmtNum(farm.wealth)} xu.\n\n'
+          'Mở rộng kho để giữ hàng: Bảng Giàu có xếp hạng theo giá trị kho, hàng càng nhiều càng giàu. '
+          'Nâng cấp nhà kho bằng xu, hoặc xây Hầm chứa, Vựa lúa trong cửa hàng.',
+          style: const TextStyle(color: brown, fontSize: 13.5, height: 1.35),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(d, 'tidy'), child: const Text('🧹 Dọn kho')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: green),
+            onPressed: () => Navigator.pop(d, 'shop'),
+            child: const Text('🛍️ Mở rộng kho', style: TextStyle(fontWeight: FontWeight.w900)),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    if (pick == 'shop') _openPaidShop();
+    if (pick == 'tidy') await _tidy();
   }
 
   /// Crosses the river; counts what is ripe over there, and the errands

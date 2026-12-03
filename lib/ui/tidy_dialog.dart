@@ -35,6 +35,12 @@ Future<String?> showTidyDialog(BuildContext context, Farm f) {
               Text('Bán ${fmtNum(n)} nông sản, được', style: const TextStyle(color: brown, fontWeight: FontWeight.w800)),
               const SizedBox(height: 2),
               Coin(f.tidyCoins(plan), size: 18),
+              const SizedBox(height: 6),
+              // the Giàu có board counts what stays in the barn
+              Text('💰 Giá trị kho: ${fmtNum(f.wealth)} → ${fmtNum(f.wealthAfter(plan))} xu',
+                  style: const TextStyle(color: red, fontSize: 12.5, fontWeight: FontWeight.w800)),
+              const Text('Bảng Giàu có xếp theo giá trị kho: giữ hàng để lên hạng.',
+                  style: TextStyle(color: brownLight, fontSize: 12)),
               const SizedBox(height: 8),
               for (final e in top.take(6))
                 Padding(

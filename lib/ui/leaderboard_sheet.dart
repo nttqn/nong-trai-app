@@ -42,13 +42,15 @@ Future<bool> askFarmName(BuildContext context, Farm farm) async {
 
 class LeaderboardSheet extends StatefulWidget {
   final Farm farm;
-  const LeaderboardSheet(this.farm, {super.key});
+  /// The tab it opens on.
+  final LbBoard board;
+  const LeaderboardSheet(this.farm, {super.key, this.board = LbBoard.level});
   @override
   State<LeaderboardSheet> createState() => _LeaderboardSheetState();
 }
 
 class _LeaderboardSheetState extends State<LeaderboardSheet> {
-  LbBoard _board = LbBoard.level;
+  late LbBoard _board = widget.board;
   List<LbEntry>? _rows;
   int? _myRank;
   String? _error;
@@ -189,6 +191,7 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
         LbBoard.level => 'Cấp ${e.level}',
         LbBoard.orders => '${fmtNum(e.orders)} đơn',
         LbBoard.village => '${e.projects()} công trình',
+        LbBoard.wealth => '💰 ${fmtNum(e.wealth)}',
       };
 
   @override
@@ -217,6 +220,15 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
           },
         ),
       ),
+      if (_board == LbBoard.wealth)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+          child: Text(
+            'Tổng giá trị hàng trong kho và trên sạp chợ phiên (theo giá gốc). '
+            'Kho của bạn: 💰 ${fmtNum(farm.wealth)} xu. Kho càng rộng, chứa càng nhiều càng giàu!',
+            style: const TextStyle(color: brownLight, fontSize: 12),
+          ),
+        ),
       const SizedBox(height: 6),
       Expanded(child: _list()),
       _footer(),

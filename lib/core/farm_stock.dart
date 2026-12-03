@@ -70,3 +70,26 @@ extension FarmStock on Farm {
   /// And there is something it would sell (a small new barn has not).
   bool get tidyOffer => stockTight && tidyPlan(tidyKeeps.first).isNotEmpty;
 }
+
+/// Bảng Giàu có: the most a row may claim per farm level (rules allow the
+/// same; an edited save cannot top the board with a billion).
+const wealthPerLevel = 500000;
+
+extension FarmWealth on Farm {
+  /// Giá trị kho: every item in the barn and on the market stalls at its
+  /// base price (not today's selling price, so it does not jump about).
+  int get wealth {
+    var v = 0;
+    for (final e in inv.entries) {
+      v += (items[e.key]?.price ?? 0) * math.max(0, e.value);
+    }
+    for (final s in stalls) {
+      v += (items[s.item]?.price ?? 0) * s.qty;
+    }
+    return v;
+  }
+
+  /// What the barn would be worth after selling [plan].
+  int wealthAfter(Map<String, int> plan) =>
+      wealth - plan.entries.fold(0, (a, e) => a + (items[e.key]?.price ?? 0) * e.value);
+}
