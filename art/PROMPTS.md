@@ -588,3 +588,16 @@ Cute colorful casual mobile farm game character portrait, head and shoulders, fa
 | `nha_kho_5` | A modern Vietnamese village cold-storage warehouse (kho lạnh) on a 2x2 tile base: white insulated metal panel walls with a pale-blue stripe, a low-pitched pale-blue metal roof, a big insulated sliding door slightly open on the lower-left face with a little cold mist at its foot, two round cooling fan units on the lower-right wall, a concrete apron with stacked plastic crates of vegetables and fruit. |
 | `nha_kho_6` | A large inter-commune grain depot (kho liên xã) on a 2x2 tile base: a two-storey cream-yellow warehouse with a dark-red corrugated roof, one tall shiny silver grain silo with a conical top and a ladder standing at the back corner, a wide double door on the lower-left face with a small loading ramp, a hand cart and neat stacks of jute rice sacks outside. Bigger and richer than the attached warehouse. |
 | `nha_kho_7` | A grand regional central depot (tổng kho vùng) on a 2x2 tile base: a tall two-storey brick-and-white warehouse with a traditional curved dark-red terracotta tile roof and upturned eave corners, two tall silver grain silos with gold-trimmed conical tops at the back, a covered loading dock with three doors on the lower-left face, a red flag with a yellow star on the roof ridge, heaps of rice sacks, fruit crates and baskets on a paved yard. The most impressive warehouse of the set, but still fitting the same 2x2 base. |
+
+## Đợt 24 — biểu tượng 6 món mới (Xưởng đậu phụ, Bếp chè mứt)
+
+Chưa có ảnh: game tạm dùng emoji. Cách làm như đợt 7 / đợt 21 (dán một ảnh `item_*` đã có làm mẫu + **PHONG CÁCH BIỂU TƯỢNG** + lời nhắc riêng). Lưu vào `assets/sprites/` đúng tên file.
+
+| Tên file | Lời nhắc riêng |
+|---|---|
+| `item_tuongban` | A small brown glazed clay jar of Vietnamese fermented soybean sauce (tương Bần), the lid set aside, thick golden-brown sauce with visible soybeans inside, a few dry soybeans and a little sticky rice beside it. |
+| `item_dauphunhoithit` | A small plate of Vietnamese tofu stuffed with minced pork (đậu phụ nhồi thịt): four golden fried tofu squares split and filled with pink-brown pork, glossy red tomato sauce over them, a sprig of green spring onion. |
+| `item_suachuade` | Two small clear glass jars of thick white goat milk yoghurt (sữa chua dê), one with a little spoon in it, a tiny wooden goat-shaped tag tied with string on one lid. |
+| `item_chengo` | A small bowl of Vietnamese sweet corn pudding (chè ngô): bright yellow corn kernels in a thick creamy sauce with a swirl of white coconut milk on top, an ear of corn beside the bowl. |
+| `item_chechuoi` | A small bowl of Vietnamese banana in coconut milk (chè chuối): thick pale-yellow banana slices and clear tapioca pearls in white coconut milk, sprinkled with crushed roasted peanuts and sesame. |
+| `item_banhflan` | A Vietnamese crème caramel (bánh flan) turned out on a small white plate: smooth pale-yellow custard with dark amber caramel running down its sides, a little crushed ice beside it. |

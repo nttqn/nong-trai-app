@@ -120,6 +120,13 @@ const items = <String, ItemDef>{
   'mutsen': ItemDef('mutsen', 'Mứt sen', '🍡', 400, Color(0xFFFFF3E0)),
   'nuocthanhlong': ItemDef('nuocthanhlong', 'Nước thanh long', '🧃', 300, Color(0xFFF06292)),
   'chesen': ItemDef('chesen', 'Chè sen long nhãn', '🥣', 660, Color(0xFFFFE0B2)),
+  // a player's review: Xưởng đậu phụ and Bếp chè mứt made only three each
+  'tuongban': ItemDef('tuongban', 'Tương Bần', '🫙', 195, Color(0xFFBCAAA4)),
+  'dauphunhoithit': ItemDef('dauphunhoithit', 'Đậu phụ nhồi thịt', '🍲', 390, Color(0xFFFFCC80)),
+  'suachuade': ItemDef('suachuade', 'Sữa chua dê', '🥛', 530, Color(0xFFF5F5F5)),
+  'chengo': ItemDef('chengo', 'Chè ngô', '🌽', 320, Color(0xFFFFF176)),
+  'chechuoi': ItemDef('chechuoi', 'Chè chuối', '🍌', 350, Color(0xFFFFF9C4)),
+  'banhflan': ItemDef('banhflan', 'Bánh flan', '🍮', 430, Color(0xFFFFE082)),
 };
 
 ItemDef item(String id) => items[id]!;
@@ -318,13 +325,21 @@ const recipes = <String, RecipeDef>{
   'mutsen': RecipeDef('mutsen', 'lo_keo', 27, {'hatsen': 3, 'duong': 1}, 'mutsen', 1, 3600, 15),
   'nuocthanhlong': RecipeDef('nuocthanhlong', 'lo_keo', 28, {'thanhlong': 2}, 'nuocthanhlong', 1, 1500, 10),
   'chesen': RecipeDef('chesen', 'lo_keo', 30, {'hatsen': 2, 'longnhan': 1}, 'chesen', 1, 3000, 17),
+  // three more each for the two workshops that made only three
+  'tuongban': RecipeDef('tuongban', 'xuong_dau', 20, {'dautuong': 3, 'nep': 2}, 'tuongban', 1, 2700, 9),
+  'dauphunhoithit': RecipeDef('dauphunhoithit', 'xuong_dau', 22, {'dauphu': 1, 'thit': 2}, 'dauphunhoithit', 1, 2400, 12),
+  'suachuade': RecipeDef('suachuade', 'xuong_dau', 29, {'suade': 3, 'duong': 1}, 'suachuade', 1, 3000, 16),
+  'chengo': RecipeDef('chengo', 'xuong_mut', 36, {'ngo': 4, 'nep': 2, 'duong': 1}, 'chengo', 1, 2400, 14),
+  'chechuoi': RecipeDef('chechuoi', 'xuong_mut', 37, {'chuoi': 4, 'dua_xiem': 1, 'duong': 1}, 'chechuoi', 1, 2700, 15),
+  'banhflan': RecipeDef('banhflan', 'xuong_mut', 38, {'trung': 4, 'sua': 2, 'duong': 1}, 'banhflan', 1, 3000, 16),
 };
 
-/// Dishes of 1.15: never asked for by workshop upgrades, so what players had
+/// Dishes added after a workshop opened (1.15 on): never asked for by workshop upgrades, so what players had
 /// been saving up for the next level stays the same.
 const newDishes = {
   'banhkhoai', 'banhchuoi', 'nomrau', 'trungmuoi', 'nuocduahau', 'ruocca',
   'chebuoi', 'tomchua', 'tracuc', 'vaisay', 'longnhan',
+  'tuongban', 'dauphunhoithit', 'suachuade', 'chengo', 'chechuoi', 'banhflan',
 };
 
 /// What a workshop makes, by unlock level (then in table order).
@@ -385,7 +400,7 @@ const buildings = <String, BuildingDef>{
   'vuon_ong': BuildingDef('vuon_ong', 'Vườn ong', BKind.pen, 2, 2, 24, 2800,
       desc: 'Ong hút mật hoa cúc, cho mật ong.', xp: 30),
   'xuong_dau': BuildingDef('xuong_dau', 'Xưởng đậu phụ', BKind.factory, 2, 2, 20, 4500,
-      desc: 'Đậu phụ, sữa đậu nành, phô mai dê.', xp: 30),
+      desc: 'Đậu phụ, tương Bần, đậu phụ nhồi thịt, sữa đậu nành, phô mai dê, sữa chua dê.', xp: 30),
   'xuong_che': BuildingDef('xuong_che', 'Lò sao sấy', BKind.factory, 2, 2, 22, 6000,
       desc: 'Sao chè khô, trà hoa cúc, trà mật ong, sấy vải, nhãn, hồng.', xp: 35),
   'nha_tam': BuildingDef('nha_tam', 'Nhà nuôi tằm', BKind.pen, 2, 2, 32, 7000,
@@ -393,7 +408,7 @@ const buildings = <String, BuildingDef>{
   'khung_cui': BuildingDef('khung_cui', 'Nhà khung cửi', BKind.factory, 2, 2, 32, 9000,
       desc: 'Ươm tơ, dệt lụa, dệt chiếu cói, sửa tráp ăn hỏi.', xp: 45),
   'xuong_mut': BuildingDef('xuong_mut', 'Bếp chè mứt', BKind.factory, 2, 2, 36, 12000,
-      desc: 'Sên mứt cam, làm nghệ mật ong, sữa chua nếp cẩm.', xp: 50),
+      desc: 'Mứt cam, nghệ mật ong, chè ngô, chè chuối, bánh flan, sữa chua nếp cẩm.', xp: 50),
   'lo_keo': BuildingDef('lo_keo', 'Lò kẹo cù lao', BKind.factory, 2, 2, 25, 30000,
       desc: 'Kẹo dừa, chôm chôm ngâm, mứt sen, nước thanh long, chè sen long nhãn.', xp: 60),
   'cay_chomchom': BuildingDef('cay_chomchom', 'Cây chôm chôm', BKind.tree, 1, 1, 25, 2300),
