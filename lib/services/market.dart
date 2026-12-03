@@ -78,9 +78,14 @@ class Market {
     try {
       final sold = await FirebaseFirestore.instance.runTransaction<bool>((tx) async {
         final d = await tx.get(ref);
+        // No doc (signed in with another account, farm restored from an
+        // older save, already cleared): nothing to delete; deleting it anyway
+        // is denied by the rules (no owner to match) and the stall stuck
+        // forever on "Không dọn sạp được".
+        if (!d.exists) return false;
         final buyer = d.data()?['buyer'];
         tx.delete(ref);
-        return d.exists && buyer != null;
+        return buyer != null;
       }).timeout(_t);
       if (sold) {
         f.stallSold(s.slot);
