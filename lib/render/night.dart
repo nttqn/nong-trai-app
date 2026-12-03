@@ -13,6 +13,7 @@ import '../core/farm.dart';
 import '../core/weather.dart';
 import 'ground.dart';
 import 'iso.dart';
+import 'structures.dart' show withFlip;
 
 const _nightBlue = Color(0xFF26346A);
 
@@ -54,39 +55,48 @@ void drawNightLights(Canvas c, Iso iso, Farm farm, Iterable<Obj> shown, double t
   final lamp = electric ? const Color(0xFFFFF1C9) : const Color(0xFFFFB74D);
   final now = farm.now();
   for (final o in shown) {
-    final x = o.x.toDouble(), y = o.y.toDouble();
-    final mid = iso.p(x + o.w / 2, y + o.h / 2);
-    final flick = .9 + .1 * math.sin(t * 7.3 + o.id) * math.sin(t * 3.1 + o.id * 2);
-    switch (o.def.kind) {
-      case BKind.house:
-        // lamplight spilling out of the front door onto the yard, and a
-        // glow around the windows
-        _glow(c, iso.p(x + o.w * .62, y + o.h + .3), 70, lamp, .38 * n * (electric ? 1 : flick), flat: .5);
-        _glow(c, iso.p(x + o.w * .55, y + o.h * .75, 22), 46, lamp, .30 * n * (electric ? 1 : flick));
-      case BKind.factory:
-        if (o.jobs.isNotEmpty && now < o.jobs.last.end) {
-          _glow(c, iso.p(x + 1, y + 1.8), 55, const Color(0xFFFF9E40), .34 * n * flick, flat: .55);
-          _glow(c, iso.p(x + 1, y + 1.4, 20), 34, const Color(0xFFFFB060), .26 * n * flick);
-        }
-      case BKind.project when const {'dinh_lang', 'nha_van_hoa', 'tram_y_te', 'truong', 'cho_que', 'khuyen_nong', 'htx', 'buu_dien'}.contains(o.type):
-        _glow(c, iso.p(x + o.w * .6, y + o.h + .2), 60, lamp, .26 * n, flat: .5);
-      case BKind.deco:
-        switch (o.type) {
-          case 'den_long':
-            _glow(c, mid - const Offset(0, 34), 44, const Color(0xFFFF5A36), .55 * n * flick);
-            _glow(c, mid, 50, const Color(0xFFFF7043), .30 * n, flat: .5);
-          case 'den_ong_sao':
-            _glow(c, mid - const Offset(0, 36), 40, const Color(0xFFFFD54F), .55 * n * flick);
-            _glow(c, mid, 46, const Color(0xFFFFC107), .28 * n, flat: .5);
-          case 'cay_neu':
-            _glow(c, mid - const Offset(0, 60), 26, const Color(0xFFFFE082), .35 * n * flick);
-          case 'cot_den':
-            _glow(c, mid + const Offset(9, -42), 30, const Color(0xFFFFF1C9), .55 * n);
-            _glow(c, mid, 56, lamp, .30 * n, flat: .5);
-        }
-      default:
-    }
+    withFlip(c, iso, o, () => _lightsOf(c, iso, o, t, n, lamp, electric, now));
   }
+  _roadLights(c, iso, farm, n, roads: roads, electric: electric);
+}
+
+/// The lights of one object, as it stands unturned (withFlip mirrors them).
+void _lightsOf(Canvas c, Iso iso, Obj o, double t, double n, Color lamp, bool electric, int now) {
+  final x = o.x.toDouble(), y = o.y.toDouble();
+  final mid = iso.p(x + o.w / 2, y + o.h / 2);
+  final flick = .9 + .1 * math.sin(t * 7.3 + o.id) * math.sin(t * 3.1 + o.id * 2);
+  switch (o.def.kind) {
+    case BKind.house:
+      // lamplight spilling out of the front door onto the yard, and a
+      // glow around the windows
+      _glow(c, iso.p(x + o.w * .62, y + o.h + .3), 70, lamp, .38 * n * (electric ? 1 : flick), flat: .5);
+      _glow(c, iso.p(x + o.w * .55, y + o.h * .75, 22), 46, lamp, .30 * n * (electric ? 1 : flick));
+    case BKind.factory:
+      if (o.jobs.isNotEmpty && now < o.jobs.last.end) {
+        _glow(c, iso.p(x + 1, y + 1.8), 55, const Color(0xFFFF9E40), .34 * n * flick, flat: .55);
+        _glow(c, iso.p(x + 1, y + 1.4, 20), 34, const Color(0xFFFFB060), .26 * n * flick);
+      }
+    case BKind.project when const {'dinh_lang', 'nha_van_hoa', 'tram_y_te', 'truong', 'cho_que', 'khuyen_nong', 'htx', 'buu_dien'}.contains(o.type):
+      _glow(c, iso.p(x + o.w * .6, y + o.h + .2), 60, lamp, .26 * n, flat: .5);
+    case BKind.deco:
+      switch (o.type) {
+        case 'den_long':
+          _glow(c, mid - const Offset(0, 34), 44, const Color(0xFFFF5A36), .55 * n * flick);
+          _glow(c, mid, 50, const Color(0xFFFF7043), .30 * n, flat: .5);
+        case 'den_ong_sao':
+          _glow(c, mid - const Offset(0, 36), 40, const Color(0xFFFFD54F), .55 * n * flick);
+          _glow(c, mid, 46, const Color(0xFFFFC107), .28 * n, flat: .5);
+        case 'cay_neu':
+          _glow(c, mid - const Offset(0, 60), 26, const Color(0xFFFFE082), .35 * n * flick);
+        case 'cot_den':
+          _glow(c, mid + const Offset(9, -42), 30, const Color(0xFFFFF1C9), .55 * n);
+          _glow(c, mid, 56, lamp, .30 * n, flat: .5);
+      }
+    default:
+  }
+}
+
+void _roadLights(Canvas c, Iso iso, Farm farm, double n, {required bool roads, required bool electric}) {
   if (!roads) return;
   // solar lamps (Đèn đường năng lượng mặt trời) down the other side
   if (farm.has('den_duong')) {

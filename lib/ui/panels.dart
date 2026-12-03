@@ -66,6 +66,13 @@ class ObjPanel extends StatelessWidget {
               onPressed: () => a.move(o),
               icon: const Icon(Icons.open_with_rounded, color: brownLight),
             ),
+          if (movable && Farm.canFlip(o.type))
+            IconButton(
+              tooltip: 'Xoay',
+              visualDensity: VisualDensity.compact,
+              onPressed: () => _do(farm.turn(o)),
+              icon: const Icon(Icons.flip_rounded, color: brownLight),
+            ),
           if (farm.canRemove(o))
             IconButton(
               tooltip: 'Phá bỏ',

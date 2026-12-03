@@ -51,6 +51,10 @@ class Sprites {
   /// While set, every sprite drawn is recorded here (the farm painter sets
   /// it around each object so taps can test the real drawn pixels).
   static List<SpriteHit>? rec;
+
+  /// While set, the canvas is mirrored (x → mirror − x) around a turned
+  /// object (structures.dart withFlip): [rec] keeps on-screen rects.
+  static double? mirror;
   static final Map<String, SpriteTweak> _tweak = {};
   static final _paint = Paint()..filterQuality = FilterQuality.medium;
 
@@ -198,7 +202,8 @@ class Sprites {
     final flip = flipX != tw.flip;
     final b = bottom + Offset(tw.dx, tw.dy);
     final dst = Rect.fromLTWH(b.dx - w / 2, b.dy - h, w, h);
-    rec?.add(SpriteHit(key, dst, flip));
+    final m = mirror;
+    rec?.add(m == null ? SpriteHit(key, dst, flip) : SpriteHit(key, Rect.fromLTRB(m - dst.right, dst.top, m - dst.left, dst.bottom), !flip));
     final src = Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble());
     if (flip) {
       c.save();

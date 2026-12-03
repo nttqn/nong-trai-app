@@ -20,7 +20,32 @@ const mudWall = Color(0xFFD9C29A), plaster = Color(0xFFF3DC8E), brick = Color(0x
 const wood = Color(0xFF8A5A33), woodDark = Color(0xFF6B4226);
 const doorCol = Color(0xFF6D4126), windowCol = Color(0xFF3E5566);
 
-void drawObj(Canvas c, Iso iso, Farm farm, Obj o, double t) {
+void drawObj(Canvas c, Iso iso, Farm farm, Obj o, double t) => withFlip(c, iso, o, () => _drawObj(c, iso, farm, o, t));
+
+/// Runs [draw] for [o] as it stands unturned, mirrored left-right onto
+/// its turned footprint (Xoay). Mirroring a tile grid about a vertical
+/// screen line swaps x and y, so the turned footprint (w and h swapped)
+/// is exactly the mirror image of the unturned one about their centres.
+void withFlip(Canvas c, Iso iso, Obj o, void Function() draw) {
+  if (!o.flip) return draw();
+  final real = iso.p(o.x + o.w / 2, o.y + o.h / 2).dx;
+  o.flip = false;
+  final s = real + iso.p(o.x + o.w / 2, o.y + o.h / 2).dx;
+  final was = Sprites.mirror;
+  c.save();
+  c.translate(s, 0);
+  c.scale(-1, 1);
+  Sprites.mirror = s;
+  try {
+    draw();
+  } finally {
+    Sprites.mirror = was;
+    c.restore();
+    o.flip = true;
+  }
+}
+
+void _drawObj(Canvas c, Iso iso, Farm farm, Obj o, double t) {
   final x = o.x.toDouble(), y = o.y.toDouble();
   final foot = iso.p(x + o.w / 2, y + o.h / 2);
   final w = o.w.toDouble(), h = o.h.toDouble();

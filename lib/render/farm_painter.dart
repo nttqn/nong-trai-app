@@ -41,6 +41,8 @@ class ViewState {
   Obj? selected;
   String? ghostType;
   int ghostX = 0, ghostY = 0;
+  /// The placement preview is turned (Xoay).
+  bool ghostFlip = false;
   Obj? moving;
   /// Visiting a neighbour: no "Mua đất" signs.
   bool visiting = false;
@@ -84,7 +86,7 @@ double objHeight(Obj o) => switch (o.def.kind) {
 /// leaves the tiles beside and behind a building's roof tappable.
 bool _bodyHit(Obj o, Offset s, Iso iso) {
   // (x, y, w, h) of the tall part on the grid, and its height in px
-  final (bx, by, bw, bh, hgt) = switch (o.type) {
+  var (bx, by, bw, bh, hgt) = switch (o.type) {
     // code-drawn: a small pump house on a wide concrete pad
     'tram_bom' => (o.x + .25, o.y + .25, 1.2, 1.1, 30.0),
     // code-drawn houses (the art ones are tested by their pixels)
@@ -97,6 +99,10 @@ bool _bodyHit(Obj o, Offset s, Iso iso) {
       },
     _ => (o.x + .12, o.y + .12, o.w - .24, o.h - .24, objHeight(o)),
   };
+  // turned (square ones only above): mirrored, x and y swap within the footprint
+  if (o.flip && (o.type == 'tram_bom' || o.type == 'nha' || o.type == 'nha_phu')) {
+    (bx, by, bw, bh) = (o.x + (by - o.y), o.y + (bx - o.x), bh, bw);
+  }
   for (var h = 0.0; h <= hgt; h += 3) {
     final (gx, gy) = iso.toGrid(s + Offset(0, h));
     if (gx > bx && gx < bx + bw && gy > by && gy < by + bh) return true;
@@ -364,24 +370,25 @@ class FarmPainter extends CustomPainter {
     if (type == null) return;
     final d = bdef(type);
     final gx = view.ghostX, gy = view.ghostY;
-    final ok = farm.canPlace(type, gx, gy, ignore: view.moving?.id);
-    fillPoly(c, diamond(iso, gx.toDouble(), gy.toDouble(), d.w.toDouble(), d.h.toDouble()),
-        ok ? const Color(0x6633DD55) : const Color(0x77EE3333));
+    final flip = view.ghostFlip && Farm.canFlip(type);
+    final ok = farm.canPlace(type, gx, gy, ignore: view.moving?.id, flip: flip);
+    final fw = (flip ? d.h : d.w).toDouble(), fh = (flip ? d.w : d.h).toDouble();
+    fillPoly(c, diamond(iso, gx.toDouble(), gy.toDouble(), fw, fh), ok ? const Color(0x6633DD55) : const Color(0x77EE3333));
     c.saveLayer(null, Paint()..color = const Color(0xC8FFFFFF));
     final o = view.moving ?? (Obj(-1, type, gx, gy)..level = 0);
-    final ox = o.x, oy = o.y;
+    // drawn where the ghost is and as it would be turned; the moved
+    // object keeps its real place and facing until confirmed
+    final ox = o.x, oy = o.y, of = o.flip;
     o.x = gx;
     o.y = gy;
+    o.flip = flip;
     if (d.kind == BKind.pen && view.moving == null) o.count = 2;
     drawObj(c, iso, farm, o, t);
     o.x = ox;
     o.y = oy;
-    if (view.moving != null) {
-      // keep real coords until confirmed
-    }
+    o.flip = of;
     c.restore();
-    strokePoly(c, diamond(iso, gx.toDouble(), gy.toDouble(), d.w.toDouble(), d.h.toDouble()),
-        ok ? const Color(0xFF2E7D32) : const Color(0xFFC62828), 2);
+    strokePoly(c, diamond(iso, gx.toDouble(), gy.toDouble(), fw, fh), ok ? const Color(0xFF2E7D32) : const Color(0xFFC62828), 2);
   }
 
   void _lotSigns(Canvas c, Iso iso) {

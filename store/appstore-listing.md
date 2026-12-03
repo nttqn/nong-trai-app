@@ -243,6 +243,7 @@ Thank you for your feedback!
 ## Tiếng Việt
 • Ảnh đại diện: chọn 1 trong 24 ảnh, hiện cạnh tên nông trại trên bảng xếp hạng, chat và bản đồ
 • Bảng Giàu có: xếp hạng theo giá trị hàng trong kho và sạp
+• Xoay công trình: lật hướng nhà, xưởng, chuồng, đồ trang trí cho hợp ý
 • Kho chia tab: Lúa và rau màu, Vật nuôi, Thủy sản, Trái cây, Chế biến
 • 6 món mới: tương Bần, đậu phụ nhồi thịt, sữa chua dê, chè ngô, chè chuối, bánh flan
 • Kho đầy sẽ gợi ý mở rộng kho trước khi dọn kho
@@ -253,6 +254,7 @@ Cảm ơn bà con đã góp ý!
 ## English (U.S.)
 • Avatars: pick one of 24 pictures, shown next to your farm name on boards, chat and the map
 • Richest Farms board: ranked by the worth of goods in your barn and stall
+• Turn buildings: flip houses, workshops, pens and decorations to face the other way
 • Barn tabs: Crops, Livestock, Fish, Fruit, Processed goods
 • 6 new dishes: Bần soy sauce, stuffed tofu, goat yogurt, corn sweet soup, banana sweet soup, flan
 • A full barn now offers an upgrade before clearing out

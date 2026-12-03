@@ -668,8 +668,9 @@ class _FarmScreenState extends State<FarmScreen>
     if (_placeType != null || _moving != null) {
       final d = bdef(_placeType ?? _moving!.type);
       setState(() {
-        _view.ghostX = Farm.snapX(d.id, (gx - (d.w - 1) / 2).round());
-        _view.ghostY = (gy - (d.h - 1) / 2).round();
+        final (fw, fh) = _view.ghostFlip && Farm.canFlip(d.id) ? (d.h, d.w) : (d.w, d.h);
+        _view.ghostX = Farm.snapX(d.id, (gx - (fw - 1) / 2).round());
+        _view.ghostY = (gy - (fh - 1) / 2).round();
       });
       return;
     }
@@ -793,6 +794,7 @@ class _FarmScreenState extends State<FarmScreen>
       _plantCrop = null;
       _placeType = type;
       _view.ghostType = type;
+      _view.ghostFlip = false;
       _view.ghostX = Farm.snapX(d.id, cx - d.w ~/ 2);
       _view.ghostY = cy - d.h ~/ 2;
       _nudgeGhost(type);
@@ -806,7 +808,7 @@ class _FarmScreenState extends State<FarmScreen>
       for (var dx = -r; dx <= r; dx++) {
         for (var dy = -r; dy <= r; dy++) {
           if (math.max(dx.abs(), dy.abs()) != r) continue;
-          if (farm.canPlace(type, sx + dx, sy + dy, ignore: ignore)) {
+          if (farm.canPlace(type, sx + dx, sy + dy, ignore: ignore, flip: _view.ghostFlip && Farm.canFlip(type))) {
             _view.ghostX = sx + dx;
             _view.ghostY = sy + dy;
             return;
@@ -818,7 +820,7 @@ class _FarmScreenState extends State<FarmScreen>
 
   void _confirmPlace() {
     if (_moving != null) {
-      final err = farm.move(_moving!, _view.ghostX, _view.ghostY);
+      final err = farm.move(_moving!, _view.ghostX, _view.ghostY, flip: _view.ghostFlip);
       if (err != null) return _report(err);
       final o = _moving!;
       _cancelPlace();
@@ -826,7 +828,7 @@ class _FarmScreenState extends State<FarmScreen>
       return;
     }
     final type = _placeType!;
-    final err = farm.build(type, _view.ghostX, _view.ghostY);
+    final err = farm.build(type, _view.ghostX, _view.ghostY, flip: _view.ghostFlip);
     if (err != null) return _report(err);
     final d = bdef(type);
     // keep placing plots/trees/decor in a row for convenience
@@ -848,11 +850,25 @@ class _FarmScreenState extends State<FarmScreen>
     });
   }
 
+  /// Xoay while placing or moving: the preview turns where it is, and a
+  /// non-square one keeps the same centre as near as the grid allows.
+  void _turnGhost() {
+    final d = bdef(_placeType ?? _moving!.type);
+    SoundService.instance.play('tap');
+    setState(() {
+      final (fw, fh) = _view.ghostFlip ? (d.h, d.w) : (d.w, d.h);
+      _view.ghostFlip = !_view.ghostFlip;
+      _view.ghostX += (fw - fh) ~/ 2;
+      _view.ghostY += (fh - fw) ~/ 2;
+    });
+  }
+
   void _startMove(Obj o) {
     setState(() {
       _select(null);
       _moving = o;
       _view.moving = o;
+      _view.ghostFlip = o.flip;
       _view.ghostX = o.x;
       _view.ghostY = o.y;
     });
@@ -1959,7 +1975,8 @@ class _FarmScreenState extends State<FarmScreen>
   Widget _placeBar() {
     final type = _placeType ?? _moving!.type;
     final d = bdef(type);
-    final ok = farm.canPlace(type, _view.ghostX, _view.ghostY, ignore: _moving?.id);
+    final turnable = Farm.canFlip(type);
+    final ok = farm.canPlace(type, _view.ghostX, _view.ghostY, ignore: _moving?.id, flip: _view.ghostFlip && turnable);
     return Container(
       margin: const EdgeInsets.fromLTRB(8, 0, 8, 8),
       padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
@@ -1974,6 +1991,13 @@ class _FarmScreenState extends State<FarmScreen>
             if (_placeType != null) Coin(farm.buildCost(type), size: 12.5),
           ]),
         ),
+        if (turnable)
+          IconButton(
+            tooltip: 'Xoay',
+            visualDensity: VisualDensity.compact,
+            onPressed: _turnGhost,
+            icon: const Icon(Icons.flip_rounded, color: brownLight),
+          ),
         PillButton('Hủy', color: brownLight, onTap: _cancelPlace),
         const SizedBox(width: 8),
         PillButton(_moving != null ? 'Đặt' : 'Xây', onTap: ok ? _confirmPlace : null),

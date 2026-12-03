@@ -55,11 +55,14 @@ class Obj {
   /// The crop/fish last put in (Gieo lại sows it again).
   String? last;
   List<Job> jobs = [];
+  /// Turned to face the other way (Xoay): drawn mirrored, and a
+  /// non-square footprint lies the other way round (w and h swap).
+  bool flip = false;
   Obj(this.id, this.type, this.x, this.y);
 
   BuildingDef get def => bdef(type);
-  int get w => def.w;
-  int get h => def.h;
+  int get w => flip ? def.h : def.w;
+  int get h => flip ? def.w : def.h;
   bool contains(int tx, int ty) => tx >= x && ty >= y && tx < x + w && ty < y + h;
 
   Map<String, dynamic> toJson() => {
@@ -74,6 +77,7 @@ class Obj {
         if (stolen != 0) 'st': stolen,
         if (last != null) 'lc': last,
         if (jobs.isNotEmpty) 'j': [for (final j in jobs) j.toJson()],
+        if (flip) 'f': 1,
       };
   factory Obj.fromJson(Map<String, dynamic> j) => Obj(j['i'], j['t'], j['x'], j['y'])
     ..crop = j['c']
@@ -83,6 +87,7 @@ class Obj {
     ..level = j['wl'] ?? j['l'] ?? 0
     ..stolen = j['st'] ?? 0
     ..last = j['lc'] is String ? j['lc'] : null
+    ..flip = j['f'] == 1 && Farm.canFlip(j['t'])
     ..jobs = [for (final e in (j['j'] as List? ?? [])) Job.fromJson(e)];
 }
 
@@ -377,11 +382,18 @@ class Farm {
     return true;
   }
 
-  bool canPlace(String type, int x, int y, {int? ignore}) {
+  /// What can be turned to face the other way (Xoay): not plots, paths
+  /// and rocks (all alike either way), nor the gate across the road.
+  static bool canFlip(String type) {
+    final k = bdef(type).kind;
+    return k != BKind.paddy && k != BKind.bed && k != BKind.obstacle && type != 'duong_gach' && !spansRoad(type);
+  }
+
+  bool canPlace(String type, int x, int y, {int? ignore, bool flip = false}) {
     final d = bdef(type);
     if (y >= farY ? !farAllowed(type) : farOnlyBuildings.contains(type)) return false;
     if (spansRoad(type)) return _canSpanRoad(d, x, y, ignore: ignore);
-    return _canPlaceRaw(d.w, d.h, x, y, ignore: ignore);
+    return flip ? _canPlaceRaw(d.h, d.w, x, y, ignore: ignore) : _canPlaceRaw(d.w, d.h, x, y, ignore: ignore);
   }
 
   /// The gate: centred on the road, every tile owned and free, the side
@@ -714,11 +726,12 @@ class Farm {
     return null;
   }
 
-  String? build(String type, int x, int y) {
+  String? build(String type, int x, int y, {bool flip = false}) {
     final err = canBuy(type);
     if (err != null) return err;
     final d = bdef(type);
-    if (d.w > 0 && !canPlace(type, x, y)) return 'Không đặt được ở đây';
+    flip = flip && canFlip(type);
+    if (d.w > 0 && !canPlace(type, x, y, flip: flip)) return 'Không đặt được ở đây';
     coins -= buildCost(type);
     _spend(d.goods);
     if (isGiftDeco(type)) giftDeco[type] = giftCount(type) - 1;
@@ -730,7 +743,7 @@ class Farm {
       _ev('village_project', {'type': type, 'level': level});
     }
     if (d.w > 0) {
-      final o = _add(type, x, y);
+      final o = _add(type, x, y)..flip = flip;
       if (d.xp > 0) {
         _xpAt = (o.x + o.w / 2, o.y + o.h / 2);
       } else {
@@ -745,10 +758,23 @@ class Farm {
     return null;
   }
 
-  String? move(Obj o, int x, int y) {
-    if (!canPlace(o.type, x, y, ignore: o.id)) return 'Không đặt được ở đây';
+  String? move(Obj o, int x, int y, {bool? flip}) {
+    final f = (flip ?? o.flip) && canFlip(o.type);
+    if (!canPlace(o.type, x, y, ignore: o.id, flip: f)) return 'Không đặt được ở đây';
     o.x = x;
     o.y = y;
+    o.flip = f;
+    _snd('place');
+    _changed();
+    return null;
+  }
+
+  /// Xoay: [o] turned to face the other way where it stands. A
+  /// non-square one needs room for its footprint the other way round.
+  String? turn(Obj o) {
+    if (!canFlip(o.type)) return 'Không xoay được';
+    if (!canPlace(o.type, o.x, o.y, ignore: o.id, flip: !o.flip)) return 'Không đủ chỗ để xoay — dời đi chỗ khác rồi xoay';
+    o.flip = !o.flip;
     _snd('place');
     _changed();
     return null;
