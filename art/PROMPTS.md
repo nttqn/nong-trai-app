@@ -591,7 +591,7 @@ Cute colorful casual mobile farm game character portrait, head and shoulders, fa
 
 ## Đợt 24 — biểu tượng 6 món mới (Xưởng đậu phụ, Bếp chè mứt)
 
-Chưa có ảnh: game tạm dùng emoji. Cách làm như đợt 7 / đợt 21 (dán một ảnh `item_*` đã có làm mẫu + **PHONG CÁCH BIỂU TƯỢNG** + lời nhắc riêng). Lưu vào `assets/sprites/` đúng tên file.
+✅ Đã có đủ 6 ảnh (03/12/2026). Cách làm như đợt 7 / đợt 21 (dán một ảnh `item_*` đã có làm mẫu + **PHONG CÁCH BIỂU TƯỢNG** + lời nhắc riêng). Lưu vào `assets/sprites/` đúng tên file.
 
 | Tên file | Lời nhắc riêng |
 |---|---|
