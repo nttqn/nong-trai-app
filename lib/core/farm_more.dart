@@ -238,6 +238,9 @@ extension FarmMore on Farm {
     if (!done) return false;
     tut++;
     _ev('tutorial', {'step': tut});
+    // All steps played (not skipped): the Firebase standard event that
+    // Google Ads imports as the app campaigns' in-app action. Once per farm.
+    if (tutStep == Tut.end) _ev('tutorial_complete');
     _changed();
     return true;
   }

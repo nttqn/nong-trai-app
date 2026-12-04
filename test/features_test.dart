@@ -206,13 +206,26 @@ void main() {
       f.stats['order'] = 1;
       f.tutCheck();
       expect(f.tutStep, Tut.build);
+      final evs = <String>[];
+      f.onEvent = (n, p) => evs.add(n);
       f.stats['build:ruong'] = 1;
       f.tutCheck();
       expect(f.tutStep, Tut.end);
+      expect(evs.where((e) => e == 'tutorial_complete').length, 1);
       expect(f.tutCheck(), isFalse);
       f.tutFinish();
+      expect(evs.where((e) => e == 'tutorial_complete').length, 1, reason: 'once');
       expect(f.tutActive, isFalse);
       expect(Farm.fromJson(f.toJson(), now: () => t).tutActive, isFalse);
+    });
+
+    test('skipping does not count as completing it', () {
+      final f = Farm.fresh(now: () => 0);
+      final evs = <String>[];
+      f.onEvent = (n, p) => evs.add(n);
+      f.tutFinish();
+      expect(f.tutActive, isFalse);
+      expect(evs, isNot(contains('tutorial_complete')));
     });
   });
 
