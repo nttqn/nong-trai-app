@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/farm.dart';
+import '../services/analytics.dart';
 import '../services/cloud.dart';
 import 'avatar.dart';
 import 'cloud_tile.dart' show signInPick;
@@ -382,6 +383,26 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
         ),
         TextButton(
           onPressed: () async {
+            // 1.18: hiding used to be one tap next to "Vị trí của tôi"; two of
+            // the highest farms were hidden without knowing what it costs.
+            if (!lb.hidden) {
+              final yes = await showDialog<bool>(
+                context: context,
+                builder: (d) => AlertDialog(
+                  backgroundColor: cream,
+                  title: const Text('Ẩn khỏi bảng xếp hạng?'),
+                  content: const Text('Nông trại của bạn sẽ không còn trên các bảng xếp hạng, bảng tuần, '
+                      'và làng của bạn không hiện trên bản đồ cho hàng xóm ghé thăm. '
+                      'Bạn cũng không nhận được quà xếp hạng. Có thể bấm "Hiện lại" bất cứ lúc nào.'),
+                  actions: [
+                    TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Thôi')),
+                    TextButton(onPressed: () => Navigator.pop(d, true), child: const Text('Ẩn', style: TextStyle(color: red))),
+                  ],
+                ),
+              );
+              if (yes != true || !mounted) return;
+            }
+            Analytics.instance.log(lb.hidden ? 'lb_show' : 'lb_hide', {'level': farm.level});
             await lb.setHidden(!lb.hidden, farm);
             await _load();
           },
