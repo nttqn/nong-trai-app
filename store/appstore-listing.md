@@ -264,6 +264,28 @@ Cảm ơn bà con đã góp ý!
 • Fanpage link in the Menu
 Thanks to everyone who sent feedback!
 
+# Có gì mới – iOS 1.19.0
+
+## Tiếng Việt
+6 công trình nông thôn mới cho nhà nông lão làng (cấp 45–60):
+• Cầu bê tông qua rạch: mọi thứ ở cù lao nhanh hơn
+• Kho lạnh HTX: kho chứa thêm
+• Điểm thu gom rác: rau màu, cây ăn quả có lúc thu gấp đôi
+• Khu du lịch sinh thái: thêm ô đơn, đơn có món chế biến thưởng thêm
+• Trạm khí tượng: sân phơi khô nhanh hơn, mưa ướt ít thóc
+• Thư viện xã: Chuyến hàng lên phố trả thêm xu
+Cảm ơn bà con đã góp ý!
+
+## English (U.S.)
+6 new village projects for veteran farmers (levels 45–60):
+• Concrete bridge on the island: everything there is faster
+• Co-op cold storage: more barn space
+• Waste sorting point: beds and fruit trees sometimes give double
+• Eco-tourism homestay: one more order slot, dish orders pay more
+• Weather station: the drying yard dries faster, rain wets less grain
+• Commune library: the city truck pays more
+Thanks to everyone who sent feedback!
+
 # Có gì mới – iOS 1.18.0
 
 ## Tiếng Việt

@@ -579,14 +579,41 @@ const buildings = <String, BuildingDef>{
   'buu_dien': BuildingDef('buu_dien', 'Bưu điện văn hóa xã', BKind.project, 2, 2, 33, 150000,
       goods: {'tinhbotnghe': 5, 'chemat': 5, 'nhan': 20}, unique: true, xp: 850,
       desc: 'Gửi hàng đi khắp nơi: thêm 1 sạp Chợ phiên, bán ở chợ được giá hơn 10%.'),
+  // third wave (1.19): cấp 45–60, for the farms that finished the second.
+  // No XP and no rice speed: those are what took rice-only farms past 180.
+  // No plot of its own: it replaces the cù lao's monkey bridge (far_land.dart).
+  'cau_be_tong': BuildingDef('cau_be_tong', 'Cầu bê tông qua rạch', BKind.project, 0, 0, 45, 220000,
+      goods: {'mitsay': 5, 'chaoluon': 5, 'mangcut': 20}, unique: true, xp: 950,
+      desc: 'Thay cầu khỉ ở cù lao bằng cầu bê tông, xe chở hàng qua lại: '
+          'cây, bè cá, chuồng và xưởng ở cù lao nhanh hơn 10%.'),
+  'kho_lanh': BuildingDef('kho_lanh', 'Kho lạnh hợp tác xã', BKind.project, 2, 2, 48, 260000,
+      goods: {'suachuanepcam': 5, 'cakho': 4, 'banhflan': 5}, unique: true, xp: 1050,
+      desc: 'Kho mát giữ nông sản tươi lâu: kho chứa thêm 10%.'),
+  'thu_gom_rac': BuildingDef('thu_gom_rac', 'Điểm thu gom rác thải', BKind.project, 2, 2, 51, 300000,
+      goods: {'chieu': 6, 'to': 6, 'nghematong': 4}, unique: true, xp: 1150,
+      desc: 'Phân loại rác, ủ phân hữu cơ bón vườn: rau màu và cây ăn quả có 10% cơ hội thu gấp đôi.'),
+  'du_lich': BuildingDef('du_lich', 'Khu du lịch sinh thái', BKind.project, 3, 2, 54, 340000,
+      goods: {'banhpia': 5, 'kemsaurieng': 4, 'xoinepcam': 6}, unique: true, xp: 1250,
+      desc: 'Khách phố về chơi quê: thêm 1 ô đơn hàng, đơn có món chế biến thưởng thêm 10% xu.'),
+  'tram_khi_tuong': BuildingDef('tram_khi_tuong', 'Trạm khí tượng xã', BKind.project, 1, 1, 57, 380000,
+      goods: {'mitsay': 8, 'chechuoi': 8, 'khocatra': 6}, unique: true, xp: 1350,
+      desc: 'Báo mưa nắng từng giờ: sân phơi khô nhanh hơn 20%, mưa làm ướt ít thóc hơn 20%.'),
+  'thu_vien': BuildingDef('thu_vien', 'Thư viện xã', BKind.project, 2, 2, 60, 420000,
+      goods: {'chesen': 6, 'suachuanepcam': 8, 'banhtet': 6}, unique: true, xp: 1450,
+      desc: 'Sách hay dạy cách làm ăn, chào hàng: Chuyến hàng lên phố trả thêm 15% xu.'),
 };
 
 BuildingDef bdef(String id) => buildings[id]!;
+
+/// Goods made in a workshop (món chế biến).
+final Set<String> dishProducts = {for (final r in recipes.values) r.product};
+bool isDish(String id) => dishProducts.contains(id);
 
 const projectOrder = [
   'gieng', 'cong_lang', 'duong_be_tong', 'tram_bom', 'tram_dien', 'truong',
   'tram_y_te', 'cho_que', 'nha_van_hoa', 'dinh_lang',
   'tram_nuoc', 'khuyen_nong', 'den_duong', 'htx', 'san_bong', 'buu_dien',
+  'cau_be_tong', 'kho_lanh', 'thu_gom_rac', 'du_lich', 'tram_khi_tuong', 'thu_vien',
 ];
 
 /// Upgrades of a finished village project (to level 2, then 3).
@@ -661,6 +688,30 @@ const projectUpgrades = <String, List<ProjectUpgrade>>{
     ProjectUpgrade(38, 200000, {'mitsay': 3, 'chaoluon': 3}),
     ProjectUpgrade(42, 280000, {'cakho': 3, 'lua_to': 1}),
   ],
+  'cau_be_tong': [
+    ProjectUpgrade(49, 300000, {'cakho': 4, 'kemsaurieng': 3}),
+    ProjectUpgrade(55, 420000, {'laumam': 3, 'chesen': 5}),
+  ],
+  'kho_lanh': [
+    ProjectUpgrade(52, 340000, {'trap_cuoi': 1, 'mutcam': 5}),
+    ProjectUpgrade(58, 460000, {'gioqua': 1, 'nghematong': 6}),
+  ],
+  'thu_gom_rac': [
+    ProjectUpgrade(55, 380000, {'banhtet': 5, 'chengo': 8}),
+    ProjectUpgrade(61, 520000, {'lua_to': 4, 'laumam': 4}),
+  ],
+  'du_lich': [
+    ProjectUpgrade(58, 440000, {'gioqua': 2, 'chesen': 5}),
+    ProjectUpgrade(64, 600000, {'trap_cuoi': 2, 'laumam': 5}),
+  ],
+  'tram_khi_tuong': [
+    ProjectUpgrade(61, 480000, {'cakho': 6, 'lua_to': 4}),
+    ProjectUpgrade(67, 650000, {'gioqua': 2, 'mutcam': 8}),
+  ],
+  'thu_vien': [
+    ProjectUpgrade(64, 520000, {'trap_cuoi': 2, 'nghematong': 8}),
+    ProjectUpgrade(70, 700000, {'gioqua': 3, 'laumam': 6}),
+  ],
 };
 
 /// What a project does: text with {p} for its percentage, and the base
@@ -682,6 +733,12 @@ const projectEffects = <String, (String, int)>{
   'htx': ('Thương lái trả giá cao hơn {p}%', 10),
   'san_bong': ('Đơn đặc biệt hằng ngày thưởng thêm {p}% xu', 20),
   'buu_dien': ('Thêm 1 sạp Chợ phiên, bán ở chợ được giá hơn {p}%', 10),
+  'cau_be_tong': ('Cây, bè cá, chuồng và xưởng ở cù lao nhanh hơn {p}%', 10),
+  'kho_lanh': ('Kho chứa thêm {p}%', 10),
+  'thu_gom_rac': ('Rau màu và cây ăn quả có {p}% cơ hội thu gấp đôi', 10),
+  'du_lich': ('Thêm 1 ô đơn hàng, đơn có món chế biến thưởng thêm {p}% xu', 10),
+  'tram_khi_tuong': ('Sân phơi khô nhanh hơn {p}%, mưa làm ướt ít thóc hơn {p}%', 20),
+  'thu_vien': ('Chuyến hàng lên phố trả thêm {p}% xu', 15),
 };
 
 const projectMult = [1.0, 1.5, 2.0];
@@ -693,6 +750,8 @@ String projectEffect(String id, int lv) {
 
 /// Village title by number of finished projects.
 String villageTitle(int done) {
+  if (done >= 22) return 'Miền quê kiểu mẫu';
+  if (done >= 19) return 'Làng quê xanh sạch đẹp';
   if (done >= 16) return 'Làng quê đáng sống';
   if (done >= 13) return 'Nông thôn mới thông minh';
   if (done >= 10) return 'Nông thôn mới kiểu mẫu';

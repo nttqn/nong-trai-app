@@ -45,7 +45,8 @@ const farTreeSpeed = .10;
 /// Version of the save's contents: an older game must not write over a
 /// cloud farm made by a newer one (services/cloud.dart, firestore.rules).
 /// 3 from 1.18: bè cá, Bếp miệt vườn and the new trees, which 1.17 would drop.
-const saveVersion = 3;
+/// 4 from 1.19: the third wave of village projects (1.18 drops their plots).
+const saveVersion = 4;
 
 /// A first errand on the cù lao.
 class FarTask {

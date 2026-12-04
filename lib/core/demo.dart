@@ -175,6 +175,24 @@ Farm demoFarm(int stage, {int house = -1}) {
       i++;
     }
   }
+  if (stage >= 5) {
+    // 1.19: the third wave of village projects
+    f.level = 62;
+    final coins = f.coins;
+    f.coins = 1 << 30;
+    // room for them: the lots west of the village, cleared
+    for (var lot = 0; lot < lotsPerSide * lotsPerSide; lot++) {
+      if (lot % lotsPerSide <= 1) f.lots.add(lot);
+    }
+    f.objs.removeWhere((o) => o.def.kind == BKind.obstacle);
+    for (final id in ['kho_lanh', 'thu_gom_rac', 'du_lich', 'tram_khi_tuong', 'thu_vien']) {
+      for (final e in bdef(id).goods.entries) {
+        f.inv[e.key] = (f.inv[e.key] ?? 0) + e.value;
+      }
+      anywhere(id);
+    }
+    f.coins = coins;
+  }
   // guard dog, fed, next to the house
   for (var i = 0; i < mapSize * mapSize && f.dog == null; i++) {
     final x = 4 + i % 8, y = 4 + i ~/ 8;
@@ -320,6 +338,11 @@ void demoFar(Farm f, {bool stay = true}) {
     put('cay_saurieng', 14 + i, 15, prog: i.isEven ? .5 : 1.2);
   }
   put('bep_mv', 16, 13);
+  // 1.19: with ?demo=5 the farm is past cấp 45 and has the concrete bridge
+  if (f.level >= bdef('cau_be_tong').level) {
+    f.inv.addAll(bdef('cau_be_tong').goods);
+    f.build('cau_be_tong', 0, 0);
+  }
   f.land = stay ? 1 : 0;
   f.fx.clear();
 }

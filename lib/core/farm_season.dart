@@ -147,7 +147,7 @@ extension FarmSeason on Farm {
           if (block != yardWet) {
             yardWet = block;
             for (final k in yard.keys.toList()) {
-              final l = (yard[k]! * yardRainLoss).ceil();
+              final l = (yard[k]! * yardRainLoss * (1 - weatherGuard)).ceil();
               lost += l;
               yard[k] = yard[k]! - l;
             }
@@ -155,9 +155,9 @@ extension FarmSeason on Farm {
             yardDry = 0;
           }
         case Weather.drought:
-          yardDry += 2 * (end - t);
+          yardDry += (2 * (end - t) * (1 + weatherGuard)).round();
         case Weather.sunny:
-          yardDry += end - t;
+          yardDry += ((end - t) * (1 + weatherGuard)).round();
       }
       if (yard.isEmpty) break;
       t = end;
@@ -239,11 +239,11 @@ extension FarmSeason on Farm {
   int? get yardReadyAt {
     if (!yardWetOut) return null;
     var t = now();
-    var left = yardNeedMs - yardDry;
+    var left = (yardNeedMs - yardDry).toDouble();
     for (var i = 0; i < 16; i++) {
       final w = weatherAt(t);
       if (w == Weather.rain) return null;
-      final rate = w == Weather.drought ? 2 : 1;
+      final rate = (w == Weather.drought ? 2 : 1) * (1 + weatherGuard);
       final end = weatherEndsAt(t);
       if ((end - t) * rate >= left) return t + (left / rate).ceil();
       left -= (end - t) * rate;

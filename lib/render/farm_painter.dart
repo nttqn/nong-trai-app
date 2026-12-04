@@ -650,6 +650,9 @@ class ObjPreviewPainter extends CustomPainter {
     if (type == 'den_duong') {
       fillPoly(c, diamond(iso, 0, 0, 1, 1), concrete);
       drawSolarLamp(c, iso.p(.5, .5), 0);
+    } else if (type == 'cau_be_tong') {
+      fillPoly(c, diamond(iso, -.2, -.2, 1.4, 1.4), const Color(0xFF5BA4C9));
+      drawConcreteBridge(c, iso, cx: 0, cy: .5);
     } else if (type == 'duong_be_tong') {
       for (var i = 0; i < 3; i++) {
         fillPoly(c, diamond(iso, 0, i - 1.0, 1, 1), concrete);

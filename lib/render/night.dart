@@ -76,7 +76,7 @@ void _lightsOf(Canvas c, Iso iso, Obj o, double t, double n, Color lamp, bool el
         _glow(c, iso.p(x + 1, y + 1.8), 55, const Color(0xFFFF9E40), .34 * n * flick, flat: .55);
         _glow(c, iso.p(x + 1, y + 1.4, 20), 34, const Color(0xFFFFB060), .26 * n * flick);
       }
-    case BKind.project when const {'dinh_lang', 'nha_van_hoa', 'tram_y_te', 'truong', 'cho_que', 'khuyen_nong', 'htx', 'buu_dien'}.contains(o.type):
+    case BKind.project when const {'dinh_lang', 'nha_van_hoa', 'tram_y_te', 'truong', 'cho_que', 'khuyen_nong', 'htx', 'buu_dien', 'kho_lanh', 'du_lich', 'thu_vien'}.contains(o.type):
       _glow(c, iso.p(x + o.w * .6, y + o.h + .2), 60, lamp, .26 * n, flat: .5);
     case BKind.deco:
       switch (o.type) {

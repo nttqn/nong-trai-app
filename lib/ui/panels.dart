@@ -311,7 +311,7 @@ class ObjPanel extends StatelessWidget {
                   if (farm.level < f.level)
                     Text('🔒 Cấp ${f.level}', style: const TextStyle(fontSize: 10.5, color: red))
                   else ...[
-                    timeLabel(farm.fishMs(f), f.seconds, extra: ' · ×${f.yield}'),
+                    timeLabel(farm.fishMs(f, o), f.seconds, extra: ' · ×${f.yield}'),
                     Coin(f.fry, size: 10.5),
                   ],
                 ]),
