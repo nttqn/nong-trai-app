@@ -67,6 +67,16 @@ Game miễn phí, chơi trọn vẹn không cần nạp. Có quảng cáo; nhi�
 
 Hỗ trợ: trungsmail@gmail.com
 
+## Có gì mới (bản 1.17.0, ≤ 500 ký tự)
+🖼️ Ảnh đại diện: chọn 1 trong 24 ảnh, hiện cạnh tên nông trại trên bảng xếp hạng, chat và bản đồ
+💰 Bảng Giàu có: xếp hạng theo giá trị hàng trong kho và sạp
+🔄 Xoay công trình sang hướng ngược lại cho vừa ý
+📦 Kho chia tab: Lúa và rau màu, Vật nuôi, Thủy sản, Trái cây, Chế biến
+🍮 6 món mới: tương Bần, đậu phụ nhồi thịt, sữa chua dê, chè ngô, chè chuối, bánh flan
+🏪 Chợ phiên: bán được trả tiền ngay khi đang chơi, sửa lỗi Dọn về
+👍 Thêm Fanpage trong Menu
+Cảm ơn bà con đã góp ý!
+
 ## Có gì mới (bản 1.16.0, ≤ 500 ký tự)
 ⛵ Cù lao bên sông (cấp 25): dựng Bến đò, chú Tám chở sang vùng đất phù sa mới
 🌳 Cây ăn quả ở cù lao ra quả nhanh hơn 10%
@@ -163,6 +173,16 @@ Cảnh đêm dịu mắt hơn: làng không còn tối sẫm, vẫn giữ trăng
 
 ## Có gì mới (bản 1.0.0)
 Phiên bản đầu tiên: ruộng lúa, vườn rau, chuồng trại, ao cá, làng nghề, công trình nông thôn mới, hàng xóm và chợ phiên. Lịch âm với mùa vụ và 7 lễ hội, sân phơi thóc, album Ký ức làng quê.
+
+## What's new (1.17.0, en-US)
+🖼️ Avatars: pick one of 24 pictures, shown by your farm name on boards, chat and map
+💰 Richest Farms board: ranked by the worth of goods in your barn and stall
+🔄 Turn buildings to face the other way
+📦 Barn tabs: Crops, Livestock, Fish, Fruit, Processed goods
+🍮 6 new dishes: Bần soy sauce, stuffed tofu, goat yogurt, corn sweet soup, banana sweet soup, flan
+🏪 Market: sales pay out right away while you play; fixed bringing goods back home
+👍 Fanpage link in the Menu
+Thanks for your feedback!
 
 ## What's new (1.16.0, en-US)
 ⛵ The river island (level 25): build the ferry landing and cross to new fertile land
