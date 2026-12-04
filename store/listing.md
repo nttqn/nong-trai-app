@@ -70,10 +70,11 @@ Hỗ trợ: trungsmail@gmail.com
 ## Có gì mới (bản 1.18.0, ≤ 500 ký tự)
 🛶 Bè cá trên con rạch cù lao: nuôi cá điêu hồng, cá tra
 🌳 Măng cụt, sầu riêng chỉ có ở cù lao
-🍲 Bếp miệt vườn: lẩu cá, gỏi măng cụt, khô cá tra, kem sầu riêng, bánh pía
+🍲 Bếp miệt vườn: lẩu cá, gỏi măng cụt, khô cá, kem sầu riêng, bánh pía
 🎁 Món cho nhà nông lão làng (cấp 42–54): bánh tét lá cẩm, lẩu mắm, giỏ quà miệt vườn
 👥 Bạn bè: kết bạn khi ghé thăm nông trại, mỗi ngày tặng nhau quà
 🤝 Đổi công: nhờ bạn bè góp hàng đơn còn thiếu, góp cho bạn được thưởng xu
+💬 Chat: trả lời đúng tin từng người, có trích dẫn để biết đang nói với ai
 Cảm ơn bà con đã góp ý!
 
 ## Có gì mới (bản 1.17.0, ≤ 500 ký tự)
@@ -184,12 +185,13 @@ Cảnh đêm dịu mắt hơn: làng không còn tối sẫm, vẫn giữ trăng
 Phiên bản đầu tiên: ruộng lúa, vườn rau, chuồng trại, ao cá, làng nghề, công trình nông thôn mới, hàng xóm và chợ phiên. Lịch âm với mùa vụ và 7 lễ hội, sân phơi thóc, album Ký ức làng quê.
 
 ## What's new (1.18.0, en-US)
-🛶 Fish rafts on the island canal: red tilapia and pangasius
+🛶 Fish rafts on the island canal: tilapia, pangasius
 🌳 Mangosteen and durian trees, only on the island
-🍲 Garden Kitchen: tilapia hotpot, mangosteen salad, dried pangasius, durian ice cream, bánh pía
-🎁 Dishes for veteran farmers (levels 42–54): purple bánh tét, fish-sauce hotpot, orchard gift basket
-👥 Friends: add farms you visit and send each other a gift every day
+🍲 Garden Kitchen: fish hotpot, mangosteen salad, dried fish, durian ice cream, bánh pía
+🎁 Dishes for levels 42–54: purple bánh tét, fish-sauce hotpot, gift basket
+👥 Friends: add farms you visit, swap gifts daily
 🤝 Helping hands: ask friends for goods your orders lack; helping pays coins
+💬 Chat: reply to a message, quoted so all see who you answer
 Thanks to everyone who sent feedback!
 
 ## What's new (1.17.0, en-US)
