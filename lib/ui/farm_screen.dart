@@ -670,6 +670,8 @@ class _FarmScreenState extends State<FarmScreen>
       setState(() {
         final (fw, fh) = _view.ghostFlip && Farm.canFlip(d.id) ? (d.h, d.w) : (d.w, d.h);
         _view.ghostX = Farm.snapX(d.id, (gx - (fw - 1) / 2).round());
+        // a raft goes on the canal: a tap near it is meant for it
+        if (FarmFar.isRaft(d.id) && (gx - farCanalX).abs() <= 2) _view.ghostX = farCanalX;
         _view.ghostY = (gy - (fh - 1) / 2).round();
       });
       return;
@@ -797,6 +799,7 @@ class _FarmScreenState extends State<FarmScreen>
       _view.ghostFlip = false;
       _view.ghostX = Farm.snapX(d.id, cx - d.w ~/ 2);
       _view.ghostY = cy - d.h ~/ 2;
+      if (FarmFar.isRaft(type)) _view.ghostX = farCanalX; // only on the canal
       _nudgeGhost(type);
     });
   }
@@ -1986,7 +1989,11 @@ class _FarmScreenState extends State<FarmScreen>
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(_moving != null ? 'Di chuyển ${d.name}' : d.name,
                 style: const TextStyle(fontWeight: FontWeight.w900, color: brown, fontSize: 15)),
-            Text(ok ? 'Chạm bản đồ để chọn chỗ khác' : 'Chỗ này không đặt được — chạm chỗ khác',
+            Text(ok
+                    ? 'Chạm bản đồ để chọn chỗ khác'
+                    : FarmFar.isRaft(type)
+                        ? 'Bè cá chỉ thả trên con rạch, ở mảnh đất đã mua'
+                        : 'Chỗ này không đặt được — chạm chỗ khác',
                 style: TextStyle(fontSize: 12, color: ok ? brownLight : red)),
             if (_placeType != null) Coin(farm.buildCost(type), size: 12.5),
           ]),

@@ -28,20 +28,32 @@ const farLotPrices = [
 
 /// Only grow or stand on the cù lao.
 const farCrops = {'hoasen'};
-const farOnlyBuildings = {'cay_chomchom', 'cay_thanhlong', 'lo_keo'};
+const farOnlyBuildings = {'cay_chomchom', 'cay_thanhlong', 'lo_keo', 'cay_mangcut', 'cay_saurieng', 'bep_mv', 'be_ca'};
+
+/// Bè cá (bản B): rafts on the canal, at most [raftMax], each dearer, and
+/// the fish only they raise (a pond raises the others).
+const raftMax = 4;
+const raftCosts = [25000, 45000, 80000, 130000];
+const raftFish = {'dieuhong', 'catra'};
+
+/// What only the cù lao gives, for its achievement.
+const farProducts = {'hatsen', 'chomchom', 'thanhlong', 'mangcut', 'saurieng', 'dieuhong', 'catra'};
 
 /// Fruit trees bear this much sooner on its silt.
 const farTreeSpeed = .10;
 
 /// Version of the save's contents: an older game must not write over a
 /// cloud farm made by a newer one (services/cloud.dart, firestore.rules).
-const saveVersion = 2;
+/// 3 from 1.18: bè cá, Bếp miệt vườn and the new trees, which 1.17 would drop.
+const saveVersion = 3;
 
 /// A first errand on the cù lao.
 class FarTask {
   final String text, key;
   final int target, coins, xp;
-  const FarTask(this.text, this.key, this.target, this.coins, this.xp);
+  /// Shown locked below this level.
+  final int level;
+  const FarTask(this.text, this.key, this.target, this.coins, this.xp, {this.level = farOpenLevel});
 }
 
 const farTasks = [
@@ -49,6 +61,12 @@ const farTasks = [
   FarTask('Dựng Lò kẹo cù lao', 'build:lo_keo', 1, 6000, 400),
   FarTask('Nấu 3 mẻ kẹo dừa', 'get:keodua', 3, 8000, 500),
   FarTask('Mua thêm một mảnh đất cù lao', 'far_lot', 1, 12000, 800),
+  // bản B (indices go on from here: farClaimed keeps them)
+  FarTask('Thả một bè cá trên con rạch', 'build:be_ca', 1, 15000, 900, level: 28),
+  FarTask('Dựng Bếp miệt vườn', 'build:bep_mv', 1, 15000, 900, level: 28),
+  FarTask('Bắt 12 con cá điêu hồng', 'get:dieuhong', 12, 18000, 1000, level: 28),
+  FarTask('Hái 9 quả măng cụt', 'get:mangcut', 9, 22000, 1300, level: 31),
+  FarTask('Làm 3 hộp kem sầu riêng', 'get:kemsaurieng', 3, 35000, 2000, level: 36),
 ];
 
 /// Cloud: a new game on a device whose farm has no cù lao yet takes it from
@@ -86,6 +104,31 @@ extension FarmFar on Farm {
     if (k == BKind.house || k == BKind.project || k == BKind.paddy) return false;
     return !const {'san_phoi', 'ham_chua', 'vua_lua', 'cho'}.contains(type);
   }
+
+  // ---------------------------------------------------------------- bè cá
+  static bool isRaft(String type) => type == 'be_ca';
+
+  int get raftCount => objs.where((o) => o.type == 'be_ca').length;
+  int get nextRaftCost => raftCosts[raftCount.clamp(0, raftCosts.length - 1)];
+
+  /// A raft lies along the canal, every tile of it bought, free, and clear
+  /// of the monkey bridge.
+  bool _canPlaceRaft(int x, int y, {int? ignore}) {
+    final d = bdef('be_ca');
+    if (x != farCanalX) return false;
+    for (var dy = 0; dy < d.h; dy++) {
+      final ty = y + dy, fy = ty - farY;
+      if (fy < 0 || fy >= farSize || fy == farBridgeY) return false;
+      if (!owned(x, ty)) return false;
+      final id = occ[Farm._ti(x, ty)];
+      if (id != null && id != ignore) return false;
+    }
+    return true;
+  }
+
+  /// The fish a pond or a raft takes.
+  static Iterable<FishDef> fishFor(Obj pond) =>
+      fishes.values.where((f) => raftFish.contains(f.id) == isRaft(pond.type));
 
   // ---------------------------------------------------------------- ferry
   String? canOpenFar() {
@@ -154,7 +197,7 @@ extension FarmFar on Farm {
   int get nextFarLotLevel => farOpenLevel + (farLots.length - 1).clamp(0, farLotPrices.length - 1);
 
   // ---------------------------------------------------------------- errands
-  bool farTaskDone(int i) => (stats[farTasks[i].key] ?? 0) >= farTasks[i].target;
+  bool farTaskDone(int i) => level >= farTasks[i].level && (stats[farTasks[i].key] ?? 0) >= farTasks[i].target;
   int get farTasksReady => !farOpen
       ? 0
       : [for (var i = 0; i < farTasks.length; i++) if (farTaskDone(i) && !farClaimed.contains(i)) i].length;

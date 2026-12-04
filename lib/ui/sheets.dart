@@ -27,10 +27,10 @@ class ShopSheet extends StatefulWidget {
 
 class _ShopSheetState extends State<ShopSheet> {
   static const tabs = [
-    ('Trồng trọt', ['ruong', 'luong', 'san_phoi', 'cay_chuoi', 'cay_xoai', 'cay_dua', 'cay_buoi', 'cay_vai', 'cay_nhan', 'cay_hong', 'cay_cam', 'cay_mit', 'cay_cau', 'cay_chomchom', 'cay_thanhlong']),
-    ('Chăn nuôi', ['chuong_ga', 'chuong_vit', 'chuong_lon', 'chuong_trau', 'chuong_bo', 'chuong_de', 'vuon_ong', 'nha_tam', 'ao']),
+    ('Trồng trọt', ['ruong', 'luong', 'san_phoi', 'cay_chuoi', 'cay_xoai', 'cay_dua', 'cay_buoi', 'cay_vai', 'cay_nhan', 'cay_hong', 'cay_cam', 'cay_mit', 'cay_cau', 'cay_chomchom', 'cay_thanhlong', 'cay_mangcut', 'cay_saurieng']),
+    ('Chăn nuôi', ['chuong_ga', 'chuong_vit', 'chuong_lon', 'chuong_trau', 'chuong_bo', 'chuong_de', 'vuon_ong', 'nha_tam', 'ao', 'be_ca']),
     ('Nhà cửa', ['nha_phu', 'nha_kho', 'ham_chua', 'vua_lua']),
-    ('Chế biến', [ 'may_xay', 'lo_banh', 'xuong_mia', 'xuong_ca', 'xuong_dau', 'xuong_che', 'khung_cui', 'xuong_mut', 'lo_keo']),
+    ('Chế biến', [ 'may_xay', 'lo_banh', 'xuong_mia', 'xuong_ca', 'xuong_dau', 'xuong_che', 'khung_cui', 'xuong_mut', 'lo_keo', 'bep_mv']),
     ('Trang trí', ['hang_rao', 'duong_gach', 'tre', 'rom_dong', 'chum', 'bu_nhin', 'cho', 'chong_tre', 'cong_ngo', 'hoa_dao',
       'gian_hoa', 'cay_da', 'cot_den', 'ao_sen', 'cay_mai', 'hon_non_bo']),
   ];

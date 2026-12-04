@@ -281,13 +281,14 @@ void demoBrickYard(Farm f) {
 /// The ferry built and a few things growing on the cù lao (?far on web
 /// demos); [stay] to be standing there.
 void demoFar(Farm f, {bool stay = true}) {
-  f.level = math.max(f.level, 32);
+  f.level = math.max(f.level, 37);
   f.coins += 2000000;
   f.inv.addAll(farOpenGoods);
   f.openFar();
   f.land = 1;
   f.buyLot(farLotBase + farFirstLot + 1);
   f.buyLot(farLotBase + farFirstLot - farLotsPerSide);
+  f.buyLot(farLotBase + farFirstLot - farLotsPerSide + 1); // the canal north of the bridge
   f.objs.removeWhere((o) => o.y >= farY && o.def.kind == BKind.obstacle && f.owned(o.x, o.y));
   f.rev++;
   f.move(f.objs.last, f.objs.last.x, f.objs.last.y); // refresh what stands where
@@ -311,6 +312,14 @@ void demoFar(Farm f, {bool stay = true}) {
   }
   put('lo_keo', 14, 21);
   put('ao', 7, 21);
+  // bản B: two rafts on the canal, the new trees, Bếp miệt vườn
+  put('be_ca', farCanalX, 13, crop: 'catra', prog: 1.2);
+  put('be_ca', farCanalX, 15, crop: 'dieuhong', prog: .4);
+  for (var i = 0; i < 2; i++) {
+    put('cay_mangcut', 14 + i, 13, prog: i.isEven ? 1.2 : .5);
+    put('cay_saurieng', 14 + i, 15, prog: i.isEven ? .5 : 1.2);
+  }
+  put('bep_mv', 16, 13);
   f.land = stay ? 1 : 0;
   f.fx.clear();
 }

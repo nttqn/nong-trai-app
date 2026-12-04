@@ -601,3 +601,35 @@ Cute colorful casual mobile farm game character portrait, head and shoulders, fa
 | `item_chengo` | A small bowl of Vietnamese sweet corn pudding (chè ngô): bright yellow corn kernels in a thick creamy sauce with a swirl of white coconut milk on top, an ear of corn beside the bowl. |
 | `item_chechuoi` | A small bowl of Vietnamese banana in coconut milk (chè chuối): thick pale-yellow banana slices and clear tapioca pearls in white coconut milk, sprinkled with crushed roasted peanuts and sesame. |
 | `item_banhflan` | A Vietnamese crème caramel (bánh flan) turned out on a small white plate: smooth pale-yellow custard with dark amber caramel running down its sides, a little crushed ice beside it. |
+
+## Đợt 25 — Cù lao bên sông, bản B (18 ảnh)
+
+Chưa có ảnh nào. Trong lúc chờ, game dùng hình vẽ bằng code (bè, bếp, cây) và emoji (biểu tượng). Nên làm trước: `be_ca`, `bep_mv`, 4 ảnh cây, `item_saurieng` (emoji tạm 🍈 trông như dưa lưới), rồi tới các biểu tượng còn lại.
+
+**Công trình, cây:** như đợt 22 (dán một ảnh cùng loại đã có làm mẫu, câu mở đầu + **PHONG CÁCH** + lời nhắc riêng). Cây dán `cay_chomchom`, bếp dán `lo_keo`, bè dán `ben_do`. Chạy `dart run tool/sprites.dart <tên>` cho từng ảnh.
+
+| Tên file | Lời nhắc riêng |
+|---|---|
+| `be_ca` | A Mekong-delta floating fish farm raft (bè cá) on a long narrow 1x2 tile footprint, the long side running from upper-right to lower-left: a plank deck around a square net cage of dark green water in the middle, rows of blue plastic barrel floats under the deck edges, a tiny nipa-thatched hut with woven walls at the upper-right end, a hand net and a bucket on the deck. Floating directly on the water: no base tile, no water around it, no soil block underneath. |
+| `bep_mv` | A Mekong-delta garden kitchen (bếp miệt vườn) on a 2x2 tile base: plank walls and a nipa-thatched roof, open on the lower-left face, a brick stove with a black clay hotpot steaming on it, a woven basket of spiky green durians and dark purple mangosteens beside it, dried fish hanging on a bamboo pole under the eave, a low wooden table with bowls. |
+| `cay_mangcut` | A mangosteen tree: a dense cone-shaped crown of dark glossy green leaves, a short dark trunk, no fruit, standing directly on the ground: no base tile, no platform, no soil block underneath. |
+| `cay_mangcut_qua` | Same tree as the attached image (`cay_mangcut`), same size and shape, now with many round dark-purple mangosteens with green caps hanging among the leaves. |
+| `cay_saurieng` | A tall durian tree: a high narrow crown of green leaves with coppery-gold undersides, a straight grey-brown trunk, no fruit, standing directly on the ground: no base tile, no platform. A little taller than `cay_chomchom`. |
+| `cay_saurieng_qua` | Same tree as the attached image (`cay_saurieng`), same size and shape, now with big spiky green durians hanging from the lower branches on short stalks. |
+
+**Biểu tượng:** như đợt 7 (dán một ảnh `item_*` làm mẫu + **PHONG CÁCH BIỂU TƯỢNG** + lời nhắc riêng).
+
+| Tên file | Lời nhắc riêng |
+|---|---|
+| `item_mangcut` | Two dark purple mangosteens with green caps, one cut open showing white segments inside. |
+| `item_saurieng` | A big spiky green-yellow durian, a section opened showing creamy yellow pods. |
+| `item_dieuhong` | A whole red tilapia (cá điêu hồng): pinkish-red body with silver belly, lying on a green banana leaf. |
+| `item_catra` | A whole Mekong pangasius catfish (cá tra): long silver-grey body, smooth skin without scales, small whiskers, on a banana leaf. |
+| `item_laucadieuhong` | A small Vietnamese hotpot (lẩu) of red tilapia: a clay pot of sour broth with fish pieces, tomato, pineapple and dill, a few green leaves beside it. |
+| `item_goimangcut` | A small plate of Vietnamese mangosteen salad (gỏi măng cụt): white mangosteen segments with pink shrimp, crushed peanuts and herbs. |
+| `item_khocatra` | Golden-brown dried pangasius fish fillets (khô cá tra) on a woven bamboo tray, one piece torn showing the flesh. |
+| `item_kemsaurieng` | A cup of pale-yellow durian ice cream with two scoops, a small piece of durian pod beside it. |
+| `item_banhpia` | Two round flaky Sóc Trăng mooncakes (bánh pía), one cut showing the yellow durian and mung bean filling with a salted egg yolk. |
+| `item_banhtet` | A Vietnamese bánh tét lá cẩm: a log-shaped sticky rice cake wrapped in banana leaf tied with string, slices in front showing purple sticky rice, a yellow mung bean ring and pork in the middle. |
+| `item_laumam` | A clay hotpot of Mekong fermented fish hotpot (lẩu mắm): dark golden broth with catfish pieces, eggplant and shrimp, a bunch of purple water lily stems beside it. |
+| `item_gioqua` | A woven bamboo gift basket with a red ribbon, filled with coconut candies, a bánh pía, a small jar of candied lotus seeds and a few tropical fruits. |

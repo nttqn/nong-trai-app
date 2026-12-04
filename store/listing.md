@@ -67,6 +67,14 @@ Game miễn phí, chơi trọn vẹn không cần nạp. Có quảng cáo; nhi�
 
 Hỗ trợ: trungsmail@gmail.com
 
+## Có gì mới (bản 1.18.0, ≤ 500 ký tự)
+🛶 Bè cá trên con rạch cù lao (cấp 28): nuôi cá điêu hồng, cá tra
+🌳 Cây măng cụt (cấp 31) và sầu riêng (cấp 36), chỉ trồng ở cù lao
+🍲 Bếp miệt vườn: lẩu cá, gỏi măng cụt, khô cá tra, kem sầu riêng, bánh pía
+🎁 Món cho nhà nông lão làng (cấp 42–54): bánh tét lá cẩm, lẩu mắm, giỏ quà miệt vườn
+📜 5 việc mới ở cù lao và thành tựu Nhà vườn cù lao
+Cảm ơn bà con đã góp ý!
+
 ## Có gì mới (bản 1.17.0, ≤ 500 ký tự)
 🖼️ Ảnh đại diện: chọn 1 trong 24 ảnh, hiện cạnh tên nông trại trên bảng xếp hạng, chat và bản đồ
 💰 Bảng Giàu có: xếp hạng theo giá trị hàng trong kho và sạp
@@ -173,6 +181,14 @@ Cảnh đêm dịu mắt hơn: làng không còn tối sẫm, vẫn giữ trăng
 
 ## Có gì mới (bản 1.0.0)
 Phiên bản đầu tiên: ruộng lúa, vườn rau, chuồng trại, ao cá, làng nghề, công trình nông thôn mới, hàng xóm và chợ phiên. Lịch âm với mùa vụ và 7 lễ hội, sân phơi thóc, album Ký ức làng quê.
+
+## What's new (1.18.0, en-US)
+🛶 Fish rafts on the island canal (level 28): red tilapia and pangasius, up to 4 rafts
+🌳 Mangosteen (level 31) and durian (level 36) trees, only on the island
+🍲 Garden Kitchen: tilapia hotpot, mangosteen salad, dried pangasius, durian ice cream, bánh pía
+🎁 Dishes for veteran farmers (levels 42–54): purple bánh tét, fish-sauce hotpot, orchard gift basket
+📜 5 new island errands and the Island Orchard achievement
+Thanks to everyone who sent feedback!
 
 ## What's new (1.17.0, en-US)
 🖼️ Avatars: pick one of 24 pictures, shown by your farm name on boards, chat and map

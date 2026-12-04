@@ -466,6 +466,7 @@ void _fence(Canvas c, Iso iso, double x, double y, double w, double h, {bool gat
 
 // ------------------------------------------------------------------ pond
 void _pond(Canvas c, Iso iso, Farm farm, Obj o, double t) {
+  if (FarmFar.isRaft(o.type)) return _raft(c, iso, farm, o, t);
   final x = o.x.toDouble(), y = o.y.toDouble();
   final cx = iso.p(x + 1, y + 1);
   if (!Sprites.foot(c, iso, 'ao', x, y, 2, 2)) _pondBase(c, iso, x, y, cx, t);
@@ -510,6 +511,44 @@ void _pondFish(Canvas c, Farm farm, Obj o, Offset cx, double t) {
         });
       }
     }
+  }
+}
+
+/// Bè cá on the canal (1x2): a plank deck on blue floats, a net cage in
+/// the middle and a nipa hut at the back, bobbing on the water. Its own
+/// art when there is some (PROMPTS.md đợt 25).
+void _raft(Canvas c, Iso iso, Farm farm, Obj o, double t) {
+  final x = o.x.toDouble(), y = o.y.toDouble();
+  final bob = math.sin(t * 1.4 + o.id) * .8;
+  c.save();
+  c.translate(0, bob);
+  if (!Sprites.foot(c, iso, 'be_ca', x, y, 1, 2)) {
+    for (final fy in [y + .3, y + 1.0, y + 1.7]) {
+      for (final fx in [x + .1, x + .9]) {
+        oval(c, iso.p(fx, fy, 1), 4.5, 2.6, const Color(0xFF1E4E79));
+      }
+    }
+    box(c, iso, x + .02, y + .02, .96, 1.96, 1, 3.5, const Color(0xFFB08455), wood, woodDark);
+    fillPoly(c, diamond(iso, x + .18, y + .72, .64, 1.08, 3.6), const Color(0xFF2F6E8E));
+    for (var i = 1; i < 4; i++) {
+      line(c, iso.p(x + .18, y + .72 + i * .27, 3.7), iso.p(x + .82, y + .72 + i * .27, 3.7), const Color(0x55FFFFFF), .7);
+    }
+    line(c, iso.p(x + .5, y + .72, 3.7), iso.p(x + .5, y + 1.8, 3.7), const Color(0x55FFFFFF), .7);
+    wallBox(c, iso, x + .18, y + .1, .64, .48, 3.5, 13, const Color(0xFFC9A75A));
+    gableRoof(c, iso, x + .14, y + .08, .72, .52, 13, 8, RoofStyle.thatch, gableWall: const Color(0xFFC9A75A));
+  }
+  c.restore();
+  if (o.crop == null) return;
+  final cx = iso.p(x + .5, y + 1.26, 3.6);
+  final ready = farm.isReady(o);
+  for (var i = 0; i < (ready ? 4 : 2); i++) {
+    final a = t * (ready ? 1.4 : .7) + i * 2.1;
+    oval(c, cx + Offset(math.cos(a) * 8, bob + math.sin(a) * 4), 3.2, 1.3, const Color(0x6623465A));
+  }
+  if (ready && (t * 1.3) % 2 < 1) {
+    final j = (t * 1.3) % 1;
+    oval(c, cx + Offset(3, bob - math.sin(j * math.pi) * 12), 3.6, 1.8,
+        o.crop == 'dieuhong' ? const Color(0xFFFF7961) : const Color(0xFFB0BEC5));
   }
 }
 
@@ -605,6 +644,24 @@ void _factory(Canvas c, Iso iso, Farm farm, Obj o, double t) {
         oval(c, p + const Offset(0, -9.5), 7, 2.8, working ? const Color(0xFFFFF3D6) : const Color(0xFF8D7A5B));
         for (var i = 0; i < 3; i++) {
           circle(c, iso.p(x + 1.4 + i * .18, y + 1.5) - const Offset(0, 4), 4, i.isEven ? const Color(0xFF7CB342) : const Color(0xFF8D6E4C));
+        }
+      }
+    case 'bep_mv':
+      // a Mekong garden kitchen: plank walls, nipa roof, a clay stove with a
+      // pot of hotpot, a durian and mangosteens in a basket
+      wallBox(c, iso, x + .2, y + .25, 1.35, 1.1, 0, 19, const Color(0xFFB98A55));
+      leftWallRect(c, iso, x + .45, y + 1.35, x + .95, 0, 13, doorCol);
+      gableRoof(c, iso, x + .2, y + .25, 1.35, 1.1, 19, 12, RoofStyle.thatch, gableWall: const Color(0xFFB98A55));
+      {
+        final p = iso.p(x + 1.62, y + .78);
+        box(c, iso, x + 1.42, y + .58, .42, .42, 0, 7, const Color(0xFFB0643A), const Color(0xFF8E4E2C), const Color(0xFF7A4224));
+        oval(c, p + const Offset(0, -9), 7.5, 4.5, const Color(0xFF4E4E4E));
+        oval(c, p + const Offset(0, -10.5), 6, 2.4, working ? const Color(0xFFE57373) : const Color(0xFF6D5A4A));
+        final b = iso.p(x + 1.55, y + 1.55);
+        oval(c, b + const Offset(0, -3), 7, 3.5, const Color(0xFFC9A75A));
+        circle(c, b + const Offset(-2, -7), 4, const Color(0xFF9E9D24));
+        for (var i = 0; i < 2; i++) {
+          circle(c, b + Offset(3 + i * 3.0, -5), 2.2, const Color(0xFF6A1B9A));
         }
       }
     case 'xuong_mut':

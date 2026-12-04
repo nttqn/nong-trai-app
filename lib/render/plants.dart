@@ -323,6 +323,8 @@ void drawTree(Canvas c, String type, Offset f, double fruit, double t, int seed)
         'cay_cam' => (const Color(0xFF2E7D32), const Color(0xFFFF9800), 15.0),
         'cay_chomchom' => (const Color(0xFF3B7D2E), const Color(0xFFE53935), 16.0),
         'cay_thanhlong' => (const Color(0xFF4C8C3A), const Color(0xFFEC407A), 13.0),
+        'cay_mangcut' => (const Color(0xFF2F6B2A), const Color(0xFF6A1B9A), 16.0),
+        'cay_saurieng' => (const Color(0xFF3D6B26), const Color(0xFF9E9D24), 19.0),
         'cay_mit' => (const Color(0xFF33691E), const Color(0xFFC0CA33), 19.0),
         _ => (leaf, const Color(0xFFFFC107), 15.0),
       };

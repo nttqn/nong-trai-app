@@ -52,6 +52,9 @@ const items = <String, ItemDef>{
   'tom': ItemDef('tom', 'Tôm càng', '🦐', 70, Color(0xFFF07860)),
   'luon': ItemDef('luon', 'Lươn đồng', '🐍', 90, Color(0xFFA1887F)),
   'caqua': ItemDef('caqua', 'Cá quả', '🐟', 110, Color(0xFF607D8B)),
+  // bè cá on the cù lao
+  'dieuhong': ItemDef('dieuhong', 'Cá điêu hồng', '🐟', 55, Color(0xFFFF8A80)),
+  'catra': ItemDef('catra', 'Cá tra', '🐟', 80, Color(0xFF90A4AE)),
   // fruit
   'chuoi': ItemDef('chuoi', 'Chuối', '🍌', 15, Color(0xFFFFE066)),
   'xoai': ItemDef('xoai', 'Xoài', '🥭', 32, Color(0xFFFFB347)),
@@ -65,6 +68,8 @@ const items = <String, ItemDef>{
   'cau': ItemDef('cau', 'Quả cau', '🫒', 150, Color(0xFF9CCC65)),
   'chomchom': ItemDef('chomchom', 'Chôm chôm', '🍒', 92, Color(0xFFEF5350)),
   'thanhlong': ItemDef('thanhlong', 'Thanh long', '🐉', 105, Color(0xFFEC407A)),
+  'mangcut': ItemDef('mangcut', 'Măng cụt', '🟣', 125, Color(0xFF7B1FA2)),
+  'saurieng': ItemDef('saurieng', 'Sầu riêng', '🍈', 170, Color(0xFF9E9D24)),
   // processed
   'gao': ItemDef('gao', 'Gạo', '🍚', 14, Color(0xFFFFFFFF)),
   'cam': ItemDef('cam', 'Cám', '🟫', 5, Color(0xFFBCAAA4)),
@@ -127,6 +132,15 @@ const items = <String, ItemDef>{
   'chengo': ItemDef('chengo', 'Chè ngô', '🌽', 320, Color(0xFFFFF176)),
   'chechuoi': ItemDef('chechuoi', 'Chè chuối', '🍌', 350, Color(0xFFFFF9C4)),
   'banhflan': ItemDef('banhflan', 'Bánh flan', '🍮', 430, Color(0xFFFFE082)),
+  // cù lao, bản B: Bếp miệt vườn, and three dishes for the big farms
+  'laucadieuhong': ItemDef('laucadieuhong', 'Lẩu cá điêu hồng', '🍲', 360, Color(0xFFFFAB91)),
+  'goimangcut': ItemDef('goimangcut', 'Gỏi măng cụt', '🥗', 540, Color(0xFFCE93D8)),
+  'khocatra': ItemDef('khocatra', 'Khô cá tra', '🐟', 345, Color(0xFFD7B98E)),
+  'kemsaurieng': ItemDef('kemsaurieng', 'Kem sầu riêng', '🍨', 820, Color(0xFFFFF59D)),
+  'banhpia': ItemDef('banhpia', 'Bánh pía', '🥮', 470, Color(0xFFFFE0B2)),
+  'banhtet': ItemDef('banhtet', 'Bánh tét lá cẩm', '🟪', 465, Color(0xFF9575CD)),
+  'laumam': ItemDef('laumam', 'Lẩu mắm miền Tây', '🍲', 800, Color(0xFFA1887F)),
+  'gioqua': ItemDef('gioqua', 'Giỏ quà miệt vườn', '🧺', 2280, Color(0xFFFFB74D)),
 };
 
 ItemDef item(String id) => items[id]!;
@@ -215,6 +229,8 @@ const trees = <String, TreeDef>{
   // only on the cù lao (farm_far.dart)
   'cay_chomchom': TreeDef('cay_chomchom', 'Cây chôm chôm', 25, 2300, 11520, 'chomchom', 3, 14),
   'cay_thanhlong': TreeDef('cay_thanhlong', 'Cây thanh long', 28, 2700, 12960, 'thanhlong', 3, 15),
+  'cay_mangcut': TreeDef('cay_mangcut', 'Cây măng cụt', 31, 3200, 15300, 'mangcut', 3, 17),
+  'cay_saurieng': TreeDef('cay_saurieng', 'Cây sầu riêng', 36, 4500, 19800, 'saurieng', 3, 21),
   'cay_cam': TreeDef('cay_cam', 'Cây cam', 33, 3000, 14400, 'camvinh', 3, 17),
   'cay_mit': TreeDef('cay_mit', 'Cây mít', 36, 3800, 16200, 'mit', 3, 20),
   'cay_cau': TreeDef('cay_cau', 'Cây cau', 40, 5000, 18000, 'cau', 3, 22),
@@ -259,6 +275,9 @@ const fishes = <String, FishDef>{
   'tom': FishDef('tom', 'Tôm càng', 17, 120, 7200, 'tom', 4, 12),
   'luon': FishDef('luon', 'Lươn đồng', 35, 160, 9000, 'luon', 4, 15),
   'caqua': FishDef('caqua', 'Cá quả', 41, 200, 10800, 'caqua', 4, 18),
+  // only on a bè cá (farm_far.dart)
+  'dieuhong': FishDef('dieuhong', 'Cá điêu hồng', 28, 110, 9000, 'dieuhong', 6, 15),
+  'catra': FishDef('catra', 'Cá tra', 33, 160, 12600, 'catra', 6, 19),
 };
 
 class RecipeDef {
@@ -332,6 +351,16 @@ const recipes = <String, RecipeDef>{
   'chengo': RecipeDef('chengo', 'xuong_mut', 36, {'ngo': 4, 'nep': 2, 'duong': 1}, 'chengo', 1, 2400, 14),
   'chechuoi': RecipeDef('chechuoi', 'xuong_mut', 37, {'chuoi': 4, 'dua_xiem': 1, 'duong': 1}, 'chechuoi', 1, 2700, 15),
   'banhflan': RecipeDef('banhflan', 'xuong_mut', 38, {'trung': 4, 'sua': 2, 'duong': 1}, 'banhflan', 1, 3000, 16),
+  // Bếp miệt vườn (cù lao, bản B)
+  'laucadieuhong': RecipeDef('laucadieuhong', 'bep_mv', 28, {'dieuhong': 2, 'ot': 1, 'nuocmam': 1}, 'laucadieuhong', 1, 2400, 14),
+  'goimangcut': RecipeDef('goimangcut', 'bep_mv', 32, {'mangcut': 2, 'tom': 2}, 'goimangcut', 1, 2700, 16),
+  'khocatra': RecipeDef('khocatra', 'bep_mv', 33, {'catra': 3}, 'khocatra', 1, 3600, 16),
+  'kemsaurieng': RecipeDef('kemsaurieng', 'bep_mv', 36, {'saurieng': 2, 'sua': 2, 'duong': 1}, 'kemsaurieng', 1, 3000, 19),
+  'banhpia': RecipeDef('banhpia', 'bep_mv', 37, {'saurieng': 1, 'dau': 2, 'trungmuoi': 1}, 'banhpia', 1, 3600, 19),
+  // for the big farms, who had nothing new past cấp 45
+  'banhtet': RecipeDef('banhtet', 'bep_mv', 42, {'nepcam': 3, 'dau': 2, 'thit': 1}, 'banhtet', 1, 4800, 24),
+  'laumam': RecipeDef('laumam', 'bep_mv', 48, {'catra': 3, 'caqua': 2, 'nuocmam': 1}, 'laumam', 1, 5400, 32),
+  'gioqua': RecipeDef('gioqua', 'lo_keo', 54, {'keodua': 2, 'banhpia': 1, 'mutsen': 1}, 'gioqua', 1, 7200, 55),
 };
 
 /// Dishes added after a workshop opened (1.15 on): never asked for by workshop upgrades, so what players had
@@ -340,6 +369,7 @@ const newDishes = {
   'banhkhoai', 'banhchuoi', 'nomrau', 'trungmuoi', 'nuocduahau', 'ruocca',
   'chebuoi', 'tomchua', 'tracuc', 'vaisay', 'longnhan',
   'tuongban', 'dauphunhoithit', 'suachuade', 'chengo', 'chechuoi', 'banhflan',
+  'laucadieuhong', 'goimangcut', 'khocatra', 'kemsaurieng', 'banhpia', 'banhtet', 'laumam', 'gioqua',
 };
 
 /// What a workshop makes, by unlock level (then in table order).
@@ -411,7 +441,14 @@ const buildings = <String, BuildingDef>{
       desc: 'Mứt cam, nghệ mật ong, chè ngô, chè chuối, bánh flan, sữa chua nếp cẩm.', xp: 50),
   'lo_keo': BuildingDef('lo_keo', 'Lò kẹo cù lao', BKind.factory, 2, 2, 25, 30000,
       desc: 'Kẹo dừa, chôm chôm ngâm, mứt sen, nước thanh long, chè sen long nhãn.', xp: 60),
+  'bep_mv': BuildingDef('bep_mv', 'Bếp miệt vườn', BKind.factory, 2, 2, 28, 45000,
+      desc: 'Lẩu cá điêu hồng, gỏi măng cụt, khô cá tra, kem sầu riêng, bánh pía, bánh tét lá cẩm, lẩu mắm.', xp: 70),
+  // 1x2 along the canal (con rạch), the only water inside the cù lao
+  'be_ca': BuildingDef('be_ca', 'Bè cá', BKind.pond, 1, 2, 28, 25000, xp: 40,
+      desc: 'Bè nuôi cá thả trên con rạch giữa cù lao: cá điêu hồng, cá tra. Tối đa 4 bè.'),
   'cay_chomchom': BuildingDef('cay_chomchom', 'Cây chôm chôm', BKind.tree, 1, 1, 25, 2300),
+  'cay_mangcut': BuildingDef('cay_mangcut', 'Cây măng cụt', BKind.tree, 1, 1, 31, 3200),
+  'cay_saurieng': BuildingDef('cay_saurieng', 'Cây sầu riêng', BKind.tree, 1, 1, 36, 4500),
   'cay_thanhlong': BuildingDef('cay_thanhlong', 'Cây thanh long', BKind.tree, 1, 1, 28, 2700),
   'cay_cam': BuildingDef('cay_cam', 'Cây cam', BKind.tree, 1, 1, 33, 3000),
   'cay_mit': BuildingDef('cay_mit', 'Cây mít', BKind.tree, 1, 1, 36, 3800),

@@ -288,12 +288,13 @@ class ObjPanel extends StatelessWidget {
       return _timer('${f.name} đang lớn');
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Text('Thả giống xuống ao:', style: TextStyle(fontSize: 12.5, color: brownLight)),
+      Text(FarmFar.isRaft(o.type) ? 'Thả giống xuống bè:' : 'Thả giống xuống ao:',
+          style: const TextStyle(fontSize: 12.5, color: brownLight)),
       const SizedBox(height: 6),
       SizedBox(
         height: 96,
         child: ListView(scrollDirection: Axis.horizontal, children: [
-          for (final f in fishes.values)
+          for (final f in FarmFar.fishFor(o))
             GestureDetector(
               onTap: () => _do(farm.stock(o, f.id)),
               child: Container(

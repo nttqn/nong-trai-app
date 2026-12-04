@@ -58,6 +58,9 @@ final optional = [
   'ben_do', 'cau_khi', 'dua_nuoc', 'lo_keo', 'nha_kho_5', 'nha_kho_6', 'nha_kho_7',
   for (final c in ['hoasen']) for (final s in [1, 2, 3]) '${c}_$s',
   for (final t in ['cay_chomchom', 'cay_thanhlong']) ...[t, '${t}_qua'],
+  // batch 25: the cù lao, bản B
+  'be_ca', 'bep_mv',
+  for (final t in ['cay_mangcut', 'cay_saurieng']) ...[t, '${t}_qua'],
 ];
 
 /// Max width by on-map size: about 3x the largest zoom on a 3x phone.
@@ -72,7 +75,7 @@ int maxWidthFor(String key) {
   if (key == 'ho_sen') return 768; // one picture for the whole lake
   if (key.startsWith('cau_') || key.startsWith('san_phoi') || key == 'cay_du') return 400;
   if (key == 'nha_tam' || key == 'ham_chua' || key == 'ao_sen' || key == 'xe_bo') return 400;
-  if (const {'lo_keo', 'ben_do', 'vua_lua', 'tram_nuoc', 'khuyen_nong', 'buu_dien'}.contains(key)) return 400;
+  if (const {'lo_keo', 'bep_mv', 'be_ca', 'ben_do', 'vua_lua', 'tram_nuoc', 'khuyen_nong', 'buu_dien'}.contains(key)) return 400;
   if (key.startsWith('nha_') || big.contains(key)) return 512;
   if (key.startsWith('nha_kho')) return 400;
   if (key.startsWith('chuong_') || const {'ao', 'may_xay', 'lo_banh', 'xuong_mia', 'xuong_ca',

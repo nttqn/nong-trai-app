@@ -386,13 +386,15 @@ class Farm {
   /// and rocks (all alike either way), nor the gate across the road.
   static bool canFlip(String type) {
     final k = bdef(type).kind;
-    return k != BKind.paddy && k != BKind.bed && k != BKind.obstacle && type != 'duong_gach' && !spansRoad(type);
+    return k != BKind.paddy && k != BKind.bed && k != BKind.obstacle && type != 'duong_gach' && !spansRoad(type) &&
+        !FarmFar.isRaft(type); // the canal is one tile wide
   }
 
   bool canPlace(String type, int x, int y, {int? ignore, bool flip = false}) {
     final d = bdef(type);
     if (y >= farY ? !farAllowed(type) : farOnlyBuildings.contains(type)) return false;
     if (spansRoad(type)) return _canSpanRoad(d, x, y, ignore: ignore);
+    if (FarmFar.isRaft(type)) return !flip && _canPlaceRaft(x, y, ignore: ignore);
     return flip ? _canPlaceRaw(d.h, d.w, x, y, ignore: ignore) : _canPlaceRaw(d.w, d.h, x, y, ignore: ignore);
   }
 
@@ -694,6 +696,7 @@ class Farm {
       return warehouseBuildCost[warehouseCount.clamp(0, warehouseBuildCost.length - 1)];
     }
     if (type == 'nha_phu') return extraHouseBuildCost[extraHouseCount.clamp(0, extraHouseBuildCost.length - 1)];
+    if (FarmFar.isRaft(type)) return nextRaftCost;
     return d.cost;
   }
 
@@ -714,6 +717,7 @@ class Farm {
       return 'Đã xây rồi';
     }
     if (d.kind == BKind.storage && warehouseCount >= warehouseMax) return 'Tối đa $warehouseMax nhà kho';
+    if (FarmFar.isRaft(type) && raftCount >= raftMax) return 'Tối đa $raftMax bè cá';
     if (type == 'nha_phu') {
       final n = extraHouseCount;
       if (n >= extraHouseLevels.length) return 'Tối đa ${extraHouseLevels.length} nhà con cháu';
@@ -1003,6 +1007,9 @@ class Farm {
   String? stock(Obj pond, String fishId) {
     final f = fishes[fishId]!;
     if (pond.crop != null) return null;
+    if (raftFish.contains(fishId) != FarmFar.isRaft(pond.type)) {
+      return raftFish.contains(fishId) ? '${f.name} chỉ nuôi trên bè cá' : 'Bè cá chỉ nuôi cá điêu hồng, cá tra';
+    }
     if (level < f.level) return 'Cần đạt cấp ${f.level}';
     if (coins < f.fry) return 'Không đủ xu mua giống';
     coins -= f.fry;
@@ -1170,10 +1177,8 @@ class Farm {
       if (k == BKind.pen && o.count > 0) out.add(animalForPen(o.type)!.product);
       if (k == BKind.tree) out.add(trees[o.type]!.product);
     }
-    if (types.contains('ao')) {
-      for (final f in fishes.values) {
-        if (f.level <= level) out.add(f.product);
-      }
+    for (final f in fishes.values) {
+      if (f.level <= level && types.contains(raftFish.contains(f.id) ? 'be_ca' : 'ao')) out.add(f.product);
     }
     for (final r in recipes.values) {
       if (r.level <= level && types.contains(r.building) &&

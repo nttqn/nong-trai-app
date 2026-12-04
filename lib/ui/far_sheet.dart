@@ -41,7 +41,7 @@ class _FarSheetState extends State<FarSheet> {
       _note('Bên kia sông có một cù lao đất phù sa còn hoang. Dựng Bến đò, chú Tám sẽ chở bạn sang.\n\n'
           '• Được tặng mảnh đất đầu tiên và 2 cây chôm chôm\n'
           '• Cây ăn quả trên cù lao ra quả nhanh hơn ${(farTreeSpeed * 100).round()}%\n'
-          '• Sen, chôm chôm, thanh long và Lò kẹo chỉ có ở cù lao\n'
+          '• Sen, chôm chôm, thanh long, măng cụt, sầu riêng, bè cá, Lò kẹo và Bếp miệt vườn chỉ có ở cù lao\n'
           '• Kho, xu và đơn hàng dùng chung hai bờ'),
       const SizedBox(height: 10),
       Container(
@@ -81,9 +81,10 @@ class _FarSheetState extends State<FarSheet> {
       ),
       const SizedBox(height: 10),
       _note('Đất cù lao: ${f.farLots.length}/${farLotsPerSide * farLotsPerSide} mảnh. '
-          'Cây ăn quả ở đây ra quả nhanh hơn ${(farTreeSpeed * 100).round()}%. Hàng xóm chưa sang được, nên không lo hái trộm.'),
+          'Cây ăn quả ở đây ra quả nhanh hơn ${(farTreeSpeed * 100).round()}%. Bè cá thả trên con rạch giữa cù lao (tối đa $raftMax bè). '
+          'Hàng xóm chưa sang được, nên không lo hái trộm.'),
       const SizedBox(height: 10),
-      const Text('Việc đầu tiên ở cù lao', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: brown)),
+      const Text('Việc ở cù lao', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: brown)),
       const SizedBox(height: 6),
       for (var i = 0; i < farTasks.length; i++) _task(i),
     ];
@@ -91,7 +92,7 @@ class _FarSheetState extends State<FarSheet> {
 
   Widget _task(int i) {
     final t = farTasks[i];
-    final got = f.farClaimed.contains(i), done = f.farTaskDone(i);
+    final got = f.farClaimed.contains(i), done = f.farTaskDone(i), locked = f.level < t.level;
     final have = (f.stats[t.key] ?? 0).clamp(0, t.target);
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
@@ -110,6 +111,8 @@ class _FarSheetState extends State<FarSheet> {
         ),
         if (got)
           const Text('✅', style: TextStyle(fontSize: 20))
+        else if (locked)
+          Text('🔒 Cấp ${t.level}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: red))
         else
           PillButton('Nhận', dense: true, color: done ? gold : brownLight, onTap: done
               ? () {
