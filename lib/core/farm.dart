@@ -30,6 +30,7 @@ part 'farm_ocop.dart';
 part 'farm_bond.dart';
 part 'farm_far.dart';
 part 'farm_stock.dart';
+part 'farm_friends.dart';
 
 typedef NowFn = int Function();
 /// Game time (core/clock.dart): the phone's date and time setting can't move it.
@@ -210,6 +211,13 @@ class Farm {
   int bondDay = 0, callerDay = 0;
   final List<String> bondGifts = [];
   String bondFresh = '';
+  /// Bạn bè và Đổi công (farm_friends.dart): the list, who added this farm,
+  /// its open đổi công, gifts taken (uid|day) and per-day counts.
+  final Map<String, Friend> friends = {};
+  final List<FriendInvite> friendInvites = [];
+  FriendAsk? friendAsk;
+  final Set<String> giftSeen = {};
+  int giftDayKey = 0, giftsToday = 0, helpDayKey = 0, helpsToday = 0;
   /// Rolls for golden produce and extra goods (tests replace it).
   math.Random luck = math.Random();
   /// Coins the last fun catch sold for (not saved; the fishing sheet says it).
@@ -1636,6 +1644,7 @@ class Farm {
         if (contestWeek != 0) 'contest': [contestWeek, contestBest, contestDay, contestToday],
         if (kiteDay != 0 || kiteNext != 0) 'kite': [kiteDay, kiteN, kiteNext],
         if (lockedItems.isNotEmpty || tidyKeep != 0) 'stock': {'l': lockedItems.toList(), 'k': tidyKeep},
+        'fr': ?_friendsJson(),
         if (ocop.isNotEmpty) 'ocop': ocop,
         'bond': {
           'p': bond, 'g': bondGot, 'd': bondDay, 'c': callerDay,
@@ -1827,6 +1836,11 @@ class Farm {
       // stars and hearts must not lose a farm either
     }
     f._farLoad(j['far']);
+    try {
+      f._friendsLoad(j['fr']);
+    } catch (_) {
+      // friends are never worth losing a farm over
+    }
     f._occ = null;
     try {
       f._fixRoadBuildings();

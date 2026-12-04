@@ -13,6 +13,7 @@ import 'render/sprites.dart';
 import 'services/ads.dart';
 import 'services/cloud.dart';
 import 'services/display.dart';
+import 'services/friends.dart';
 import 'services/game_time.dart';
 import 'services/leaderboard.dart';
 import 'services/notify.dart';
@@ -87,6 +88,8 @@ class _BootState extends State<_Boot> {
           }
           // ?far=1: the ferry built, standing on the cù lao
           if (q['far'] != null) demoFar(f, stay: q['far'] != '0');
+          // ?sheet=friends: a few friends, an invite, asks both ways
+          if (q['sheet'] == 'friends') Friends.instance.debugAsks(demoFriends(f));
           // ?ties=1: upgraded workshops, hearts and OCOP stars
           if (q['ties'] != null) demoTies(f);
           // ?paid=1: every pack bought, the Hầm chứa placed near (fx, fy)

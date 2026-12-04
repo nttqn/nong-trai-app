@@ -36,6 +36,7 @@ import '../core/memories.dart';
 import 'album_sheet.dart';
 import 'avatar.dart';
 import 'bond_sheet.dart';
+import 'friends_sheet.dart';
 import 'ocop_sheet.dart';
 import 'calendar_sheet.dart';
 import 'chat_sheet.dart';
@@ -122,6 +123,8 @@ class _FarmScreenState extends State<FarmScreen>
             _openContest();
           case 'bond':
             _openBond();
+          case 'friends':
+            _openFriends();
           case 'ocop':
             _openOcop();
           case 'more':
@@ -1418,7 +1421,7 @@ class _FarmScreenState extends State<FarmScreen>
   }
 
   int get _moreBadge =>
-      farm.memNewCount + farm.achReadyCount + farm.ocopReady + (farm.level >= FarmRiver.riverLevel && farm.riverCasts > 0 ? 1 : 0);
+      farm.memNewCount + farm.achReadyCount + farm.ocopReady + farm.friendsBadge + (farm.level >= FarmRiver.riverLevel && farm.riverCasts > 0 ? 1 : 0);
 
   Widget _side(String icon, VoidCallback onTap, {Widget? child}) => Padding(
         padding: const EdgeInsets.only(bottom: 6),
@@ -1461,6 +1464,8 @@ class _FarmScreenState extends State<FarmScreen>
             childAspectRatio: .95,
             children: [
               _moreTile('🗺️', 'Bản đồ', () => go(c, _openMap)),
+              _moreTile(farm.friendsOpen ? '👥' : '🔒', farm.friendsOpen ? 'Bạn bè' : 'Bạn bè · cấp ${FarmFriends.openLevel}',
+                  () => go(c, _openFriends), badge: farm.friendsBadge),
               _moreTile(farm.level >= farOpenLevel ? '⛵' : '🔒', farm.level >= farOpenLevel ? 'Cù lao' : 'Cù lao · cấp $farOpenLevel',
                   () => go(c, _openFar), badge: farm.farTasksReady),
               _moreTile(farm.truckOpen ? '🚚' : '🔒', farm.truckOpen ? 'Chuyến hàng' : 'Chuyến hàng · cấp ${FarmTruck.truckLevel}',
@@ -1650,6 +1655,20 @@ class _FarmScreenState extends State<FarmScreen>
     SoundService.instance.play('tap');
     _select(null);
     showFarmSheet(context, (_) => BondSheet(farm, _report), height: .86).then((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  void _openFriends() {
+    if (!farm.friendsOpen) {
+      _report('Bạn bè mở ở cấp ${FarmFriends.openLevel}');
+      return;
+    }
+    SoundService.instance.play('tap');
+    _select(null);
+    // ?sheet=friends on web demos shows the sheet as if signed in
+    final online = Neighbors.instance.available || (kIsWeb && Uri.base.queryParameters['sheet'] == 'friends');
+    showFarmSheet(context, (_) => FriendsSheet(farm, _report, online: online), height: .86).then((_) {
       if (mounted) setState(() {});
     });
   }

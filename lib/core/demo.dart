@@ -323,3 +323,30 @@ void demoFar(Farm f, {bool stay = true}) {
   f.land = stay ? 1 : 0;
   f.fx.clear();
 }
+
+/// Bạn bè for web demos (?sheet=friends): five friends, one invite, this
+/// farm's đổi công half full; returns the friends' own asks.
+List<OpenAsk> demoFriends(Farm f) {
+  f.level = math.max(f.level, 20);
+  final now = f.now();
+  final day = Farm.dayKey(now);
+  const people = [
+    ('u1', 'Nhà Bác Tư', 'nv_ba_tu', 31),
+    ('u2', 'Trang trại Hoa Sen', '', 24),
+    ('u3', 'Vườn cô Lan', 'nv_co_lan', 18),
+    ('u4', 'Ruộng Đồng Xanh', '', 42),
+    ('u5', 'Gia đình Năm Lúa', '', 12),
+  ];
+  for (final (i, p) in people.indexed) {
+    f.friends[p.$1] = Friend(p.$1, p.$2, av: p.$3, level: p.$4, since: day, back: i != 4, gave: 3 - i % 3, got: i % 4,
+        giftDay: i == 1 ? day : 0);
+  }
+  f.friendInvites.add(const FriendInvite('u6', 'Làng Chài Ven Sông', '', 27));
+  f.friendAsk = FriendAsk('ngo', 20, now - 3 * 3600000, got: 8);
+  f.inv['catram'] = 14;
+  f.inv['dauphu'] = 6;
+  return [
+    OpenAsk('u1', 'Nhà Bác Tư', 'catram', 15, 6, now - 3600000),
+    OpenAsk('u4', 'Ruộng Đồng Xanh', 'dauphu', 10, 2, now - 7200000),
+  ];
+}

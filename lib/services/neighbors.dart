@@ -10,6 +10,7 @@ import '../core/farm.dart';
 import '../core/village.dart';
 import 'analytics.dart';
 import 'cloud.dart';
+import 'friends.dart';
 import 'leaderboard.dart';
 import 'market.dart';
 
@@ -80,6 +81,12 @@ class Neighbors extends ChangeNotifier {
   /// Lines for the "Hàng xóm ghé thăm" note, shown then cleared by the UI.
   final List<String> inbox = [];
 
+  void addInbox(List<String> lines) {
+    if (lines.isEmpty) return;
+    inbox.addAll(lines);
+    notifyListeners();
+  }
+
   // ------------------------------------------------------------ publish
 
   String? _sent;
@@ -124,6 +131,7 @@ class Neighbors extends ChangeNotifier {
     final uid = myUid;
     _sent = null;
     if (!available || uid == null) return;
+    await Friends.instance.withdraw();
     try {
       await _villages.doc(uid).delete();
     } catch (_) {}
@@ -264,6 +272,7 @@ class Neighbors extends ChangeNotifier {
     final sold = await Market.instance.collect(f);
     inbox.addAll(sold);
     if (sold.isNotEmpty) notifyListeners();
+    await Friends.instance.pull(f); // gifts, goods and invites from friends
     try {
       final snap = await _events(uid).limit(100).get().timeout(const Duration(seconds: 12));
       if (snap.docs.isEmpty) return;

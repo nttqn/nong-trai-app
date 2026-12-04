@@ -267,17 +267,19 @@ Thanks to everyone who sent feedback!
 # Có gì mới – iOS 1.18.0
 
 ## Tiếng Việt
-• Bè cá trên con rạch cù lao (cấp 28): nuôi cá điêu hồng, cá tra, tối đa 4 bè
-• Cây măng cụt (cấp 31) và sầu riêng (cấp 36), chỉ trồng ở cù lao
+• Bè cá trên con rạch cù lao: nuôi cá điêu hồng, cá tra
+• Măng cụt, sầu riêng chỉ có ở cù lao
 • Bếp miệt vườn: lẩu cá, gỏi măng cụt, khô cá tra, kem sầu riêng, bánh pía
 • Món cho nhà nông lão làng (cấp 42–54): bánh tét lá cẩm, lẩu mắm, giỏ quà miệt vườn
-• 5 việc mới ở cù lao và thành tựu Nhà vườn cù lao
+• Bạn bè: kết bạn khi ghé thăm nông trại, mỗi ngày tặng nhau quà
+• Đổi công: nhờ bạn bè góp hàng đơn còn thiếu, góp cho bạn được thưởng xu
 Cảm ơn bà con đã góp ý!
 
 ## English (U.S.)
-• Fish rafts on the island canal (level 28): red tilapia and pangasius, up to 4 rafts
-• Mangosteen (level 31) and durian (level 36) trees, only on the island
+• Fish rafts on the island canal: red tilapia and pangasius
+• Mangosteen and durian trees, only on the island
 • Garden Kitchen: tilapia hotpot, mangosteen salad, dried pangasius, durian ice cream, bánh pía
 • Dishes for veteran farmers (levels 42–54): purple bánh tét, fish-sauce hotpot, orchard gift basket
-• 5 new island errands and the Island Orchard achievement
+• Friends: add farms you visit and send each other a gift every day
+• Helping hands: ask friends for goods your orders lack; helping pays coins
 Thanks to everyone who sent feedback!

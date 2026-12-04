@@ -165,6 +165,61 @@ service cloud.firestore {
         && request.resource.data.updated == request.time;
     }
 
+    // Bạn bè và Đổi công (1.18.0): messages to a player. The sender only
+    // creates, under an id that starts with their uid (so a gift is one doc
+    // a day, a help one doc per đổi công); the owner reads and deletes.
+    match /mail/{to}/items/{id} {
+      allow read, delete: if request.auth != null && request.auth.uid == to;
+      allow create: if request.auth != null
+        && request.auth.uid != to
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.keys().hasOnly(['from', 'name', 'av', 'level', 'kind', 'day', 'item', 'qty', 'ask', 'at'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 24
+        && request.resource.data.av is string
+        && request.resource.data.av.size() <= 20
+        && request.resource.data.level is int
+        && request.resource.data.level >= 1
+        && request.resource.data.level <= 300
+        && request.resource.data.at == request.time
+        && ((request.resource.data.kind == 'friend'
+              && id.matches(request.auth.uid + '_friend_[0-9]+'))
+          || (request.resource.data.kind == 'gift'
+              && id.matches(request.auth.uid + '_gift_20[0-9]{6}')
+              && request.resource.data.day is int)
+          || (request.resource.data.kind == 'help'
+              && id.matches(request.auth.uid + '_help_[0-9]+')
+              && request.resource.data.qty is int
+              && request.resource.data.qty >= 1
+              && request.resource.data.qty <= 10
+              && request.resource.data.ask is int
+              && exists(/databases/$(database)/documents/asks/$(to))
+              && get(/databases/$(database)/documents/asks/$(to)).data.item == request.resource.data.item));
+    }
+
+    // Đổi công (1.18.0): each player's one open ask for goods; signed-in
+    // players read; the owner writes theirs.
+    match /asks/{uid} {
+      allow read: if request.auth != null;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'av', 'level', 'item', 'qty', 'got', 'created', 'updated'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 24
+        && request.resource.data.item is string
+        && request.resource.data.item.size() <= 20
+        && request.resource.data.qty is int
+        && request.resource.data.qty >= 1
+        && request.resource.data.qty <= 30
+        && request.resource.data.got is int
+        && request.resource.data.got >= 0
+        && request.resource.data.got <= request.resource.data.qty
+        && request.resource.data.created is int
+        && request.resource.data.updated == request.time;
+    }
+
     // Hội thi nông sản (1.13.0): the week's best specimen in hundredths.
     match /contest/{week}/rows/{uid} {
       allow read: if true;

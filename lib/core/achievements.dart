@@ -60,6 +60,9 @@ final achievements = <AchDef>[
   AchDef('bond', '❤️', 'Tình làng nghĩa xóm', 'Trái tim thân thiết với bà con', [12, 30, 60], (f) => f.bondTotal,
       coins: [2000, 10000, 40000], xp: [200, 800, 3000]),
   AchDef('kite', '🪁', 'Tuổi thơ cánh diều', 'Bắt cánh diều', [5, 40, 150], (f) => _s(f, 'kite')),
+  // 1.18: Bạn bè và Đổi công
+  AchDef('friend', '🤝', 'Đổi công', 'Góp hàng giúp bạn bè', [5, 30, 100], (f) => _s(f, 'friend_help'),
+      coins: [2000, 10000, 40000], xp: [200, 800, 3000]),
   // 1.18: cù lao, bản B
   AchDef('culao', '🏝️', 'Nhà vườn cù lao', 'Thu đặc sản chỉ có ở cù lao', [50, 300, 1500],
       (f) => _sum(f, {for (final id in farProducts) 'get:$id'}), coins: [2000, 10000, 40000], xp: [200, 800, 3000]),

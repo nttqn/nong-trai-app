@@ -12,6 +12,7 @@ import '../core/achievements.dart';
 import '../core/defs.dart';
 import '../core/farm.dart';
 import '../render/farm_painter.dart';
+import '../services/friends.dart';
 import '../services/neighbors.dart';
 import '../services/sound.dart';
 import 'avatar.dart';
@@ -263,6 +264,20 @@ class _VisitScreenState extends State<VisitScreen> with SingleTickerProviderStat
                           style: const TextStyle(color: brownLight, fontSize: 12.5, fontWeight: FontWeight.w700)),
                     ]),
                   ),
+                  if (me.friendsOpen && !widget.offline)
+                    IconButton(
+                      tooltip: me.isFriend(widget.uid) ? 'Đã là bạn bè' : 'Kết bạn',
+                      onPressed: me.isFriend(widget.uid) || _busy
+                          ? null
+                          : () async {
+                              setState(() => _busy = true);
+                              final err = await Friends.instance.add(me, widget.uid, widget.name, av: nb.avatar, level: nb.level);
+                              if (!mounted) return;
+                              setState(() => _busy = false);
+                              _say(err ?? 'Đã kết bạn với ${widget.name} 👥', error: err != null);
+                            },
+                      icon: Text(me.isFriend(widget.uid) ? '👥' : '➕', style: const TextStyle(fontSize: 22)),
+                    ),
                   if (me.level >= FarmMore.marketLevel && !widget.offline)
                     IconButton(
                       tooltip: 'Sạp chợ của nhà này',
