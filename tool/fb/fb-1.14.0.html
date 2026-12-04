@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:BVP;src:url(../../../kiem-hiep-app/assets/fonts/BeVietnamPro-ExtraBold.ttf);font-weight:800}
+@font-face{font-family:BVP;src:url(../../../kiem-hiep-app/assets/fonts/BeVietnamPro-Bold.ttf);font-weight:700}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1350px;position:relative;overflow:hidden;font-family:BVP;background:#6fae1f}
+.bg{position:absolute;width:1500px;left:-240px;top:-230px}
+.sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(40,22,0,.82) 0%,rgba(40,22,0,.55) 18%,rgba(255,214,120,.1) 32%,rgba(0,0,0,0) 60%,rgba(40,22,0,.55) 100%)}
+.top{position:absolute;top:34px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:20px;color:#fff;font-weight:800;font-size:38px;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.top img{width:74px;border-radius:17px;border:3px solid #fff}
+.pill{background:#c62828;border:3px solid #ffd84a;border-radius:99px;padding:6px 24px 8px;font-size:29px;text-shadow:none}
+h1{position:absolute;top:130px;width:100%;text-align:center;font-weight:800;font-size:98px;line-height:1.14;color:#ffd84a;letter-spacing:-1px;text-shadow:0 4px 0 #6b3a00,0 8px 22px rgba(0,0,0,.55)}
+.v{position:absolute;filter:drop-shadow(0 0 5px rgba(60,30,0,.55))}
+.v img{display:block;width:100%;-webkit-mask-image:linear-gradient(#000 80%,transparent 97%)}
+.card{position:absolute;left:36px;right:36px;top:812px;background:#fff7e3;border:5px solid #f2b233;border-radius:36px;padding:20px 32px;box-shadow:0 10px 30px rgba(50,25,0,.5)}
+.r{display:flex;align-items:center;gap:24px;padding:9px 0}
+.r+.r{border-top:2px dashed #e6cf9c}
+.ic{width:92px;height:92px;flex:none;display:flex;align-items:center;justify-content:center;font-size:70px}
+.ic img{max-width:100%;max-height:100%}
+.t{font-weight:800;font-size:38px;color:#c4400c;line-height:1.2}
+.d{font-weight:700;font-size:29px;color:#5a3a1a;line-height:1.28}
+.get{position:absolute;left:36px;right:36px;bottom:34px;display:flex;gap:20px}
+.get div{flex:1;text-align:center;font-weight:800;font-size:33px;color:#5a3000;background:linear-gradient(#ffe066,#ffb627);border-radius:99px;padding:17px 0 20px;box-shadow:0 6px 0 #b8700a,0 10px 24px rgba(0,0,0,.4)}
+</style></head><body>
+<img class="bg" src="plate.png"><div class="sh"></div>
+<div class="top"><img src="../../store/icon-512.png"><span>Mùa Lúa Chín</span><span class="pill">Bản mới 1.14</span></div>
+<h1>Tình làng nghĩa xóm</h1>
+<div id="vs"></div>
+<div class="card">
+<div class="r"><div class="ic">❤️</div><div><div class="t">Thân với 12 bà con</div><div class="d">60 mẩu chuyện làng, khách ghé nhà mỗi ngày</div></div></div>
+<div class="r"><div class="ic"><img src="../../assets/sprites/item_gao.png"></div><div><div class="t">Nông sản OCOP 5 sao</div><div class="d">Làm càng nhiều, bán càng đắt, ra hàng càng nhanh</div></div></div>
+<div class="r"><div class="ic"><img src="../../assets/sprites/may_xay.png"></div><div><div class="t">Nâng cấp xưởng, chuồng</div><div class="d">Nhanh hơn, nuôi thêm con, có sản phẩm vàng</div></div></div>
+</div>
+<div class="get"><div>Tải trên Google Play</div><div>Tải trên App Store</div></div>
+<script>
+// rows back to front: [face centre x, id]; every picture's face sits near its middle
+const R=[[250,262,[[315,'anh_hai'],[540,'truong_thon'],[775,'co_lan']]],
+[385,290,[[190,'co_hoa'],[425,'thay_minh'],[665,'chi_ba'],[890,'chu_bay']]],
+[540,290,[[110,'chu_tam'],[970,'ong_sau'],[735,'bac_nam'],[315,'ba_tu'],[530,'be_na']]]];
+const W=[270,285,300];
+document.getElementById('vs').innerHTML=R.map(([y,,l],i)=>l.map(([x,n])=>`<div class="v" style="left:${x-W[i]*.55}px;top:${y}px;width:${W[i]}px"><img src="../../art_src/nv_${n}.png"></div>`).join('')).join('');
+</script></body></html>

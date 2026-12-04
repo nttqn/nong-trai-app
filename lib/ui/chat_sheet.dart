@@ -48,8 +48,11 @@ class ChatSheet extends StatefulWidget {
 
 class _ChatSheetState extends State<ChatSheet> {
   final _input = TextEditingController();
+  final _focus = FocusNode();
   Timer? _tick;
   bool _sending = false;
+  /// The message being answered (Trả lời), shown above the input.
+  ChatReply? _re;
 
   ChatService get chat => ChatService.instance;
   CloudSave get cs => CloudSave.instance;
@@ -74,6 +77,7 @@ class _ChatSheetState extends State<ChatSheet> {
     cs.removeListener(_changed);
     chat.close();
     _input.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -94,13 +98,14 @@ class _ChatSheetState extends State<ChatSheet> {
       if (farm.name.trim().isEmpty || !mounted) return;
     }
     setState(() => _sending = true);
-    final err = await chat.send(farm, _input.text);
+    final err = await chat.send(farm, _input.text, re: _re);
     if (!mounted) return;
     setState(() => _sending = false);
     if (err != null) {
       _toast(err);
     } else {
       _input.clear();
+      setState(() => _re = null);
       FocusScope.of(context).unfocus();
     }
   }
@@ -118,7 +123,7 @@ class _ChatSheetState extends State<ChatSheet> {
             '• Mỗi người gửi một tin mỗi ${chatCooldown.inSeconds} giây, tối đa $chatMaxLen chữ.\n'
             '• Không chửi bới, xúc phạm, quấy rối, phân biệt, nội dung người lớn, lừa đảo, '
             'quảng cáo hay để lộ thông tin cá nhân. Từ tục bị tự động che.\n'
-            '• Chạm vào tin của người khác để Báo cáo hoặc Chặn. Tài khoản vi phạm sẽ bị cấm chat '
+            '• Chạm vào một tin để Trả lời, Báo cáo hoặc Chặn (giữ lâu để trả lời nhanh). Tài khoản vi phạm sẽ bị cấm chat '
             'và tin bị xoá.\n'
             '• Tin cũ tự xoá sau ${chatKeep.inDays} ngày.',
             style: const TextStyle(color: brown, fontSize: 13.5, height: 1.35),
@@ -134,13 +139,30 @@ class _ChatSheetState extends State<ChatSheet> {
     return ok == true;
   }
 
-  Future<void> _actions(ChatMsg m) async {
+  /// Answer [m]: it shows above the input until sent or dropped.
+  void _reply(ChatMsg m) {
+    if (!chat.canSend || chat.banned) return;
+    setState(() => _re = ChatReply.of(m));
+    _focus.requestFocus();
+  }
+
+  Future<void> _actions(ChatMsg m, bool mine) async {
     final pick = await showDialog<String>(
       context: context,
       builder: (ctx) => SimpleDialog(
         backgroundColor: cream,
         title: Text(m.name, style: const TextStyle(color: brown, fontWeight: FontWeight.w900)),
         children: [
+          if (chat.canSend && !chat.banned)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, 'reply'),
+              child: const Row(children: [
+                Icon(Icons.reply_rounded, color: greenDark),
+                SizedBox(width: 10),
+                Text('Trả lời tin này', style: TextStyle(color: brown)),
+              ]),
+            ),
+          if (!mine) ...[
           SimpleDialogOption(
             onPressed: () => Navigator.pop(ctx, 'report'),
             child: const Row(children: [
@@ -157,10 +179,13 @@ class _ChatSheetState extends State<ChatSheet> {
               Flexible(child: Text('Chặn người này (ẩn mọi tin của họ)', style: TextStyle(color: brown))),
             ]),
           ),
+          ],
         ],
       ),
     );
-    if (pick == 'report') {
+    if (pick == 'reply') {
+      _reply(m);
+    } else if (pick == 'report') {
       await chat.report(m);
       _toast('Đã báo cáo, cảm ơn bạn. Tin đã được ẩn.');
     } else if (pick == 'block') {
@@ -192,7 +217,10 @@ class _ChatSheetState extends State<ChatSheet> {
       Container(
         padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
         decoration: const BoxDecoration(border: Border(top: BorderSide(color: creamDark, width: 1.5))),
-        child: _inputRow(),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          if (_re != null && chat.canSend && !chat.banned) _replyBar(_re!),
+          _inputRow(),
+        ]),
       ),
     ]);
   }
@@ -247,19 +275,74 @@ class _ChatSheetState extends State<ChatSheet> {
     );
   }
 
+  /// "↩ Trả lời (name)" over the input, with the quoted start and a ✕.
+  Widget _replyBar(ChatReply r) => Container(
+        margin: const EdgeInsets.only(bottom: 6),
+        padding: const EdgeInsets.fromLTRB(10, 5, 2, 5),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: const Border(left: BorderSide(color: green, width: 4)),
+        ),
+        child: Row(children: [
+          const Icon(Icons.reply_rounded, color: greenDark, size: 18),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text('Trả lời ${r.uid == chat.myUid ? 'chính bạn' : r.name}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w900, color: greenDark, fontSize: 12.5)),
+              Text(r.text, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: brownLight, fontSize: 12.5)),
+            ]),
+          ),
+          IconButton(
+            tooltip: 'Bỏ trả lời',
+            visualDensity: VisualDensity.compact,
+            onPressed: () => setState(() => _re = null),
+            icon: const Icon(Icons.close_rounded, color: brownLight, size: 20),
+          ),
+        ]),
+      );
+
+  /// The quoted message at the top of a reply.
+  Widget _quote(ChatReply r, bool mine) {
+    final me = r.uid == chat.myUid;
+    return Container(
+      margin: const EdgeInsets.only(top: 3, bottom: 3),
+      padding: const EdgeInsets.fromLTRB(8, 3, 8, 4),
+      decoration: BoxDecoration(
+        color: mine ? const Color(0x22FFFFFF) : const Color(0xFFF6EFE0),
+        borderRadius: BorderRadius.circular(8),
+        border: Border(left: BorderSide(color: me ? gold : green.withValues(alpha: .7), width: 3)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        Text('↩ ${me ? 'Bạn' : r.name}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontWeight: FontWeight.w900, color: me ? const Color(0xFFB7791F) : greenDark, fontSize: 11.5)),
+        Text(r.text, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: brownLight, fontSize: 12.5, height: 1.2)),
+      ]),
+    );
+  }
+
   Widget _bubble(ChatMsg m, bool mine) {
+    // someone answered this player: stands out so they see it
+    final toMe = !mine && m.re != null && m.re!.uid == chat.myUid;
     return Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
       child: GestureDetector(
-        onTap: mine ? null : () => _actions(m),
+        onTap: () => _actions(m, mine),
+        onLongPress: () => _reply(m),
         child: Container(
           constraints: const BoxConstraints(maxWidth: 420),
           margin: EdgeInsets.only(bottom: 6, left: mine ? 28 : 0, right: mine ? 0 : 28),
           padding: const EdgeInsets.fromLTRB(10, 6, 10, 7),
           decoration: BoxDecoration(
-            color: mine ? const Color(0xFFE4F2D2) : Colors.white,
+            color: mine ? const Color(0xFFE4F2D2) : toMe ? const Color(0xFFFFF6D8) : Colors.white,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: mine ? green.withValues(alpha: .55) : const Color(0xFFE2CFA4), width: 1.2),
+            border: Border.all(
+                color: mine ? green.withValues(alpha: .55) : toMe ? gold : const Color(0xFFE2CFA4), width: toMe ? 1.8 : 1.2),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             Row(mainAxisSize: MainAxisSize.min, children: [
@@ -278,7 +361,7 @@ class _ChatSheetState extends State<ChatSheet> {
               const SizedBox(width: 8),
               Text(_time(m.at), style: const TextStyle(color: brownLight, fontSize: 11)),
             ]),
-            const SizedBox(height: 2),
+            if (m.re != null) _quote(m.re!, mine) else const SizedBox(height: 2),
             Text(m.text, style: const TextStyle(color: brown, fontSize: 14.5, height: 1.25)),
           ]),
         ),
@@ -306,6 +389,7 @@ class _ChatSheetState extends State<ChatSheet> {
       Expanded(
         child: TextField(
           controller: _input,
+          focusNode: _focus,
           maxLength: chatMaxLen,
           style: const TextStyle(color: brown, fontSize: 14.5),
           textInputAction: TextInputAction.send,

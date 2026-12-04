@@ -36,4 +36,31 @@ void main() {
     expect(ChatMsg.fromMap('k', 'junk'), isNull);
     expect(ChatMsg.fromMap('k', {'uid': 'u'}), isNull);
   });
+
+  test('a reply quotes the start of the message it answers, within the server limits', () {
+    const m = ChatMsg(id: '-Nabc', uid: 'u1', name: 'Vườn Bác Tư', level: 38, text: 'Chào bà con', at: 1);
+    final r = ChatReply.of(m);
+    expect(r.toMap(), {'id': '-Nabc', 'uid': 'u1', 'name': 'Vườn Bác Tư', 'text': 'Chào bà con'});
+    final long = chatSnippet('a' * 200);
+    expect(long.length, lessThanOrEqualTo(chatQuoteLen));
+    expect(long, endsWith('…'));
+    // never half an emoji
+    final e = chatSnippet('${'a' * (chatQuoteLen - 2)}😀😀😀');
+    expect(e.codeUnits.where((c) => c >= 0xD800 && c <= 0xDBFF).length,
+        e.codeUnits.where((c) => c >= 0xDC00 && c <= 0xDFFF).length);
+    expect(chatQuoteLen, lessThanOrEqualTo(60), reason: 'database.rules.json re/text');
+  });
+
+  test('messages read their reply; a bad or missing one is just no reply', () {
+    final base = {'uid': 'u2', 'name': 'Út Hiền', 'level': 22, 'text': 'ok', 'at': 5};
+    final a = ChatMsg.fromMap('k', {
+      ...base,
+      're': {'id': 'x', 'uid': 'u1', 'name': 'Bác Tư', 'text': 'đm lúa'},
+    })!;
+    expect(a.re!.name, 'Bác Tư');
+    expect(a.re!.text, '** lúa', reason: 'starred like any text');
+    expect(ChatMsg.fromMap('k', base)!.re, isNull);
+    expect(ChatMsg.fromMap('k', {...base, 're': {'id': 3}})!.re, isNull);
+    expect(ChatMsg.fromMap('k', {...base, 're': 'junk'})!.text, 'ok');
+  });
 }

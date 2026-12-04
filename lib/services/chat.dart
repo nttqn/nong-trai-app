@@ -269,7 +269,7 @@ class ChatService extends ChangeNotifier {
   }
 
   /// Sends [raw] from [farm]; null when sent, else why not.
-  Future<String?> send(Farm farm, String raw) async {
+  Future<String?> send(Farm farm, String raw, {ChatReply? re}) async {
     final text = chatClean(raw);
     if (text.isEmpty) return 'Chưa nhập gì';
     if (banned) return 'Bạn đã bị cấm chat';
@@ -282,7 +282,7 @@ class ChatService extends ChangeNotifier {
     final name = chatCensor(n.length > 24 ? n.substring(0, 24) : n);
     final level = farm.level.clamp(1, 999);
     if (debugMessages != null) {
-      messages.add(ChatMsg(id: 'z${messages.length}', uid: uid, name: name, level: level, text: text, at: now, av: farm.avatar));
+      messages.add(ChatMsg(id: 'z${messages.length}', uid: uid, name: name, level: level, text: text, at: now, av: farm.avatar, re: re));
       lastSent = now;
       notifyListeners();
       return null;
@@ -299,6 +299,7 @@ class ChatService extends ChangeNotifier {
           'level': level,
           'text': text,
           if (farm.avatar.isNotEmpty) 'av': farm.avatar,
+          if (re != null) 're': re.toMap(),
           'at': ServerValue.timestamp,
         },
         'chat/last/$uid': ServerValue.timestamp,

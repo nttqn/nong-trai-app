@@ -1868,13 +1868,15 @@ class _FarmScreenState extends State<FarmScreen>
   static List<ChatMsg> _demoChat() {
     final t = DateTime.now().millisecondsSinceEpoch;
     var i = 0;
-    ChatMsg m(String name, int lv, String text) =>
+    ChatMsg m(String name, int lv, String text, [ChatMsg? to]) =>
         ChatMsg(id: 'd${i++}', uid: name, name: name, level: lv, text: text, at: t - (12 - i) * 240000,
-            av: avatars[name.length * 7 % avatars.length]);
+            av: avatars[name.length * 7 % avatars.length], re: to == null ? null : ChatReply.of(to));
+    final ask = m('Trại Gà Út Hiền', 22, 'Ai có lá dâu dư bán em với ạ');
     return [
       m('Vườn Bác Tư', 38, 'Chào bà con, sáng nay trời nắng đẹp phơi thóc được rồi!'),
-      m('Trại Gà Út Hiền', 22, 'Ai có lá dâu dư bán em với ạ'),
+      ask,
       m('Nông trại Hai Lúa', 44, 'Lên chợ phiên mình đang bày 20 kén tằm nè'),
+      m('Ruộng Nhà Ngoại', 31, 'Út Hiền ơi chiều mình bày 30 lá dâu lên chợ nha', ask),
       m('Ruộng Nhà Ngoại', 31, 'Nếp cẩm trồng lâu mà làm sữa chua bán được giá ghê'),
       m('Vườn Bác Tư', 38, 'Ghé làng mình thu hoạch hộ nha, cảm ơn cả nhà 🌾'),
     ];

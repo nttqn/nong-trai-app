@@ -14,6 +14,39 @@ const Duration chatCooldown = Duration(seconds: 20);
 /// Older messages may be swept by any sender.
 const Duration chatKeep = Duration(days: 3);
 
+/// The message a reply answers: who wrote it and the start of what they
+/// wrote (copied into the reply, so it still shows once the original is
+/// swept or out of the last hundred).
+class ChatReply {
+  const ChatReply(this.id, this.uid, this.name, this.text);
+  final String id, uid, name, text;
+
+  /// Quoting [m]: its first [chatQuoteLen] characters.
+  factory ChatReply.of(ChatMsg m) => ChatReply(m.id, m.uid, m.name, chatSnippet(m.text));
+
+  Map<String, String> toMap() => {'id': id, 'uid': uid, 'name': name, 'text': text};
+
+  static ChatReply? fromMap(Object? v) {
+    if (v is! Map) return null;
+    final id = v['id'], uid = v['uid'], name = v['name'], text = v['text'];
+    if (id is! String || uid is! String || name is! String || text is! String) return null;
+    return ChatReply(id, uid, chatCensor(name), chatCensor(text));
+  }
+}
+
+/// How much of a message a reply quotes.
+const int chatQuoteLen = 50;
+
+/// The start of [text], at most [chatQuoteLen] UTF-16 units (never half an
+/// emoji), with … when cut.
+String chatSnippet(String text) {
+  if (text.length <= chatQuoteLen) return text;
+  var end = chatQuoteLen - 1;
+  final c = text.codeUnitAt(end - 1);
+  if (c >= 0xD800 && c <= 0xDBFF) end--;
+  return '${text.substring(0, end).trimRight()}…';
+}
+
 class ChatMsg {
   const ChatMsg({
     required this.id,
@@ -23,7 +56,11 @@ class ChatMsg {
     required this.text,
     required this.at,
     this.av = '',
+    this.re,
   });
+
+  /// The message this one answers (1.18), if any.
+  final ChatReply? re;
 
   final String id;
   final String uid;
@@ -51,6 +88,7 @@ class ChatMsg {
         text: chatCensor(v['text'] as String),
         at: (v['at'] as num).toInt(),
         av: avatarOf(v['av']),
+        re: ChatReply.fromMap(v['re']),
       );
     } catch (_) {
       return null;
