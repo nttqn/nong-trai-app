@@ -1022,6 +1022,13 @@ class Farm {
     final n = readyYield(pen);
     if (!roomFor(n)) return 'Kho đầy!';
     _make(a.product, n);
+    final meat = meatOf[a.id];
+    var meatN = 0;
+    if (meat != null && luck.nextDouble() < meatChance(workLevel(pen))) {
+      meatN = 1 + luck.nextInt(2);
+      if (!roomFor(meatN)) meatN = 0;
+      if (meatN > 0) _make(meat, meatN);
+    }
     final (gold, goldCoins) = _rollGold(pen, a.product, n);
     if (gold > 0) {
       coins += goldCoins;
@@ -1031,6 +1038,7 @@ class Farm {
     _snd(a.id);
     addXp(a.xp * pen.count);
     _fx(pen, '+$n ${item(a.product).icon}', item: a.product);
+    if (meatN > 0) fx.add(Fx(pen.x + pen.w / 2 + .4, pen.y + pen.h / 2 + .3, '+$meatN ${item(meat!).name}', item: meat));
     _weekAdd(WeekKind.animal, n);
     pen.start = pen.end = 0;
     pen.stolen = 0;

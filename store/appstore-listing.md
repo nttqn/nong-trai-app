@@ -267,6 +267,7 @@ Thanks to everyone who sent feedback!
 # Có gì mới – iOS 1.19.0
 
 ## Tiếng Việt
+• Gà, vịt, trâu, bò có lúc cho thêm thịt. Gác bếp mới (cấp 18): lạp xưởng, khô gà lá chanh, khô bò, thịt trâu gác bếp, vịt nấu chao
 6 công trình nông thôn mới cho nhà nông lão làng (cấp 45–60):
 • Cầu bê tông qua rạch: mọi thứ ở cù lao nhanh hơn
 • Kho lạnh HTX: kho chứa thêm
@@ -277,6 +278,7 @@ Thanks to everyone who sent feedback!
 Cảm ơn bà con đã góp ý!
 
 ## English (U.S.)
+• Chickens, ducks, buffalo and cows sometimes give meat. New Smoke Loft (level 18): smoked sausage, lime-leaf dried chicken, beef jerky, smoked buffalo, duck in fermented tofu
 6 new village projects for veteran farmers (levels 45–60):
 • Concrete bridge on the island: everything there is faster
 • Co-op cold storage: more barn space

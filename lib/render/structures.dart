@@ -664,6 +664,27 @@ void _factory(Canvas c, Iso iso, Farm farm, Obj o, double t) {
           circle(c, b + Offset(3 + i * 3.0, -5), 2.2, const Color(0xFF6A1B9A));
         }
       }
+    case 'gac_bep':
+      // a smoky kitchen: dark plank walls, thatched roof, strips of meat and
+      // sausages hung on a bamboo rack over a low hearth
+      wallBox(c, iso, x + .2, y + .25, 1.3, 1.1, 0, 19, const Color(0xFF8A6440));
+      leftWallRect(c, iso, x + .45, y + 1.35, x + .9, 0, 13, doorCol);
+      gableRoof(c, iso, x + .2, y + .25, 1.3, 1.1, 19, 12, RoofStyle.thatch, gableWall: const Color(0xFF8A6440));
+      {
+        final a = iso.p(x + 1.55, y + .5);
+        final b = iso.p(x + 1.55, y + 1.5);
+        line(c, a + const Offset(0, -16), a, woodDark, 1.4);
+        line(c, b + const Offset(0, -16), b, woodDark, 1.4);
+        line(c, a + const Offset(0, -16), b + const Offset(0, -16), const Color(0xFFC9A66B), 1.8);
+        for (var i = 0; i < 5; i++) {
+          final p = Offset.lerp(a, b, (i + .7) / 5.6)! + const Offset(0, -15);
+          final col = i.isEven ? const Color(0xFF7B2E22) : const Color(0xFFB23A2E);
+          line(c, p, p + Offset(0, i.isEven ? 8 : 6), col, i.isEven ? 2.6 : 2.0);
+        }
+        final h = iso.p(x + 1.7, y + 1.0);
+        oval(c, h + const Offset(0, -1.5), 6, 2.6, const Color(0xFF5D4037));
+        oval(c, h + const Offset(0, -2), 3.6, 1.5, working ? const Color(0xFFFF7043) : const Color(0xFF4E342E));
+      }
     case 'xuong_mut':
       wallBox(c, iso, x + .25, y + .25, 1.3, 1.1, 0, 20, mudWall);
       leftWallRect(c, iso, x + .5, y + 1.35, x + .95, 0, 13, doorCol);

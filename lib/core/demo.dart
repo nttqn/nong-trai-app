@@ -146,6 +146,11 @@ Farm demoFarm(int stage, {int house = -1}) {
     anywhere('khung_cui');
     f.objs.last.jobs.add(Job('lua_to', now + 100000));
     anywhere('xuong_mut');
+    anywhere('gac_bep');
+    f.objs.last.jobs.add(Job('khoga', now + 100000));
+    for (final m in meatOf.values) {
+      f.inv[m] = (f.inv[m] ?? 0) + 4;
+    }
     // the second wave of village projects
     final inv = Map.of(f.inv);
     for (final id in ['tram_nuoc', 'khuyen_nong', 'den_duong', 'htx', 'san_bong', 'buu_dien']) {

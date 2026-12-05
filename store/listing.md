@@ -68,14 +68,14 @@ Game miễn phí, chơi trọn vẹn không cần nạp. Có quảng cáo; nhi�
 Hỗ trợ: trungsmail@gmail.com
 
 ## Có gì mới (bản 1.19.0, ≤ 500 ký tự)
-🏗️ 6 công trình nông thôn mới cho nhà nông lão làng (cấp 45–60):
-🌉 Cầu bê tông qua rạch: mọi thứ ở cù lao nhanh hơn
+🍖 Gà, vịt, trâu, bò có lúc cho thêm thịt. Gác bếp mới (cấp 18): khô gà, khô bò, thịt trâu gác bếp…
+🏗️ 6 công trình mới (cấp 45–60):
+🌉 Cầu bê tông: cù lao làm gì cũng nhanh hơn
 ❄️ Kho lạnh HTX: kho chứa thêm
-♻️ Điểm thu gom rác: rau màu, cây ăn quả có lúc thu gấp đôi
-🏡 Khu du lịch sinh thái: thêm ô đơn, đơn có món chế biến thưởng thêm
-🌤️ Trạm khí tượng: sân phơi khô nhanh hơn, mưa ướt ít thóc
+♻️ Thu gom rác: rau màu, cây ăn quả có lúc thu gấp đôi
+🏡 Du lịch sinh thái: thêm ô đơn, đơn có món chế biến thưởng thêm
+🌤️ Trạm khí tượng: sân phơi khô nhanh, mưa ướt ít thóc
 📚 Thư viện xã: Chuyến hàng lên phố trả thêm xu
-Cảm ơn bà con đã góp ý!
 
 ## Có gì mới (bản 1.18.0, ≤ 500 ký tự)
 🛶 Bè cá trên con rạch cù lao: nuôi cá điêu hồng, cá tra
@@ -195,14 +195,14 @@ Cảnh đêm dịu mắt hơn: làng không còn tối sẫm, vẫn giữ trăng
 Phiên bản đầu tiên: ruộng lúa, vườn rau, chuồng trại, ao cá, làng nghề, công trình nông thôn mới, hàng xóm và chợ phiên. Lịch âm với mùa vụ và 7 lễ hội, sân phơi thóc, album Ký ức làng quê.
 
 ## What's new (1.19.0, en-US)
-🏗️ 6 new village projects for veteran farmers (levels 45–60):
-🌉 Concrete bridge on the island: everything there is faster
+🍖 Chickens, ducks, buffalo and cows sometimes give meat. New Smoke Loft (level 18): dried chicken, beef jerky, smoked buffalo…
+🏗️ 6 new village projects (levels 45–60):
+🌉 Concrete bridge: everything on the island is faster
 ❄️ Co-op cold storage: more barn space
-♻️ Waste sorting point: beds and fruit trees sometimes give double
-🏡 Eco-tourism homestay: one more order slot, dish orders pay more
-🌤️ Weather station: the drying yard dries faster, rain wets less grain
-📚 Commune library: the city truck pays more
-Thanks to everyone who sent feedback!
+♻️ Waste sorting: beds and fruit trees sometimes give double
+🏡 Eco-homestay: one more order slot, dish orders pay more
+🌤️ Weather station: yard dries faster, rain wets less grain
+📚 Library: the city truck pays more
 
 ## What's new (1.18.0, en-US)
 🛶 Fish rafts on the island canal: tilapia, pangasius

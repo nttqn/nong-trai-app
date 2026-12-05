@@ -45,6 +45,11 @@ const items = <String, ItemDef>{
   'suade': ItemDef('suade', 'Sữa dê', '🍼', 75, Color(0xFFF1F1E6)),
   'matong': ItemDef('matong', 'Mật ong', '🍯', 120, Color(0xFFFFB300)),
   'ken': ItemDef('ken', 'Kén tằm', '🐛', 90, Color(0xFFFFF59D)),
+  // 1.19: meat a pen sometimes gives along with its product (see meatOf)
+  'thitga': ItemDef('thitga', 'Thịt gà', '🍗', 45, Color(0xFFF5C49A)),
+  'thitvit': ItemDef('thitvit', 'Thịt vịt', '🍗', 60, Color(0xFFE8A97E)),
+  'thittrau': ItemDef('thittrau', 'Thịt trâu', '🥩', 95, Color(0xFFC0645A)),
+  'thitbo': ItemDef('thitbo', 'Thịt bò', '🥩', 100, Color(0xFFD9735F)),
   // fish
   'caro': ItemDef('caro', 'Cá rô phi', '🐟', 16, Color(0xFF7FB3D5)),
   'catram': ItemDef('catram', 'Cá trắm', '🐟', 30, Color(0xFF5D8AA8)),
@@ -141,6 +146,12 @@ const items = <String, ItemDef>{
   'banhtet': ItemDef('banhtet', 'Bánh tét lá cẩm', '🟪', 465, Color(0xFF9575CD)),
   'laumam': ItemDef('laumam', 'Lẩu mắm miền Tây', '🍲', 800, Color(0xFFA1887F)),
   'gioqua': ItemDef('gioqua', 'Giỏ quà miệt vườn', '🧺', 2280, Color(0xFFFFB74D)),
+  // 1.19: Gác bếp
+  'lapxuong': ItemDef('lapxuong', 'Lạp xưởng gác bếp', '🌭', 520, Color(0xFFC62828)),
+  'khoga': ItemDef('khoga', 'Khô gà lá chanh', '🍗', 190, Color(0xFFFFB74D)),
+  'thittraugacbep': ItemDef('thittraugacbep', 'Thịt trâu gác bếp', '🥩', 390, Color(0xFF8D4A3A)),
+  'khobo': ItemDef('khobo', 'Khô bò', '🥩', 560, Color(0xFFB5452F)),
+  'vitnauchao': ItemDef('vitnauchao', 'Vịt nấu chao', '🍲', 380, Color(0xFFE6A15C)),
 };
 
 ItemDef item(String id) => items[id]!;
@@ -361,7 +372,20 @@ const recipes = <String, RecipeDef>{
   'banhtet': RecipeDef('banhtet', 'bep_mv', 42, {'nepcam': 3, 'dau': 2, 'thit': 1}, 'banhtet', 1, 4800, 24),
   'laumam': RecipeDef('laumam', 'bep_mv', 48, {'catra': 3, 'caqua': 2, 'nuocmam': 1}, 'laumam', 1, 5400, 32),
   'gioqua': RecipeDef('gioqua', 'lo_keo', 54, {'keodua': 2, 'banhpia': 1, 'mutsen': 1}, 'gioqua', 1, 7200, 55),
+  // 1.19: Gác bếp. Lạp xưởng comes first (upgrades ask for it) because pork is a pen's main product;
+  // the rest need meat that only drops now and then, so they never show up in orders.
+  'lapxuong': RecipeDef('lapxuong', 'gac_bep', 18, {'thit': 3, 'duong': 1}, 'lapxuong', 1, 2400, 15),
+  'khoga': RecipeDef('khoga', 'gac_bep', 18, {'thitga': 2, 'ot': 1}, 'khoga', 1, 1800, 9),
+  'thittraugacbep': RecipeDef('thittraugacbep', 'gac_bep', 19, {'thittrau': 2, 'ot': 2}, 'thittraugacbep', 1, 4200, 16),
+  'khobo': RecipeDef('khobo', 'gac_bep', 20, {'thitbo': 2, 'ot': 1, 'duong': 1}, 'khobo', 1, 3600, 20),
+  'vitnauchao': RecipeDef('vitnauchao', 'gac_bep', 22, {'thitvit': 2, 'dauphu': 1}, 'vitnauchao', 1, 2700, 14),
 };
+
+/// Meat a pen sometimes gives along with its product (1.19), by animal.
+const meatOf = {'ga': 'thitga', 'vit': 'thitvit', 'trau': 'thittrau', 'bo': 'thitbo'};
+
+/// Chance a collect also gives meat: 10%, up 5% a pen level.
+double meatChance(int penLevel) => .10 + .05 * penLevel;
 
 /// Dishes added after a workshop opened (1.15 on): never asked for by workshop upgrades, so what players had
 /// been saving up for the next level stays the same.
@@ -439,6 +463,8 @@ const buildings = <String, BuildingDef>{
       desc: 'Ươm tơ, dệt lụa, dệt chiếu cói, sửa tráp ăn hỏi.', xp: 45),
   'xuong_mut': BuildingDef('xuong_mut', 'Bếp chè mứt', BKind.factory, 2, 2, 36, 12000,
       desc: 'Mứt cam, nghệ mật ong, chè ngô, chè chuối, bánh flan, sữa chua nếp cẩm.', xp: 50),
+  'gac_bep': BuildingDef('gac_bep', 'Gác bếp', BKind.factory, 2, 2, 18, 9000,
+      desc: 'Hun khói thịt trên gác bếp: lạp xưởng, khô gà lá chanh, thịt trâu gác bếp, khô bò, vịt nấu chao.', xp: 40),
   'lo_keo': BuildingDef('lo_keo', 'Lò kẹo cù lao', BKind.factory, 2, 2, 25, 30000,
       desc: 'Kẹo dừa, chôm chôm ngâm, mứt sen, nước thanh long, chè sen long nhãn.', xp: 60),
   'bep_mv': BuildingDef('bep_mv', 'Bếp miệt vườn', BKind.factory, 2, 2, 28, 45000,

@@ -63,6 +63,8 @@ final optional = [
   for (final t in ['cay_mangcut', 'cay_saurieng']) ...[t, '${t}_qua'],
   // batch 26: third wave of village projects (1.19)
   'cau_be_tong', 'kho_lanh', 'thu_gom_rac', 'du_lich', 'tram_khi_tuong', 'thu_vien',
+  // batch 27: Gác bếp (1.19)
+  'gac_bep',
 ];
 
 /// Max width by on-map size: about 3x the largest zoom on a 3x phone.
@@ -85,7 +87,7 @@ int maxWidthFor(String key) {
   if (key.startsWith('nha_') || big.contains(key)) return 512;
   if (key.startsWith('nha_kho')) return 400;
   if (key.startsWith('chuong_') || const {'ao', 'may_xay', 'lo_banh', 'xuong_mia', 'xuong_ca',
-      'tram_bom', 'tram_y_te', 'cong_lang', 'cay_da', 'vuon_ong', 'xuong_dau', 'xuong_che', 'nha_tam', 'khung_cui', 'xuong_mut'}.contains(key)) {
+      'tram_bom', 'tram_y_te', 'cong_lang', 'cay_da', 'vuon_ong', 'xuong_dau', 'xuong_che', 'nha_tam', 'khung_cui', 'xuong_mut', 'gac_bep'}.contains(key)) {
     return 400;
   }
   return 256;
