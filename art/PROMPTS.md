@@ -604,7 +604,7 @@ Cute colorful casual mobile farm game character portrait, head and shoulders, fa
 
 ## Đợt 25 — Cù lao bên sông, bản B (18 ảnh)
 
-Chưa có ảnh nào. Trong lúc chờ, game dùng hình vẽ bằng code (bè, bếp, cây) và emoji (biểu tượng). Nên làm trước: `be_ca`, `bep_mv`, 4 ảnh cây, `item_saurieng` (emoji tạm 🍈 trông như dưa lưới), rồi tới các biểu tượng còn lại.
+✅ Đã có đủ 18 ảnh (05/12/2026), đã đưa vào game.
 
 **Công trình, cây:** như đợt 22 (dán một ảnh cùng loại đã có làm mẫu, câu mở đầu + **PHONG CÁCH** + lời nhắc riêng). Cây dán `cay_chomchom`, bếp dán `lo_keo`, bè dán `ben_do`. Chạy `dart run tool/sprites.dart <tên>` cho từng ảnh.
 
