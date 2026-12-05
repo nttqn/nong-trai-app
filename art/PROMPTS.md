@@ -667,3 +667,18 @@ Chưa có ảnh nào. Trong lúc chờ, game dùng hình vẽ bằng code (xư�
 | `item_thittraugacbep` | Several dark brown-red sticks of Vietnamese smoked buffalo meat (thịt trâu gác bếp) bundled on a banana leaf, one torn open showing fibrous meat, a small dish of chẩm chéo dipping salt with red chili beside it. |
 | `item_khobo` | A small plate of Vietnamese beef jerky (khô bò): thin red-brown strips glossy with chili and sugar, sprinkled with sesame seeds, a few strands of green papaya beside it. |
 | `item_vitnauchao` | A small clay pot of Vietnamese duck stewed in fermented tofu (vịt nấu chao): pieces of duck and taro in a thick creamy orange-tan sauce, a few green herbs on top, a small dish of chao (fermented bean curd) beside the pot. |
+
+## Đợt 28 (bản 1.19) — ảnh đại diện nhân vật cổ tích (6 ảnh, không bắt buộc)
+
+Nhân vật cổ tích Việt Nam do mình tự vẽ (không dùng nhân vật truyện tranh có bản quyền như Tí, Sửu, Dần, Mẹo). Chưa có ảnh thì game ẩn các ô này trong bảng chọn ảnh đại diện; có ảnh tới đâu hiện tới đó. Cách làm: dán `nv_be_na` làm mẫu + **PHONG CÁCH** + câu dưới đây. Ảnh vuông, nhân vật bán thân ở giữa, nền một màu ấm (không trong suốt), vì ảnh được cắt tròn. Lưu vào `art_src/` rồi chạy `dart run tool/sprites.dart <tên>`.
+
+Câu chung: *Square avatar portrait, head and shoulders of one character centred, friendly smile, looking at the viewer, a soft plain warm-coloured background filling the square, same painted style as the attached picture, no text.*
+
+| Tên file | Lời nhắc riêng |
+|---|---|
+| `av_chu_cuoi` | Chú Cuội from the Vietnamese moon legend: a cheerful young village man with a small topknot and brown peasant shirt, sitting under a stylised banyan tree with a big round full moon behind him, deep-blue night background. |
+| `av_thach_sanh` | Thạch Sanh, the kind woodcutter hero: a strong young man with long hair tied back, simple brown tunic, an axe over his shoulder and a little bow on his back, forest-green background. |
+| `av_co_tam` | Cô Tấm: a gentle young country girl in a brown áo tứ thân with a yellow yếm, black hair in a headscarf (khăn mỏ quạ), holding a small yellow thị fruit, soft pink background. |
+| `av_thanh_giong` | Thánh Gióng as a brave boy hero: iron helmet and armour, holding a bamboo stalk, a hint of an iron horse's head beside him, warm orange background. Heroic but cute, not scary. |
+| `av_be_chan_trau` | A buffalo-herder child: a smiling boy in a nón lá and shorts sitting on a water buffalo's back, playing a bamboo flute, light-green paddy background. |
+| `av_mai_an_tiem` | Mai An Tiêm from the watermelon legend: a young man in simple clothes holding a big striped watermelon cut open to show red flesh, sea-blue background. |

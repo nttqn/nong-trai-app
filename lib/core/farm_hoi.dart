@@ -88,10 +88,11 @@ extension FarmHoi on Farm {
     return pay;
   }
 
-  /// Frames the player has earned: one per tier reached in each game.
+  /// Frames the player has earned: one per tier reached in each game
+  /// and in the weddings.
   List<String> get framesOwned => [
-        for (final g in hoiGames)
-          for (var t = 1; t <= achTier(achById(g.ach)!); t++) frameId(g.ach, t),
+        for (final a in [...hoiGames.map((g) => g.ach), 'damcuoi'])
+          for (var t = 1; t <= achTier(achById(a)!); t++) frameId(a, t),
       ];
 
   String? setFrame(String id) {
@@ -103,4 +104,104 @@ extension FarmHoi on Farm {
 
   /// The picture and frame as sent with the farm's name ('av').
   String get avatarTag => avatarWithFrame(avatar, frame);
+}
+
+// ------------------------------------------------------------------ đám cưới
+/// Đám cưới làng: each weekend one villager marries off a child or
+/// grandchild; the farm brings three gifts (lễ mừng) from what it makes.
+class Wedding {
+  final String host, what;
+  const Wedding(this.host, this.what);
+  Villager get v => villagerList.firstWhere((x) => x.id == host);
+  String get title => 'Đám cưới nhà ${v.name}';
+}
+
+const weddings = [
+  Wedding('bac_nam', 'gả con gái út'),
+  Wedding('ong_sau', 'cưới vợ cho con trai'),
+  Wedding('ba_tu', 'cưới vợ cho cháu nội'),
+  Wedding('chu_bay', 'gả con gái'),
+  Wedding('truong_thon', 'cưới vợ cho con trai út'),
+];
+
+/// What may be brought to a wedding, cheapest first.
+const weddingGoods = [
+  'trung', 'gao', 'nep', 'xoi', 'thitga', 'thit', 'thitvit', 'chieu', 'cau', 'xoinepcam', 'banhcom', 'lua_to', 'trap_cuoi',
+];
+
+Wedding weddingOf(int weekKey) => weddings[weekIndex(weekKey) % weddings.length];
+
+extension FarmWedding on Farm {
+  static const gifts = 3;
+
+  Wedding get wedding => weddingOf(weekNow);
+
+  /// Goods this farm can come by: what it makes, and meat from its pens.
+  Set<String> get _canBring {
+    final p = producible().toSet();
+    return {
+      for (final id in weddingGoods)
+        if (p.contains(id) || meatOf.entries.any((e) => e.value == id && p.contains(animals[e.key]!.product))) id,
+    };
+  }
+
+  /// This weekend's lễ mừng, fixed the first time it is asked for.
+  Map<String, int> get weddingGifts {
+    final k = weekNow;
+    if (wedWeek != k || wedGifts.isEmpty) {
+      wedWeek = k;
+      wedGifts.clear();
+      wedDone.clear();
+      var can = _canBring.toList()..sort((a, b) => item(b).price.compareTo(item(a).price));
+      if (can.length < gifts) can = [...can, ...['trung', 'gao', 'thoc'].where((x) => !can.contains(x))];
+      final top = can.take(5).toList()..shuffle(math.Random(weekIndex(k)));
+      final target = 300 + 40 * level;
+      for (final id in top.take(gifts)) {
+        wedGifts[id] = (target / item(id).price).round().clamp(1, 20);
+      }
+    }
+    return wedGifts;
+  }
+
+  bool get weddingDone => weddingGifts.keys.every(wedDone.contains);
+
+  (int, int) weddingPay(String id) {
+    final n = weddingGifts[id] ?? 0;
+    return ((item(id).price * n * 1.5).round(), 10 + level ~/ 2);
+  }
+
+  String? canBringGift(String id) {
+    if (!hoiOpen) return 'Đám cưới làng tổ chức vào thứ Bảy, Chủ nhật';
+    final n = weddingGifts[id];
+    if (n == null) return 'Không có trong lễ mừng';
+    if (wedDone.contains(id)) return 'Đã mừng món này';
+    if (countOf(id) < n) return 'Thiếu ${item(id).name.toLowerCase()}';
+    return null;
+  }
+
+  /// Brings gift [id]; the last one also means the feast. Its text.
+  String? bringGift(String id) {
+    final err = canBringGift(id);
+    if (err != null) return err;
+    final n = weddingGifts[id]!;
+    _spend({id: n});
+    final (c, x) = weddingPay(id);
+    coins += c;
+    addXp(x);
+    wedDone.add(id);
+    _bondAdd(wedding.v, FarmBond.ptsAsked);
+    _ev('wedding_gift', {'item': id, 'qty': n});
+    if (weddingDone) {
+      final bonus = 500 + 50 * level;
+      coins += bonus;
+      _stat('wedding_done');
+      _ev('wedding_done', {'host': wedding.host, 'level': level});
+    }
+    _snd('coin');
+    _changed();
+    return null;
+  }
+
+  /// The feast's bonus, for the sheet.
+  int get weddingBonus => 500 + 50 * level;
 }

@@ -67,6 +67,7 @@ final achievements = <AchDef>[
   AchDef('nhayday', '🪢', 'Vua nhảy dây', 'Nhảy dây liền một hơi', [15, 40, 80], (f) => _s(f, 'hoi_jump_best')),
   AchDef('oanquan', '🪨', 'Vua ô ăn quan', 'Thắng ô ăn quan', [3, 15, 50], (f) => _s(f, 'hoi_oaq_win')),
   AchDef('oantuti', '✊', 'Thánh oẳn tù tì', 'Thắng oẳn tù tì', [5, 30, 100], (f) => _s(f, 'hoi_rps_win')),
+  AchDef('damcuoi', '💒', 'Khách quý đám cưới', 'Dự đủ lễ đám cưới làng', [1, 4, 10], (f) => _s(f, 'wedding_done')),
   // 1.18: cù lao, bản B
   AchDef('culao', '🏝️', 'Nhà vườn cù lao', 'Thu đặc sản chỉ có ở cù lao', [50, 300, 1500],
       (f) => _sum(f, {for (final id in farProducts) 'get:$id'}), coins: [2000, 10000, 40000], xp: [200, 800, 3000]),

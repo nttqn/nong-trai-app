@@ -256,6 +256,10 @@ class Farm {
   /// Hội làng (farm_hoi.dart): the day, and paid results that day per game.
   int hoiDay = 0;
   final Map<String, int> hoiDone = {};
+  /// Đám cưới làng (farm_hoi.dart): the week, its gifts, those brought.
+  int wedWeek = 0;
+  final Map<String, int> wedGifts = {};
+  final Set<String> wedDone = {};
 
   Farm({NowFn? now}) : now = now ?? wallClock;
 
@@ -1666,6 +1670,7 @@ class Farm {
         if (avatar.isNotEmpty) 'av': avatar,
         if (frame.isNotEmpty) 'fra': frame,
         if (hoiDay != 0) 'hoi': {'d': hoiDay, 'n': hoiDone},
+        if (wedWeek != 0) 'wed': {'w': wedWeek, 'g': wedGifts, 'd': wedDone.toList()},
         if (loginDay != 0) 'login': [loginDay, loginStreak],
         if (ach.isNotEmpty) 'ach': ach,
         if (title.isNotEmpty) 'title': title,
@@ -1744,6 +1749,14 @@ class Farm {
       f.loginStreak = login[1];
     }
     f.ach.addAll(Map<String, int>.from(j['ach'] ?? const {}));
+    final wed = j['wed'];
+    if (wed is Map && wed['g'] is Map) {
+      f.wedWeek = (wed['w'] as num?)?.toInt() ?? 0;
+      for (final e in (wed['g'] as Map).entries) {
+        if (items.containsKey(e.key) && e.value is num) f.wedGifts['${e.key}'] = (e.value as num).toInt();
+      }
+      f.wedDone.addAll([for (final x in (wed['d'] as List? ?? const [])) '$x']);
+    }
     final hoi = j['hoi'];
     if (hoi is Map) {
       f.hoiDay = (hoi['d'] as num?)?.toInt() ?? 0;

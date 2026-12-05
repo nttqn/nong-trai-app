@@ -65,6 +65,8 @@ final optional = [
   'cau_be_tong', 'kho_lanh', 'thu_gom_rac', 'du_lich', 'tram_khi_tuong', 'thu_vien',
   // batch 27: Gác bếp (1.19)
   'gac_bep',
+  // batch 28: folk-tale avatars (1.19)
+  'av_chu_cuoi', 'av_thach_sanh', 'av_co_tam', 'av_thanh_giong', 'av_be_chan_trau', 'av_mai_an_tiem',
 ];
 
 /// Max width by on-map size: about 3x the largest zoom on a 3x phone.
@@ -75,6 +77,7 @@ int maxWidthFor(String key) {
   if (key.startsWith('nguoi_') || key.startsWith('tre_') || key == 'be_thoi_sao') return 160; // villagers walking about
   if (key == 'thuyen_cheo') return 256; // the river sampan with its boatman
   if (key.startsWith('nv_')) return 256; // villagers' portraits (Bà con)
+  if (key.startsWith('av_')) return 256; // folk-tale avatars
   if (key.startsWith('item_') || key == 'cho_thuc' || key == 'cho_ngu') return 128;
   if (key == 'ho_sen') return 768; // one picture for the whole lake
   if (key.startsWith('cau_') || key.startsWith('san_phoi') || key == 'cay_du') return 400;

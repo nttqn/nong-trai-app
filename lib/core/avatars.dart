@@ -12,7 +12,13 @@ const avatars = [
   'trau', 'bo', 'de', 'lon', 'ga', 'vit', 'cho_thuc', 'bu_nhin',
   // produce
   'item_thoc', 'item_xoai', 'item_thanhlong', 'item_cachep',
+  // 1.19: Vietnamese folk-tale characters, our own drawings (art đợt 28);
+  // the picker shows each only once its picture is in the game
+  'av_chu_cuoi', 'av_thach_sanh', 'av_co_tam', 'av_thanh_giong', 'av_be_chan_trau', 'av_mai_an_tiem',
 ];
+
+/// Folk-tale pictures: square busts, shown cropped to the circle.
+bool avatarIsFolk(String id) => id.startsWith('av_');
 
 /// Khung ảnh (1.19, Hội làng): earned by the folk-game titles, three tiers
 /// each. Sent after the picture as 'picture|frame' (both short, so 'av'
@@ -24,7 +30,10 @@ class FrameDef {
   const FrameDef(this.id, this.name, this.icon, this.tier);
 }
 
-const _frameFamilies = {'nhayday': ('nd', '🪢', 'Nhảy dây'), 'oanquan': ('oq', '🪨', 'Ô ăn quan'), 'oantuti': ('tt', '✊', 'Oẳn tù tì')};
+const _frameFamilies = {
+  'nhayday': ('nd', '🪢', 'Nhảy dây'), 'oanquan': ('oq', '🪨', 'Ô ăn quan'), 'oantuti': ('tt', '✊', 'Oẳn tù tì'),
+  'damcuoi': ('dc', '💒', 'đám cưới'),
+};
 const frameTierNames = ['', 'đồng', 'bạc', 'vàng'];
 
 /// The frame for reaching [tier] (1..3) of achievement [ach].

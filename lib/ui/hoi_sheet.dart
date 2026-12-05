@@ -9,6 +9,7 @@ import 'package:flutter/scheduler.dart';
 
 import '../core/achievements.dart';
 import '../core/avatars.dart';
+import '../core/defs.dart';
 import '../core/farm.dart';
 import '../core/oan_quan.dart';
 import '../services/sound.dart';
@@ -60,10 +61,84 @@ class _HoiSheetState extends State<HoiSheet> {
             ),
           ),
           const SizedBox(height: 10),
+          _weddingCard(open),
+          const SizedBox(height: 10),
           for (final g in hoiGames) ...[_gameCard(g, open), const SizedBox(height: 10)],
         ]),
       ),
     ]);
+  }
+
+  Widget _weddingCard(bool open) {
+    final w = f.wedding;
+    final gifts = f.weddingGifts;
+    final done = f.weddingDone;
+    final a = achById('damcuoi')!;
+    final tier = f.achTier(a);
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: cardDeco(color: const Color(0xFFFFE4E1)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Text('💒', style: TextStyle(fontSize: 30)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(w.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Color(0xFFC62828))),
+              Text('${w.v.name} ${w.what}, mời cả làng đến chung vui. Mang lễ mừng đến góp vui nhé!',
+                  style: const TextStyle(fontSize: 12.5, color: brown, height: 1.3)),
+            ]),
+          ),
+        ]),
+        const SizedBox(height: 8),
+        for (final e in gifts.entries)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Row(children: [
+              ItemIcon(e.key, size: 30),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '${e.value} ${item(e.key).name.toLowerCase()} · có ${f.countOf(e.key)}\n'
+                  '+${fmtNum(f.weddingPay(e.key).$1)} xu, tình thân với ${w.v.name}',
+                  style: const TextStyle(fontSize: 12.5, color: brown, fontWeight: FontWeight.w700, height: 1.3),
+                ),
+              ),
+              if (f.wedDone.contains(e.key))
+                const Text('✅', style: TextStyle(fontSize: 22))
+              else
+                PillButton('Mừng',
+                    dense: true,
+                    color: const Color(0xFFD84315),
+                    onTap: open && f.countOf(e.key) >= e.value ? () => _bring(e.key) : null),
+            ]),
+          ),
+        Text(
+          done
+              ? '🎉 Bạn đã dự tiệc cưới! Hẹn cuối tuần sau.'
+              : (open
+                  ? 'Mừng đủ ${gifts.length} món để dự tiệc: thêm ${fmtNum(f.weddingBonus)} xu.'
+                  : 'Đám cưới tổ chức vào thứ Bảy, Chủ nhật. Chuẩn bị lễ mừng từ bây giờ nhé!'),
+          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: done ? greenDark : brownLight),
+        ),
+        Text(
+          tier >= 3
+              ? '👑 ${a.title}: đã đạt khung vàng'
+              : '${a.icon} ${a.title}: ${f.stats['wedding_done'] ?? 0}/${a.tiers[tier]} đám cưới → khung ${frameTierNames[tier + 1]}',
+          style: const TextStyle(fontSize: 12, color: brown, fontWeight: FontWeight.w800),
+        ),
+      ]),
+    );
+  }
+
+  void _bring(String id) {
+    final wasDone = f.weddingDone;
+    final err = f.bringGift(id);
+    setState(() {});
+    widget.report(err,
+        ok: f.weddingDone && !wasDone
+            ? '🎉 Dự tiệc cưới nhà ${f.wedding.v.name}: +${fmtNum(f.weddingBonus)} xu'
+            : 'Đã mừng ${item(id).name.toLowerCase()}');
   }
 
   Widget _gameCard(HoiGame g, bool open) {

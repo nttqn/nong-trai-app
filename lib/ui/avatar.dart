@@ -27,6 +27,8 @@ class Avatar extends StatelessWidget {
     final Widget child;
     if (img == null) {
       child = Text('🌾', style: TextStyle(fontSize: size * .52));
+    } else if (avatarIsFolk(av)) {
+      child = RawImage(image: img, width: size, height: size, fit: BoxFit.cover, filterQuality: FilterQuality.medium);
     } else if (avatarIsPortrait(av)) {
       child = Transform.scale(
         scale: 1.25,
@@ -163,7 +165,7 @@ Future<bool> pickAvatar(BuildContext context, Farm farm) async {
                 mainAxisSpacing: 8,
                 crossAxisSpacing: 8,
                 children: [
-                  for (final id in avatars)
+                  for (final id in avatars.where((id) => !avatarIsFolk(id) || Sprites.has(id)))
                     GestureDetector(
                       onTap: () => Navigator.pop(d, id),
                       child: Container(
