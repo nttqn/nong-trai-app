@@ -45,6 +45,7 @@ import 'extras.dart';
 import 'far_sheet.dart';
 import 'leaderboard_sheet.dart';
 import 'contest_sheet.dart';
+import 'hoi_sheet.dart';
 import 'kite.dart';
 import 'truck_sheet.dart';
 import 'world_map.dart';
@@ -959,7 +960,7 @@ class _FarmScreenState extends State<FarmScreen>
         StatefulBuilder(
           builder: (bc, set) => ListTile(
             dense: true,
-            leading: Avatar(farm.avatar, size: 36),
+            leading: Avatar(farm.avatarTag, size: 36),
             title: const Text('Ảnh đại diện', style: TextStyle(color: brown, fontWeight: FontWeight.w900)),
             subtitle: Text(farm.name.isEmpty ? 'Chọn ảnh hiện cạnh tên ở chat, bảng xếp hạng' : farm.name,
                 maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: brownLight, fontSize: 12)),
@@ -1421,7 +1422,8 @@ class _FarmScreenState extends State<FarmScreen>
   }
 
   int get _moreBadge =>
-      farm.memNewCount + farm.achReadyCount + farm.ocopReady + farm.friendsBadge + (farm.level >= FarmRiver.riverLevel && farm.riverCasts > 0 ? 1 : 0);
+      farm.memNewCount + farm.achReadyCount + farm.ocopReady + farm.friendsBadge + (farm.level >= FarmRiver.riverLevel && farm.riverCasts > 0 ? 1 : 0) +
+      (farm.hoiBadge > 0 ? 1 : 0);
 
   Widget _side(String icon, VoidCallback onTap, {Widget? child}) => Padding(
         padding: const EdgeInsets.only(bottom: 6),
@@ -1472,6 +1474,8 @@ class _FarmScreenState extends State<FarmScreen>
                   () => go(c, _openTruck), badge: farm.truckReady),
               _moreTile(farm.contestOpen ? farm.contest.icon : '🔒',
                   farm.contestOpen ? 'Hội thi' : 'Hội thi · cấp ${FarmContest.contestLevel}', () => go(c, _openContest)),
+              _moreTile(farm.hoiUnlocked ? '🎪' : '🔒', farm.hoiUnlocked ? 'Hội làng' : 'Hội làng · cấp ${FarmHoi.openLevel}',
+                  () => go(c, _openHoi), badge: farm.hoiBadge > 0 ? 1 : 0),
               _moreTile(farm.bondOpen ? '❤️' : '🔒', farm.bondOpen ? 'Bà con' : 'Bà con · cấp ${FarmBond.openLevel}',
                   () => go(c, _openBond), badge: farm.bondBadge),
               _moreTile(farm.ocopOpen ? '🎖️' : '🔒', farm.ocopOpen ? 'OCOP' : 'OCOP · cấp ${FarmOcop.openLevel}',
@@ -1707,6 +1711,18 @@ class _FarmScreenState extends State<FarmScreen>
     if (c == null) return;
     _callerSaid = d;
     _say('👋 ${c.v.name} ghé nhà chơi! Chạm 👋 để ra đón');
+  }
+
+  void _openHoi() {
+    if (!farm.hoiUnlocked) {
+      _report('Hội làng mở ở cấp ${FarmHoi.openLevel}');
+      return;
+    }
+    SoundService.instance.play('tap');
+    _select(null);
+    showFarmSheet(context, (_) => HoiSheet(farm, _report), height: .86).then((_) {
+      if (mounted) setState(() {});
+    });
   }
 
   void _openContest() {

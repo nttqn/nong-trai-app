@@ -249,7 +249,7 @@ class _VisitScreenState extends State<VisitScreen> with SingleTickerProviderStat
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.arrow_back_rounded, color: brown),
                   ),
-                  Avatar(nb.avatar, size: 40),
+                  Avatar(nb.avatarTag, size: 40),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [

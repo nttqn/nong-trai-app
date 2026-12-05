@@ -154,7 +154,7 @@ class Neighbors extends ChangeNotifier {
   VillageInfo? mine(Farm f) {
     final uid = myUid;
     if (uid == null || f.name.trim().isEmpty || Leaderboard.instance.hidden) return null;
-    return VillageInfo(uid, f.name, f.level, f.houseLevel, f.title, null, f.avatar);
+    return VillageInfo(uid, f.name, f.level, f.houseLevel, f.title, null, f.avatarTag);
   }
 
   static VillageInfo? _info(String id, Map<String, dynamic> m) {

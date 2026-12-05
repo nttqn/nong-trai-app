@@ -42,7 +42,7 @@ class Friends extends ChangeNotifier {
   Map<String, Object?> _from(Farm f, String kind) => {
         'from': myUid,
         'name': f.name.trim().isEmpty ? 'Hàng xóm' : f.name.trim(),
-        'av': f.avatar,
+        'av': f.avatarTag,
         'level': f.level,
         'kind': kind,
         'at': FieldValue.serverTimestamp(),
@@ -147,7 +147,7 @@ class Friends extends ChangeNotifier {
     try {
       await _asks.doc(me).set({
         'name': f.name.trim().isEmpty ? 'Hàng xóm' : f.name.trim(),
-        'av': f.avatar,
+        'av': f.avatarTag,
         'level': f.level,
         'item': a.item,
         'qty': a.qty,

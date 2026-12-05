@@ -1,6 +1,8 @@
 // Ảnh đại diện: the round picture next to a farm's name, and the picker
 // (lib/core/avatars.dart).
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../core/avatars.dart';
@@ -18,7 +20,9 @@ class Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final av = avatarOf(id);
+    final tagged = avatarOf(id);
+    final av = avatarBase(tagged);
+    final fr = frames[avatarFrame(tagged)];
     final img = av.isEmpty ? null : Sprites.image(av);
     final Widget child;
     if (img == null) {
@@ -42,7 +46,7 @@ class Avatar extends StatelessWidget {
         child: RawImage(image: img, fit: BoxFit.contain, filterQuality: FilterQuality.medium),
       );
     }
-    return Container(
+    final pic = Container(
       width: size,
       height: size,
       alignment: Alignment.center,
@@ -50,11 +54,84 @@ class Avatar extends StatelessWidget {
       decoration: const BoxDecoration(color: Color(0xFFFFE9B8), shape: BoxShape.circle),
       foregroundDecoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(color: const Color(0xFFD9B97A), width: size >= 40 ? 2 : 1.4),
+        border: fr != null
+            ? Border.all(color: frameColors[fr.tier].$1, width: math.max(2.2, size * .085))
+            : Border.all(color: const Color(0xFFD9B97A), width: size >= 40 ? 2 : 1.4),
       ),
       child: child,
     );
+    if (fr == null) return pic;
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(clipBehavior: Clip.none, children: [
+        pic,
+        // a thin light rim inside the frame, so it reads as metal
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Container(
+              margin: EdgeInsets.all(math.max(2.2, size * .085) - .6),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: frameColors[fr.tier].$2, width: math.max(.8, size * .025)),
+              ),
+            ),
+          ),
+        ),
+        if (size >= 26)
+          Positioned(
+            right: -size * .06,
+            bottom: -size * .06,
+            child: Container(
+              width: size * .42,
+              height: size * .42,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: frameColors[fr.tier].$1,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: math.max(1, size * .03)),
+              ),
+              child: Text(fr.icon, style: TextStyle(fontSize: size * .22, height: 1)),
+            ),
+          ),
+      ]),
+    );
   }
+}
+
+/// Frame colours by tier (1 đồng, 2 bạc, 3 vàng): the ring and its rim.
+const frameColors = [
+  (Color(0xFFD9B97A), Color(0xFFFFF3D6)),
+  (Color(0xFFB8733A), Color(0xFFF2C79B)),
+  (Color(0xFF9EA7B0), Color(0xFFF1F4F6)),
+  (Color(0xFFE0A800), Color(0xFFFFF0A8)),
+];
+
+Widget _frameCell(BuildContext d, Farm farm, String fr) {
+  final owned = fr.isEmpty || farm.framesOwned.contains(fr);
+  final on = farm.frame == fr;
+  return GestureDetector(
+    onTap: owned ? () => Navigator.pop(d, 'f:$fr') : null,
+    child: Tooltip(
+      message: fr.isEmpty ? 'Không khung' : frames[fr]!.name,
+      child: Opacity(
+        opacity: owned ? 1 : .3,
+        child: Container(
+          padding: const EdgeInsets.all(3),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: on ? green : Colors.transparent, width: 3),
+          ),
+          child: LayoutBuilder(
+            builder: (_, c) => Stack(alignment: Alignment.center, children: [
+              Avatar(avatarWithFrame(farm.avatar, fr), size: c.maxWidth * .86),
+              if (!owned) const Text('🔒', style: TextStyle(fontSize: 16)),
+            ]),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Lets the player pick [farm]'s picture. True if it changed.
@@ -98,8 +175,16 @@ Future<bool> pickAvatar(BuildContext context, Farm farm) async {
                         child: LayoutBuilder(builder: (_, c) => Avatar(id, size: c.maxWidth)),
                       ),
                     ),
+                  // Khung ảnh: earned at the Hội làng (farm_hoi.dart)
+                  for (final fr in ['', ...frames.keys])
+                    _frameCell(d, farm, fr),
                 ],
               ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Khung ảnh: đạt danh hiệu trò chơi ở Hội làng cuối tuần để mở khung đồng, bạc, vàng.',
+              style: TextStyle(color: brownLight, fontSize: 11.5),
             ),
           ],
         ),
@@ -108,6 +193,11 @@ Future<bool> pickAvatar(BuildContext context, Farm farm) async {
     ),
   );
   if (pick == null || pick == farm.avatar) return false;
+  if (pick.startsWith('f:')) {
+    final fr = pick.substring(2);
+    if (fr == farm.frame || farm.setFrame(fr) != null) return false;
+    return true;
+  }
   farm.avatar = pick;
   farm.rev++; // saves (and later uploads) the new picture
   return true;

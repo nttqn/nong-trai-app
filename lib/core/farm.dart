@@ -31,6 +31,7 @@ part 'farm_bond.dart';
 part 'farm_far.dart';
 part 'farm_stock.dart';
 part 'farm_friends.dart';
+part 'farm_hoi.dart';
 
 typedef NowFn = int Function();
 /// Game time (core/clock.dart): the phone's date and time setting can't move it.
@@ -250,6 +251,11 @@ class Farm {
   String name = '';
   /// Ảnh đại diện (core/avatars.dart), '' until the player picks one.
   String avatar = '';
+  /// Khung ảnh (avatars.dart frames), '' for none.
+  String frame = '';
+  /// Hội làng (farm_hoi.dart): the day, and paid results that day per game.
+  int hoiDay = 0;
+  final Map<String, int> hoiDone = {};
 
   Farm({NowFn? now}) : now = now ?? wallClock;
 
@@ -1658,6 +1664,8 @@ class Farm {
         'savedAt': savedAt,
         if (name.isNotEmpty) 'name': name,
         if (avatar.isNotEmpty) 'av': avatar,
+        if (frame.isNotEmpty) 'fra': frame,
+        if (hoiDay != 0) 'hoi': {'d': hoiDay, 'n': hoiDone},
         if (loginDay != 0) 'login': [loginDay, loginStreak],
         if (ach.isNotEmpty) 'ach': ach,
         if (title.isNotEmpty) 'title': title,
@@ -1722,7 +1730,8 @@ class Farm {
       ..questBase = j['questBase'] ?? 0
       ..savedAt = j['savedAt'] ?? 0
       ..name = j['name'] ?? ''
-      ..avatar = avatarOf(j['av'])
+      ..avatar = avatarBase(avatarOf(j['av']))
+      ..frame = j['fra'] is String && frames.containsKey(j['fra']) ? j['fra'] as String : ''
       ..title = j['title'] ?? ''
       ..tut = j['tut'] ?? tutDone
       ..moonKey = j['moon'] ?? '';
@@ -1735,6 +1744,16 @@ class Farm {
       f.loginStreak = login[1];
     }
     f.ach.addAll(Map<String, int>.from(j['ach'] ?? const {}));
+    final hoi = j['hoi'];
+    if (hoi is Map) {
+      f.hoiDay = (hoi['d'] as num?)?.toInt() ?? 0;
+      final n = hoi['n'];
+      if (n is Map) {
+        for (final e in n.entries) {
+          if (e.value is num) f.hoiDone['${e.key}'] = (e.value as num).toInt();
+        }
+      }
+    }
     f.stalls.addAll([for (final s in (j['stalls'] as List? ?? const [])) Stall.fromJson(Map<String, dynamic>.from(s))]);
     // saves from the smaller map: same tiles, lots renumbered, and the new
     // outer lots get their bushes and rocks
