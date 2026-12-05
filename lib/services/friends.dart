@@ -127,6 +127,22 @@ class Friends extends ChangeNotifier {
     return null;
   }
 
+  /// Gia đình: calls friend [uid] [role] and tells them.
+  Future<String?> setRole(Farm f, String uid, String role) async {
+    final me = myUid;
+    if (!available || me == null) return 'Đăng nhập để chọn vai';
+    final err = f.setRole(uid, role);
+    if (err != null) return err;
+    try {
+      await _mail(uid)
+          .doc('${me}_friend_${DateTime.now().millisecondsSinceEpoch}')
+          .set({..._from(f, 'friend'), 'item': 'vai:$role'}).timeout(_t);
+    } catch (e) {
+      debugPrint('family role failed: $e');
+    }
+    return null;
+  }
+
   // ------------------------------------------------------------ đổi công
   Future<String?> postAsk(Farm f, String item, int qty) async {
     final me = myUid;
@@ -219,6 +235,12 @@ class Friends extends ChangeNotifier {
           switch (m['kind']) {
             case 'friend':
               if (f.gotInvite(from, name, av, level) && !f.isFriend(from)) lines.add('👋 $name đã kết bạn với bạn');
+              // 1.19: a family role rides in 'item' ('vai:cha'); older games ignore it
+              final it = m['item'];
+              if (it is String && it.startsWith('vai:')) {
+                final line = f.gotRole(from, name, it.substring(4));
+                if (line != null) lines.add(line);
+              }
             case 'gift':
               final line = f.receiveGift(from, name, (m['day'] as num?)?.toInt() ?? 0);
               if (line != null) lines.add(line);

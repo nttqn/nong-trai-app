@@ -367,7 +367,7 @@ List<OpenAsk> demoFriends(Farm f) {
   ];
   for (final (i, p) in people.indexed) {
     f.friends[p.$1] = Friend(p.$1, p.$2, av: p.$3, level: p.$4, since: day, back: i != 4, gave: 3 - i % 3, got: i % 4,
-        giftDay: i == 1 ? day : 0);
+        giftDay: i == 1 ? day : 0, role: const ['ba', '', 'co', '', ''][i], theirRole: const ['', '', '', '', 'anh'][i]);
   }
   f.friendInvites.add(const FriendInvite('u6', 'Làng Chài Ven Sông', '', 27));
   f.friendAsk = FriendAsk('ngo', 20, now - 3 * 3600000, got: 8);

@@ -13,12 +13,21 @@ class Friend {
   String name, av;
   int level, since, giftDay, gave, got;
   bool back;
+
+  /// Gia đình (1.19): what this farm calls them ([familyRoles] key, '' if
+  /// not family), and what they call this farm.
+  String role, theirRole;
   Friend(this.uid, this.name,
-      {this.av = '', this.level = 1, this.since = 0, this.giftDay = 0, this.gave = 0, this.got = 0, this.back = false});
+      {this.av = '', this.level = 1, this.since = 0, this.giftDay = 0, this.gave = 0, this.got = 0, this.back = false,
+      this.role = '', this.theirRole = ''});
+
+  bool get family => role.isNotEmpty;
 
   Map<String, dynamic> toJson() => {
         'n': name, 'l': level, 's': since,
         if (av.isNotEmpty) 'a': av,
+        if (role.isNotEmpty) 'r': role,
+        if (theirRole.isNotEmpty) 'v': theirRole,
         if (giftDay != 0) 'g': giftDay,
         if (gave != 0) 'h': gave,
         if (got != 0) 'm': got,
@@ -32,9 +41,16 @@ class Friend {
     int n(String k) => (o[k] as num?)?.toInt() ?? 0;
     return Friend(uid, name,
         av: o['a'] is String ? o['a'] as String : '',
-        level: math.max(1, n('l')), since: n('s'), giftDay: n('g'), gave: n('h'), got: n('m'), back: n('b') == 1);
+        level: math.max(1, n('l')), since: n('s'), giftDay: n('g'), gave: n('h'), got: n('m'), back: n('b') == 1,
+        role: familyRoles.containsKey(o['r']) ? o['r'] as String : '',
+        theirRole: familyRoles.containsKey(o['v']) ? o['v'] as String : '');
   }
 }
+
+/// Gia đình (1.19, from a player's review): roles a friend can be given.
+const familyRoles = {
+  'ong': 'Ông', 'ba': 'Bà', 'cha': 'Ba', 'me': 'Mẹ', 'chu': 'Chú', 'co': 'Cô', 'anh': 'Anh', 'chi': 'Chị', 'em': 'Em',
+};
 
 /// Someone who added this farm and is not on its list yet.
 class FriendInvite {
@@ -82,6 +98,9 @@ extension FarmFriends on Farm {
   static const askMax = 30, askHours = 24;
   /// Coins for helping: the goods' price times this.
   static const helpPay = 1.3;
+  /// Gia đình: how many, and the bonus on gifts from them / help to them.
+  static const maxFamily = 8;
+  static const familyGift = .5, familyHelp = .2;
 
   bool get friendsOpen => level >= openLevel;
 
@@ -144,9 +163,36 @@ extension FarmFriends on Farm {
     if (level != null && level > 0) f.level = level;
   }
 
-  /// Friends, those who added back first, then by level.
+  /// Friends: family first, then those who added back, then by level.
   List<Friend> get friendList => friends.values.toList()
-    ..sort((a, b) => a.back != b.back ? (a.back ? -1 : 1) : b.level.compareTo(a.level));
+    ..sort((a, b) => a.family != b.family
+        ? (a.family ? -1 : 1)
+        : (a.back != b.back ? (a.back ? -1 : 1) : b.level.compareTo(a.level)));
+
+  // ---------------------------------------------------------------- gia đình
+  int get familyCount => friends.values.where((f) => f.family).length;
+
+  /// Calls friend [uid] [role] ('' to take them out of the family).
+  String? setRole(String uid, String role) {
+    final f = friends[uid];
+    if (f == null) return 'Chưa là bạn bè';
+    if (role.isNotEmpty && !familyRoles.containsKey(role)) return 'Không có vai này';
+    if (role.isNotEmpty && !f.family && familyCount >= maxFamily) return 'Gia đình tối đa $maxFamily người';
+    f.role = role;
+    if (role.isNotEmpty) _stat('family_set');
+    _ev('family_role', {'role': role.isEmpty ? 'none' : role});
+    _changed();
+    return null;
+  }
+
+  /// Friend [uid] calls this farm [role]. Its text, or null if nothing new.
+  String? gotRole(String uid, String name, String role) {
+    final f = friends[uid];
+    if (f == null || (role.isNotEmpty && !familyRoles.containsKey(role)) || f.theirRole == role) return null;
+    f.theirRole = role;
+    _changed();
+    return role.isEmpty ? null : '👨‍👩‍👧 $name nhận bạn làm ${familyRoles[role]} trong gia đình';
+  }
 
   // ---------------------------------------------------------------- gifts
   bool giftSent(String uid) => friends[uid]?.giftDay == _today;
@@ -191,7 +237,8 @@ extension FarmFriends on Farm {
     if (!giftSeen.add('$uid|$day')) return null;
     if (giftsToday >= giftsPerDay) return null;
     giftsToday++;
-    final (kind, n) = giftOf(uid, day);
+    var (kind, n) = giftOf(uid, day);
+    if (kind != GiftKind.ticket && friends[uid]?.family == true) n = (n * (1 + familyGift)).round();
     final String what;
     switch (kind) {
       case GiftKind.ticket:
@@ -269,8 +316,9 @@ extension FarmFriends on Farm {
 
   int get helpsLeft => helpDayKey == _today ? math.max(0, helpsPerDay - helpsToday) : helpsPerDay;
 
-  /// Coins and xp for giving [n] of [item].
-  (int, int) helpPayOf(String id, int n) => ((item(id).price * n * helpPay).round(), 3 * n + level);
+  /// Coins and xp for giving [n] of [item] (to friend [uid]: more for family).
+  (int, int) helpPayOf(String id, int n, [String? uid]) =>
+      ((item(id).price * n * (helpPay + (friends[uid]?.family == true ? familyHelp : 0))).round(), 3 * n + level);
 
   String? canHelp(String uid, OpenAsk a, int n) {
     if (!isFriend(uid)) return 'Chưa là bạn bè';
@@ -286,7 +334,7 @@ extension FarmFriends on Farm {
     final err = canHelp(uid, a, n);
     if (err != null) return err;
     _spend({a.item: n});
-    final (c, x) = helpPayOf(a.item, n);
+    final (c, x) = helpPayOf(a.item, n, uid);
     coins += c;
     addXp(x);
     if (helpDayKey != _today) {
