@@ -61,25 +61,36 @@ final optional = [
   // batch 25: the cù lao, bản B
   'be_ca', 'bep_mv',
   for (final t in ['cay_mangcut', 'cay_saurieng']) ...[t, '${t}_qua'],
+  // batch 26: third wave of village projects (1.19)
+  'cau_be_tong', 'kho_lanh', 'thu_gom_rac', 'du_lich', 'tram_khi_tuong', 'thu_vien',
+  // batch 27: Gác bếp (1.19)
+  'gac_bep',
+  // batch 28: folk-tale avatars (1.19)
+  'av_chu_cuoi', 'av_thach_sanh', 'av_co_tam', 'av_thanh_giong', 'av_be_chan_trau', 'av_mai_an_tiem',
 ];
 
 /// Max width by on-map size: about 3x the largest zoom on a 3x phone.
 int maxWidthFor(String key) {
   const animals = {'ga', 'vit', 'lon', 'trau', 'bo', 'de'};
-  const big = {'cho_que', 'dinh_lang', 'truong', 'nha_van_hoa', 'htx', 'san_bong'};
+  const big = {'cho_que', 'dinh_lang', 'truong', 'nha_van_hoa', 'htx', 'san_bong', 'du_lich'};
   if (animals.contains(key) || animals.any((a) => key == '${a}_an' || key == '${a}_nam')) return 160;
   if (key.startsWith('nguoi_') || key.startsWith('tre_') || key == 'be_thoi_sao') return 160; // villagers walking about
   if (key == 'thuyen_cheo') return 256; // the river sampan with its boatman
   if (key.startsWith('nv_')) return 256; // villagers' portraits (Bà con)
+  if (key.startsWith('av_')) return 256; // folk-tale avatars
   if (key.startsWith('item_') || key == 'cho_thuc' || key == 'cho_ngu') return 128;
   if (key == 'ho_sen') return 768; // one picture for the whole lake
   if (key.startsWith('cau_') || key.startsWith('san_phoi') || key == 'cay_du') return 400;
   if (key == 'nha_tam' || key == 'ham_chua' || key == 'ao_sen' || key == 'xe_bo') return 400;
-  if (const {'lo_keo', 'bep_mv', 'be_ca', 'ben_do', 'vua_lua', 'tram_nuoc', 'khuyen_nong', 'buu_dien'}.contains(key)) return 400;
+  if (const {'lo_keo', 'bep_mv', 'be_ca', 'ben_do', 'vua_lua', 'tram_nuoc', 'khuyen_nong', 'buu_dien',
+      'kho_lanh', 'thu_gom_rac', 'thu_vien'}.contains(key)) {
+    return 400;
+  }
+  if (key == 'tram_khi_tuong') return 256;
   if (key.startsWith('nha_') || big.contains(key)) return 512;
   if (key.startsWith('nha_kho')) return 400;
   if (key.startsWith('chuong_') || const {'ao', 'may_xay', 'lo_banh', 'xuong_mia', 'xuong_ca',
-      'tram_bom', 'tram_y_te', 'cong_lang', 'cay_da', 'vuon_ong', 'xuong_dau', 'xuong_che', 'nha_tam', 'khung_cui', 'xuong_mut'}.contains(key)) {
+      'tram_bom', 'tram_y_te', 'cong_lang', 'cay_da', 'vuon_ong', 'xuong_dau', 'xuong_che', 'nha_tam', 'khung_cui', 'xuong_mut', 'gac_bep'}.contains(key)) {
     return 400;
   }
   return 256;

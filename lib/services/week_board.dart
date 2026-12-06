@@ -76,7 +76,7 @@ class WeekBoard {
     final uid = myUid;
     final week = _week(f), pts = _pts(f);
     if (!canSubmit || uid == null || f.name.trim().isEmpty || pts <= 0 || week != f.weekNow) return;
-    final key = '$week|$pts|${f.level}|${f.name}|${f.avatar}';
+    final key = '$week|$pts|${f.level}|${f.name}|${f.avatarTag}';
     if (key == _sent) return;
     final at = _sentAt;
     if (!force && week == _sentWeek && at != null && DateTime.now().difference(at) < Leaderboard.quiet) return;
@@ -85,7 +85,7 @@ class WeekBoard {
         'name': f.name.length > 24 ? f.name.substring(0, 24) : f.name,
         'level': f.level,
         'pts': pts,
-        if (f.avatar.isNotEmpty) 'av': f.avatar,
+        if (f.avatarTag.isNotEmpty) 'av': f.avatarTag,
         'updated': FieldValue.serverTimestamp(),
       }).timeout(const Duration(seconds: 10));
       _sent = key;

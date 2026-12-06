@@ -146,6 +146,11 @@ Farm demoFarm(int stage, {int house = -1}) {
     anywhere('khung_cui');
     f.objs.last.jobs.add(Job('lua_to', now + 100000));
     anywhere('xuong_mut');
+    anywhere('gac_bep');
+    f.objs.last.jobs.add(Job('khoga', now + 100000));
+    for (final m in meatOf.values) {
+      f.inv[m] = (f.inv[m] ?? 0) + 4;
+    }
     // the second wave of village projects
     final inv = Map.of(f.inv);
     for (final id in ['tram_nuoc', 'khuyen_nong', 'den_duong', 'htx', 'san_bong', 'buu_dien']) {
@@ -174,6 +179,24 @@ Farm demoFarm(int stage, {int house = -1}) {
       if (o.def.kind == BKind.pond) o.crop = 'luon';
       i++;
     }
+  }
+  if (stage >= 5) {
+    // 1.19: the third wave of village projects
+    f.level = 62;
+    final coins = f.coins;
+    f.coins = 1 << 30;
+    // room for them: the lots west of the village, cleared
+    for (var lot = 0; lot < lotsPerSide * lotsPerSide; lot++) {
+      if (lot % lotsPerSide <= 1) f.lots.add(lot);
+    }
+    f.objs.removeWhere((o) => o.def.kind == BKind.obstacle);
+    for (final id in ['kho_lanh', 'thu_gom_rac', 'du_lich', 'tram_khi_tuong', 'thu_vien']) {
+      for (final e in bdef(id).goods.entries) {
+        f.inv[e.key] = (f.inv[e.key] ?? 0) + e.value;
+      }
+      anywhere(id);
+    }
+    f.coins = coins;
   }
   // guard dog, fed, next to the house
   for (var i = 0; i < mapSize * mapSize && f.dog == null; i++) {
@@ -320,6 +343,11 @@ void demoFar(Farm f, {bool stay = true}) {
     put('cay_saurieng', 14 + i, 15, prog: i.isEven ? .5 : 1.2);
   }
   put('bep_mv', 16, 13);
+  // 1.19: with ?demo=5 the farm is past cấp 45 and has the concrete bridge
+  if (f.level >= bdef('cau_be_tong').level) {
+    f.inv.addAll(bdef('cau_be_tong').goods);
+    f.build('cau_be_tong', 0, 0);
+  }
   f.land = stay ? 1 : 0;
   f.fx.clear();
 }
@@ -339,7 +367,7 @@ List<OpenAsk> demoFriends(Farm f) {
   ];
   for (final (i, p) in people.indexed) {
     f.friends[p.$1] = Friend(p.$1, p.$2, av: p.$3, level: p.$4, since: day, back: i != 4, gave: 3 - i % 3, got: i % 4,
-        giftDay: i == 1 ? day : 0);
+        giftDay: i == 1 ? day : 0, role: const ['ba', '', 'co', '', ''][i], theirRole: const ['', '', '', '', 'anh'][i]);
   }
   f.friendInvites.add(const FriendInvite('u6', 'Làng Chài Ven Sông', '', 27));
   f.friendAsk = FriendAsk('ngo', 20, now - 3 * 3600000, got: 8);

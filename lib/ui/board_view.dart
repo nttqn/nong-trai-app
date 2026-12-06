@@ -261,7 +261,7 @@ class _BoardListState extends State<BoardList> {
             width: 34,
             child: Text(medal,
                 style: TextStyle(fontWeight: FontWeight.w900, color: brown, fontSize: place >= 1000 ? 11.5 : 15))),
-        Avatar(me ? f.avatar : r.av, size: 28),
+        Avatar(me ? f.avatarTag : r.av, size: 28),
         const SizedBox(width: 8),
         Expanded(
           child: Text(r.name,

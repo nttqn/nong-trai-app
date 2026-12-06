@@ -162,8 +162,8 @@ void main() {
     expect(f.achReady(a), isTrue);
   });
 
-  test('a save with rafts and the new trees round-trips; it is version 3', () {
-    expect(saveVersion, 3);
+  test('a save with rafts and the new trees round-trips; it is version 3+', () {
+    expect(saveVersion, greaterThanOrEqualTo(3));
     expect(f.build('be_ca', farCanalX, farY + 19), isNull);
     expect(f.build('cay_saurieng', 14, farY + 20), isNull);
     expect(f.stock(f.objs.firstWhere((o) => o.type == 'be_ca'), 'dieuhong'), isNull);

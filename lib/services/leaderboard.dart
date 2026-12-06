@@ -83,7 +83,7 @@ Map<String, Object> lbRow(Farm f) => {
       'village': f.projects.length * 1000 + f.level.clamp(0, 999),
       'house': f.houseLevel,
       'wealth': math.min(f.wealth, f.level * wealthPerLevel),
-      if (f.avatar.isNotEmpty) 'av': f.avatar,
+      if (f.avatarTag.isNotEmpty) 'av': f.avatarTag,
     };
 
 /// Public leaderboard in Firestore (`leaderboard/{uid}`), fed by the cloud

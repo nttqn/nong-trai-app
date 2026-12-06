@@ -633,3 +633,52 @@ Cute colorful casual mobile farm game character portrait, head and shoulders, fa
 | `item_banhtet` | A Vietnamese bánh tét lá cẩm: a log-shaped sticky rice cake wrapped in banana leaf tied with string, slices in front showing purple sticky rice, a yellow mung bean ring and pork in the middle. |
 | `item_laumam` | A clay hotpot of Mekong fermented fish hotpot (lẩu mắm): dark golden broth with catfish pieces, eggplant and shrimp, a bunch of purple water lily stems beside it. |
 | `item_gioqua` | A woven bamboo gift basket with a red ribbon, filled with coconut candies, a bánh pía, a small jar of candied lotus seeds and a few tropical fruits. |
+
+## Đợt 26 (bản 1.19) — công trình nông thôn mới đợt 3 (6 ảnh)
+
+Chưa có ảnh nào. Trong lúc chờ, game dùng hình vẽ bằng code. Cách làm như đợt 18 (dán một ảnh công trình nông thôn mới cũ làm mẫu, ví dụ `buu_dien`, câu mở đầu + **PHONG CÁCH** + lời nhắc riêng, có đế ô đất như các công trình cũ). Riêng `cau_be_tong` làm như `cau_khi` (đợt 22): chỉ có cây cầu, không đế, không nước. Chạy `dart run tool/sprites.dart <tên>` cho từng ảnh.
+
+| Tên file | Lời nhắc riêng |
+|---|---|
+| `cau_be_tong` | A small Vietnamese concrete village bridge (cầu bê tông nông thôn) over a canal, seen in the same isometric 3/4 view as the attached `cau_khi`, running from upper-left to lower-right: a flat pale-grey concrete deck wide enough for a motorbike, low white concrete railings with simple square posts on both sides, two square concrete piers underneath. Bridge only: no water, no base tile, no banks. About the same length as `cau_khi`. |
+| `kho_lanh` | A Vietnamese co-operative cold storage (kho lạnh hợp tác xã) on a 2x2 tile base: a clean white insulated-panel building with a pale-grey corrugated metal gable roof, two light-grey roll-up doors on the lower-left face, a blue sign board without readable text, a grey cooling unit with a round fan on the right side wall, a few plastic crates of vegetables and fruit stacked by the door. |
+| `thu_gom_rac` | A tidy Vietnamese village waste sorting point (điểm thu gom rác thải) on a 2x2 tile base: a concrete pad, a small open shed with a corrugated tin roof at the back holding a dark-brown compost heap, three lidded wheelie bins in front coloured green, yellow and blue, a green sign board without readable text, a broom and a wheelbarrow, a few potted plants. Clean, not dirty. |
+| `du_lich` | A Mekong-delta eco-tourism homestay (khu du lịch sinh thái) on a 3x2 tile base: a bamboo-walled house with a thick thatched roof and a wooden veranda on the left two-thirds, a small lotus pond with pink lotus flowers and a little wooden footbridge on the right third, a red hammock strung between two posts in front, a low table with tea cups, a green sign board without readable text. Welcoming and green. |
+| `tram_khi_tuong` | A small Vietnamese commune weather station (trạm khí tượng xã) on a 1x1 tile base with green grass: a white louvred instrument box (Stevenson screen) on four white legs, beside it a tall thin grey metal mast with spinning red wind cups and a wind vane on top, a white rain gauge cylinder on the grass. Small footprint, tall mast. |
+| `thu_vien` | A Vietnamese commune library (thư viện xã) on a 2x2 tile base: a single-storey cream-yellow building with white columns along a front veranda, tall green-shuttered windows, a red tiled hip roof, a brown sign board without readable text above the wooden double door, a bookshelf cart and a reading bench with a few books outside, a frangipani tree beside it. |
+
+## Đợt 27 (bản 1.19) — Gác bếp và thịt (10 ảnh)
+
+Chưa có ảnh nào. Trong lúc chờ, game dùng hình vẽ bằng code (xưởng) và emoji (biểu tượng). Nên làm trước: `gac_bep`, rồi 4 loại thịt (emoji tạm 🍗/🥩 giống nhau), rồi 5 món.
+
+**Xưởng:** như đợt 25 (dán `xuong_mut` làm mẫu, câu mở đầu + **PHONG CÁCH** + lời nhắc riêng, có đế ô đất 2x2). Chạy `dart run tool/sprites.dart gac_bep`.
+
+**Biểu tượng:** như đợt 24 (dán một ảnh `item_*` đã có làm mẫu + **PHONG CÁCH BIỂU TƯỢNG** + lời nhắc riêng). Lưu vào `assets/sprites/` đúng tên file.
+
+| Tên file | Lời nhắc riêng |
+|---|---|
+| `gac_bep` | A Vietnamese northern-highland smoke kitchen (gác bếp) on a 2x2 tile base: dark smoke-stained wooden plank walls and a thick thatched roof, open on the lower-left face, inside a low hearth of three stones with a small fire, above it a bamboo rack hung with strips of dark red smoked buffalo meat and links of red sausages (lạp xưởng), a thin wisp of grey smoke from under the roof ridge, a stack of firewood and a woven basket beside the wall. |
+| `item_thitga` | A raw whole chicken leg and a breast fillet on a small banana leaf, pale pink-beige skin, clean and fresh. |
+| `item_thitvit` | A raw duck breast with its creamy skin side up and a duck leg on a small banana leaf, deeper pink-red meat than chicken. |
+| `item_thittrau` | A thick slab of raw dark-red water-buffalo meat, lean with almost no fat, on a small wooden board, a sprig of lemongrass beside it. |
+| `item_thitbo` | A raw beef steak with fine white marbling, bright red, on a small wooden board, a few black peppercorns beside it. |
+| `item_lapxuong` | A small bundle of Vietnamese smoked sausages (lạp xưởng): four shiny dark-red links tied with a strip of bamboo string, white fat flecks visible, hanging from a short bamboo stick. |
+| `item_khoga` | A small round bamboo tray of Vietnamese shredded dried chicken (khô gà lá chanh): golden-orange shreds glossy with chili, thin slivers of green kaffir lime leaf and a few red chili slices scattered on top. |
+| `item_thittraugacbep` | Several dark brown-red sticks of Vietnamese smoked buffalo meat (thịt trâu gác bếp) bundled on a banana leaf, one torn open showing fibrous meat, a small dish of chẩm chéo dipping salt with red chili beside it. |
+| `item_khobo` | A small plate of Vietnamese beef jerky (khô bò): thin red-brown strips glossy with chili and sugar, sprinkled with sesame seeds, a few strands of green papaya beside it. |
+| `item_vitnauchao` | A small clay pot of Vietnamese duck stewed in fermented tofu (vịt nấu chao): pieces of duck and taro in a thick creamy orange-tan sauce, a few green herbs on top, a small dish of chao (fermented bean curd) beside the pot. |
+
+## Đợt 28 (bản 1.19) — ảnh đại diện nhân vật cổ tích (6 ảnh, không bắt buộc)
+
+Nhân vật cổ tích Việt Nam do mình tự vẽ (không dùng nhân vật truyện tranh có bản quyền như Tí, Sửu, Dần, Mẹo). Chưa có ảnh thì game ẩn các ô này trong bảng chọn ảnh đại diện; có ảnh tới đâu hiện tới đó. Cách làm: dán `nv_be_na` làm mẫu + **PHONG CÁCH** + câu dưới đây. Ảnh vuông, nhân vật bán thân ở giữa, nền một màu ấm (không trong suốt), vì ảnh được cắt tròn. Lưu vào `art_src/` rồi chạy `dart run tool/sprites.dart <tên>`.
+
+Câu chung: *Square avatar portrait, head and shoulders of one character centred, friendly smile, looking at the viewer, a soft plain warm-coloured background filling the square, same painted style as the attached picture, no text.*
+
+| Tên file | Lời nhắc riêng |
+|---|---|
+| `av_chu_cuoi` | Chú Cuội from the Vietnamese moon legend: a cheerful young village man with a small topknot and brown peasant shirt, sitting under a stylised banyan tree with a big round full moon behind him, deep-blue night background. |
+| `av_thach_sanh` | Thạch Sanh, the kind woodcutter hero: a strong young man with long hair tied back, simple brown tunic, an axe over his shoulder and a little bow on his back, forest-green background. |
+| `av_co_tam` | Cô Tấm: a gentle young country girl in a brown áo tứ thân with a yellow yếm, black hair in a headscarf (khăn mỏ quạ), holding a small yellow thị fruit, soft pink background. |
+| `av_thanh_giong` | Thánh Gióng as a brave boy hero: iron helmet and armour, holding a bamboo stalk, a hint of an iron horse's head beside him, warm orange background. Heroic but cute, not scary. |
+| `av_be_chan_trau` | A buffalo-herder child: a smiling boy in a nón lá and shorts sitting on a water buffalo's back, playing a bamboo flute, light-green paddy background. |
+| `av_mai_an_tiem` | Mai An Tiêm from the watermelon legend: a young man in simple clothes holding a big striped watermelon cut open to show red flesh, sea-blue background. |

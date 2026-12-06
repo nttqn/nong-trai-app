@@ -75,7 +75,8 @@ class _FriendsSheetState extends State<FriendsSheet> {
                     if (f.friends.isEmpty)
                       _note('Chưa có bạn nào. Ghé thăm nông trại khác (Bản đồ, Xếp hạng) rồi bấm ➕ Kết bạn.\n\n'
                           '• Mỗi ngày tặng mỗi bạn một món quà\n'
-                          '• Đổi công: nhờ bạn góp hàng còn thiếu, góp hàng cho bạn được ${(FarmFriends.helpPay * 100).round()}% giá bán')
+                          '• Đổi công: nhờ bạn góp hàng còn thiếu, góp hàng cho bạn được ${(FarmFriends.helpPay * 100).round()}% giá bán\n'
+                          '• Gia đình: chọn vai ông, bà, ba, mẹ… cho người thân, quà và đổi công được thưởng thêm')
                     else
                       for (final x in f.friendList) _friend(x),
                   ],
@@ -227,6 +228,22 @@ class _FriendsSheetState extends State<FriendsSheet> {
                     maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w900, color: brown)),
                 Text('Cấp ${x.level} · bạn góp ${x.gave} · được góp ${x.got}',
                     maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, color: brownLight)),
+                GestureDetector(
+                  onTap: () => _role(x),
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      [
+                        x.family ? '👪 ${familyRoles[x.role]} ▾' : '👪 Chọn vai gia đình',
+                        if (x.theirRole.isNotEmpty) 'gọi bạn là ${familyRoles[x.theirRole]}',
+                      ].join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 12, fontWeight: FontWeight.w800, color: x.family ? const Color(0xFFD84315) : greenDark),
+                    ),
+                  ),
+                ),
               ]),
             ),
           ),
@@ -258,6 +275,41 @@ class _FriendsSheetState extends State<FriendsSheet> {
     );
   }
 
+  /// Gia đình: what to call [x].
+  Future<void> _role(Friend x) async {
+    SoundService.instance.play('tap');
+    final pick = await showDialog<String>(
+      context: context,
+      builder: (d) => AlertDialog(
+        backgroundColor: cream,
+        title: Text('${x.name} là gì của bạn?', maxLines: 2, overflow: TextOverflow.ellipsis),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(
+            'Người nhà tặng quà được thêm ${(FarmFriends.familyGift * 100).round()}%, góp hàng cho người nhà được thêm '
+            '${(FarmFriends.familyHelp * 100).round()}% xu. Gia đình tối đa ${FarmFriends.maxFamily} người (đang có ${f.familyCount}).',
+            style: const TextStyle(color: brownLight, fontSize: 12.5),
+          ),
+          const SizedBox(height: 10),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final e in familyRoles.entries)
+              ChoiceChip(
+                label: Text(e.value),
+                selected: x.role == e.key,
+                onSelected: (_) => Navigator.pop(d, e.key),
+              ),
+          ]),
+        ]),
+        actions: [
+          if (x.family) TextButton(onPressed: () => Navigator.pop(d, ''), child: const Text('Bỏ vai')),
+          TextButton(onPressed: () => Navigator.pop(d), child: const Text('Đóng')),
+        ],
+      ),
+    );
+    if (pick == null || pick == x.role) return;
+    await _run(() => svc.setRole(f, x.uid, pick),
+        pick.isEmpty ? 'Đã bỏ vai của ${x.name}' : '${x.name} là ${familyRoles[pick]} của bạn');
+  }
+
   Future<void> _remove(Friend x) async {
     final ok = await showDialog<bool>(
       context: context,
@@ -287,7 +339,7 @@ class _FriendsSheetState extends State<FriendsSheet> {
       context: context,
       builder: (d) => StatefulBuilder(
         builder: (d, set) {
-          final (c, xp) = f.helpPayOf(a.item, n);
+          final (c, xp) = f.helpPayOf(a.item, n, x.uid);
           return AlertDialog(
             backgroundColor: cream,
             title: Text('Góp cho ${x.name}', maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -316,7 +368,7 @@ class _FriendsSheetState extends State<FriendsSheet> {
       ),
     );
     if (ok != true) return;
-    final (c, _) = f.helpPayOf(a.item, n);
+    final (c, _) = f.helpPayOf(a.item, n, x.uid);
     await _run(() => svc.help(f, a, n), 'Đã góp $n ${item(a.item).name.toLowerCase()} cho ${x.name}: +${fmtNum(c)} xu');
   }
 }

@@ -289,7 +289,7 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
                         color: brownLight)),
               ),
               const SizedBox(width: 6),
-              Avatar(mine ? farm.avatar : e.av, size: 30),
+              Avatar(mine ? farm.avatarTag : e.av, size: 30),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(mine ? '${e.name} (bạn)' : e.name,
@@ -346,7 +346,7 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
               if (await pickAvatar(context, farm) && mounted) setState(() {});
             },
             child: Stack(clipBehavior: Clip.none, children: [
-              Avatar(farm.avatar, size: 38),
+              Avatar(farm.avatarTag, size: 38),
               const Positioned(
                 right: -3,
                 bottom: -3,

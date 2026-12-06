@@ -31,6 +31,7 @@ part 'farm_bond.dart';
 part 'farm_far.dart';
 part 'farm_stock.dart';
 part 'farm_friends.dart';
+part 'farm_hoi.dart';
 
 typedef NowFn = int Function();
 /// Game time (core/clock.dart): the phone's date and time setting can't move it.
@@ -250,6 +251,15 @@ class Farm {
   String name = '';
   /// Ảnh đại diện (core/avatars.dart), '' until the player picks one.
   String avatar = '';
+  /// Khung ảnh (avatars.dart frames), '' for none.
+  String frame = '';
+  /// Hội làng (farm_hoi.dart): the day, and paid results that day per game.
+  int hoiDay = 0;
+  final Map<String, int> hoiDone = {};
+  /// Đám cưới làng (farm_hoi.dart): the week, its gifts, those brought.
+  int wedWeek = 0;
+  final Map<String, int> wedGifts = {};
+  final Set<String> wedDone = {};
 
   Farm({NowFn? now}) : now = now ?? wallClock;
 
@@ -455,6 +465,17 @@ class Farm {
   double get _treeSpeed => _pb('khuyen_nong') + _all + perk(Perk.tree);
   double get _fishSpeed => _pb('tram_nuoc') + _all + perk(Perk.pond);
   double get xpBonus => _pb('cong_lang') + _pb('truong') + perk(Perk.xp);
+  /// Cầu bê tông (1.19): trees, rafts, pens and workshops on the cù lao.
+  double get farBonus => _pb('cau_be_tong');
+  /// Điểm thu gom rác: chance a bed or a tree gives twice.
+  double get doubleChance => _pb('thu_gom_rac');
+  /// Khu du lịch: orders with a dish in them pay this much more.
+  double get touristBonus => _pb('du_lich');
+  /// Trạm khí tượng: the yard dries faster and rain wets less grain.
+  double get weatherGuard => _pb('tram_khi_tuong');
+  /// Thư viện: the city truck pays this much more.
+  double get truckExtra => _pb('thu_vien');
+  bool _onFar(Obj? o) => o != null && o.y >= farY;
 
   /// How much faster the village projects make each kind of work, for the
   /// "Đang được giảm" line of the projects sheet.
@@ -465,6 +486,7 @@ class Farm {
         ('Máy chế biến', _factorySpeed),
         ('Cây ăn quả', _treeSpeed),
         ('Ao cá', _fishSpeed),
+        if (farBonus > 0) ('Ở cù lao (thêm)', farBonus),
       ];
   double get orderBonus =>
       _pb('duong_be_tong') + _pb('nha_van_hoa') + extraHouseCount * extraHouseOrderBonus + (cardActive ? cardOrderBonus : 0) + perk(Perk.order);
@@ -527,7 +549,7 @@ class Farm {
     _changed();
     return null;
   }
-  int get orderSlots => 4 + (has('cho_que') ? 1 : 0) + (has('nha_van_hoa') ? 1 : 0);
+  int get orderSlots => 4 + (has('cho_que') ? 1 : 0) + (has('nha_van_hoa') ? 1 : 0) + (has('du_lich') ? 1 : 0);
 
   int _dur(int seconds, double speed) => (seconds * 1000 * (1 - speed)).round();
   /// Growing time of [c] if planted now: the village bonus, then the
@@ -550,15 +572,19 @@ class Farm {
   /// stars come on top of the village's speed.
   int animalMs(AnimalDef a, [Obj? pen]) => (_dur(a.seconds, _animalSpeed) *
           (pen == null ? 1 : 1 - FarmWorkshop.penSpeed[workLevel(pen)]) *
+          (_onFar(pen) ? 1 - farBonus : 1) *
           _ocopTime(a.product))
       .round();
-  int fishMs(FishDef f) => (_dur(f.seconds, _fishSpeed) * _ocopTime(f.product)).round();
+  /// [pond]: on the cù lao (the rafts) the bridge speeds it up.
+  int fishMs(FishDef f, [Obj? pond]) =>
+      (_dur(f.seconds, _fishSpeed) * (_onFar(pond) ? 1 - farBonus : 1) * _ocopTime(f.product)).round();
   /// [o]: the tree itself; on the cù lao's silt it bears sooner.
   int treeMs(TreeDef t, [Obj? o]) =>
-      (_dur(t.seconds, _treeSpeed) * _ocopTime(t.product) * (o != null && o.y >= farY ? 1 - farTreeSpeed : 1)).round();
+      (_dur(t.seconds, _treeSpeed) * _ocopTime(t.product) * (_onFar(o) ? 1 - farTreeSpeed - farBonus : 1)).round();
   int recipeMs(RecipeDef r, [Obj? fac]) => (_dur(r.seconds, _factorySpeed) *
           (fac == null ? 1 : 1 - FarmWorkshop.facSpeed[workLevel(fac)]) *
           (r.building == 'lo_banh' || r.building == 'xuong_mut' ? 1 - perk(Perk.bakery) : 1) *
+          (_onFar(fac) ? 1 - farBonus : 1) *
           _ocopTime(r.product))
       .round();
 
@@ -597,12 +623,13 @@ class Farm {
     return null;
   }
 
-  int get storageCap =>
-      houseLevels[houseLevel].storage +
-      paidStorage +
-      hamChuaCap +
-      extraHouses.fold<int>(0, (s, o) => s + extraHouseCap(o)) +
-      objs.where((o) => o.def.kind == BKind.storage).fold(0, (s, o) => s + _warehouse(o).storage);
+  int get storageCap => ((houseLevels[houseLevel].storage +
+              paidStorage +
+              hamChuaCap +
+              extraHouses.fold<int>(0, (s, o) => s + extraHouseCap(o)) +
+              objs.where((o) => o.def.kind == BKind.storage).fold(0, (s, o) => s + _warehouse(o).storage)) *
+          (1 + _pb('kho_lanh')))
+      .round();
 
   static WarehouseLevel _warehouse(Obj o) => warehouseLevels[o.level.clamp(0, warehouseLevels.length - 1)];
 
@@ -721,6 +748,7 @@ class Farm {
     if (level < d.level) return 'Cần đạt cấp ${d.level}';
     if (land == 0 && farOnlyBuildings.contains(type)) return farOpen ? 'Chỉ có ở cù lao: sang sông để dựng' : 'Chỉ có ở cù lao: dựng Bến đò trước';
     if (land == 1 && d.w > 0 && !farAllowed(type)) return 'Chỉ dựng được ở bờ nhà';
+    if (type == 'cau_be_tong' && !farOpen) return 'Cần dựng Bến đò sang cù lao trước';
     if (d.unique && (projects.contains(type) || objs.any((o) => o.type == type))) {
       return 'Đã xây rồi';
     }
@@ -908,8 +936,11 @@ class Farm {
     if (f.crop == null || !isReady(f)) return null;
     final c = crops[f.crop]!;
     final extra = c.bonus != null ? 1 : 0;
-    final n = readyYield(f);
+    var n = readyYield(f);
     if (!roomFor(n + extra)) return 'Kho đầy! Bán bớt hoặc nâng cấp nhà';
+    // Điểm thu gom rác: compost on the beds (not the paddies); goods only,
+    // the XP stays the same
+    if (c.plot == Plot.bed && _twice() && roomFor(n * 2 + extra)) n *= 2;
     _make(c.product, n);
     if (c.bonus != null) _gain(c.bonus!, 1);
     _stat('harvest:${c.id}');
@@ -940,12 +971,18 @@ class Farm {
     return null;
   }
 
+  bool _twice() {
+    final p = doubleChance;
+    return p > 0 && luck.nextDouble() < p;
+  }
+
   // ---------------------------------------------------------------- trees
   String? pickTree(Obj o) {
     final t = trees[o.type]!;
     if (!isReady(o)) return null;
-    final n = readyYield(o);
+    var n = readyYield(o);
     if (!roomFor(n)) return 'Kho đầy!';
+    if (_twice() && roomFor(n * 2)) n *= 2;
     _make(t.product, n);
     _snd('pick');
     addXp(t.xp);
@@ -995,6 +1032,13 @@ class Farm {
     final n = readyYield(pen);
     if (!roomFor(n)) return 'Kho đầy!';
     _make(a.product, n);
+    final meat = meatOf[a.id];
+    var meatN = 0;
+    if (meat != null && luck.nextDouble() < meatChance(workLevel(pen))) {
+      meatN = 1 + luck.nextInt(2);
+      if (!roomFor(meatN)) meatN = 0;
+      if (meatN > 0) _make(meat, meatN);
+    }
     final (gold, goldCoins) = _rollGold(pen, a.product, n);
     if (gold > 0) {
       coins += goldCoins;
@@ -1004,6 +1048,7 @@ class Farm {
     _snd(a.id);
     addXp(a.xp * pen.count);
     _fx(pen, '+$n ${item(a.product).icon}', item: a.product);
+    if (meatN > 0) fx.add(Fx(pen.x + pen.w / 2 + .4, pen.y + pen.h / 2 + .3, '+$meatN ${item(meat!).name}', item: meat));
     _weekAdd(WeekKind.animal, n);
     pen.start = pen.end = 0;
     pen.stolen = 0;
@@ -1024,7 +1069,7 @@ class Farm {
     pond.crop = fishId;
     pond.last = fishId;
     pond.start = now();
-    pond.end = pond.start + fishMs(f);
+    pond.end = pond.start + fishMs(f, pond);
     _stat('stock:$fishId');
     _snd('splash');
     _changed();
@@ -1218,7 +1263,9 @@ class Farm {
       value += p * q;
       worthSum += worth(id) * q;
     }
-    final coins = (worthSum * (1.45 + rng.nextDouble() * 0.4) * (1 + orderBonus)).round();
+    // Khu du lịch: visitors from the city pay more for a dish
+    final tourist = pick.any(isDish) ? touristBonus : 0.0;
+    final coins = (worthSum * (1.45 + rng.nextDouble() * 0.4) * (1 + orderBonus + tourist)).round();
     final xpGain = math.max(2, (value / 6).round());
     return Order(nextId++, villagers[rng.nextInt(villagers.length)], need, coins, xpGain);
   }
@@ -1621,6 +1668,9 @@ class Farm {
         'savedAt': savedAt,
         if (name.isNotEmpty) 'name': name,
         if (avatar.isNotEmpty) 'av': avatar,
+        if (frame.isNotEmpty) 'fra': frame,
+        if (hoiDay != 0) 'hoi': {'d': hoiDay, 'n': hoiDone},
+        if (wedWeek != 0) 'wed': {'w': wedWeek, 'g': wedGifts, 'd': wedDone.toList()},
         if (loginDay != 0) 'login': [loginDay, loginStreak],
         if (ach.isNotEmpty) 'ach': ach,
         if (title.isNotEmpty) 'title': title,
@@ -1685,7 +1735,8 @@ class Farm {
       ..questBase = j['questBase'] ?? 0
       ..savedAt = j['savedAt'] ?? 0
       ..name = j['name'] ?? ''
-      ..avatar = avatarOf(j['av'])
+      ..avatar = avatarBase(avatarOf(j['av']))
+      ..frame = j['fra'] is String && frames.containsKey(j['fra']) ? j['fra'] as String : ''
       ..title = j['title'] ?? ''
       ..tut = j['tut'] ?? tutDone
       ..moonKey = j['moon'] ?? '';
@@ -1698,6 +1749,24 @@ class Farm {
       f.loginStreak = login[1];
     }
     f.ach.addAll(Map<String, int>.from(j['ach'] ?? const {}));
+    final wed = j['wed'];
+    if (wed is Map && wed['g'] is Map) {
+      f.wedWeek = (wed['w'] as num?)?.toInt() ?? 0;
+      for (final e in (wed['g'] as Map).entries) {
+        if (items.containsKey(e.key) && e.value is num) f.wedGifts['${e.key}'] = (e.value as num).toInt();
+      }
+      f.wedDone.addAll([for (final x in (wed['d'] as List? ?? const [])) '$x']);
+    }
+    final hoi = j['hoi'];
+    if (hoi is Map) {
+      f.hoiDay = (hoi['d'] as num?)?.toInt() ?? 0;
+      final n = hoi['n'];
+      if (n is Map) {
+        for (final e in n.entries) {
+          if (e.value is num) f.hoiDone['${e.key}'] = (e.value as num).toInt();
+        }
+      }
+    }
     f.stalls.addAll([for (final s in (j['stalls'] as List? ?? const [])) Stall.fromJson(Map<String, dynamic>.from(s))]);
     // saves from the smaller map: same tiles, lots renumbered, and the new
     // outer lots get their bushes and rocks

@@ -45,6 +45,11 @@ const items = <String, ItemDef>{
   'suade': ItemDef('suade', 'Sữa dê', '🍼', 75, Color(0xFFF1F1E6)),
   'matong': ItemDef('matong', 'Mật ong', '🍯', 120, Color(0xFFFFB300)),
   'ken': ItemDef('ken', 'Kén tằm', '🐛', 90, Color(0xFFFFF59D)),
+  // 1.19: meat a pen sometimes gives along with its product (see meatOf)
+  'thitga': ItemDef('thitga', 'Thịt gà', '🍗', 45, Color(0xFFF5C49A)),
+  'thitvit': ItemDef('thitvit', 'Thịt vịt', '🍗', 60, Color(0xFFE8A97E)),
+  'thittrau': ItemDef('thittrau', 'Thịt trâu', '🥩', 95, Color(0xFFC0645A)),
+  'thitbo': ItemDef('thitbo', 'Thịt bò', '🥩', 100, Color(0xFFD9735F)),
   // fish
   'caro': ItemDef('caro', 'Cá rô phi', '🐟', 16, Color(0xFF7FB3D5)),
   'catram': ItemDef('catram', 'Cá trắm', '🐟', 30, Color(0xFF5D8AA8)),
@@ -141,6 +146,12 @@ const items = <String, ItemDef>{
   'banhtet': ItemDef('banhtet', 'Bánh tét lá cẩm', '🟪', 465, Color(0xFF9575CD)),
   'laumam': ItemDef('laumam', 'Lẩu mắm miền Tây', '🍲', 800, Color(0xFFA1887F)),
   'gioqua': ItemDef('gioqua', 'Giỏ quà miệt vườn', '🧺', 2280, Color(0xFFFFB74D)),
+  // 1.19: Gác bếp
+  'lapxuong': ItemDef('lapxuong', 'Lạp xưởng gác bếp', '🌭', 520, Color(0xFFC62828)),
+  'khoga': ItemDef('khoga', 'Khô gà lá chanh', '🍗', 190, Color(0xFFFFB74D)),
+  'thittraugacbep': ItemDef('thittraugacbep', 'Thịt trâu gác bếp', '🥩', 390, Color(0xFF8D4A3A)),
+  'khobo': ItemDef('khobo', 'Khô bò', '🥩', 560, Color(0xFFB5452F)),
+  'vitnauchao': ItemDef('vitnauchao', 'Vịt nấu chao', '🍲', 380, Color(0xFFE6A15C)),
 };
 
 ItemDef item(String id) => items[id]!;
@@ -361,7 +372,20 @@ const recipes = <String, RecipeDef>{
   'banhtet': RecipeDef('banhtet', 'bep_mv', 42, {'nepcam': 3, 'dau': 2, 'thit': 1}, 'banhtet', 1, 4800, 24),
   'laumam': RecipeDef('laumam', 'bep_mv', 48, {'catra': 3, 'caqua': 2, 'nuocmam': 1}, 'laumam', 1, 5400, 32),
   'gioqua': RecipeDef('gioqua', 'lo_keo', 54, {'keodua': 2, 'banhpia': 1, 'mutsen': 1}, 'gioqua', 1, 7200, 55),
+  // 1.19: Gác bếp. Lạp xưởng comes first (upgrades ask for it) because pork is a pen's main product;
+  // the rest need meat that only drops now and then, so they never show up in orders.
+  'lapxuong': RecipeDef('lapxuong', 'gac_bep', 18, {'thit': 3, 'duong': 1}, 'lapxuong', 1, 2400, 15),
+  'khoga': RecipeDef('khoga', 'gac_bep', 18, {'thitga': 2, 'ot': 1}, 'khoga', 1, 1800, 9),
+  'thittraugacbep': RecipeDef('thittraugacbep', 'gac_bep', 19, {'thittrau': 2, 'ot': 2}, 'thittraugacbep', 1, 4200, 16),
+  'khobo': RecipeDef('khobo', 'gac_bep', 20, {'thitbo': 2, 'ot': 1, 'duong': 1}, 'khobo', 1, 3600, 20),
+  'vitnauchao': RecipeDef('vitnauchao', 'gac_bep', 22, {'thitvit': 2, 'dauphu': 1}, 'vitnauchao', 1, 2700, 14),
 };
+
+/// Meat a pen sometimes gives along with its product (1.19), by animal.
+const meatOf = {'ga': 'thitga', 'vit': 'thitvit', 'trau': 'thittrau', 'bo': 'thitbo'};
+
+/// Chance a collect also gives meat: 10%, up 5% a pen level.
+double meatChance(int penLevel) => .10 + .05 * penLevel;
 
 /// Dishes added after a workshop opened (1.15 on): never asked for by workshop upgrades, so what players had
 /// been saving up for the next level stays the same.
@@ -439,6 +463,8 @@ const buildings = <String, BuildingDef>{
       desc: 'Ươm tơ, dệt lụa, dệt chiếu cói, sửa tráp ăn hỏi.', xp: 45),
   'xuong_mut': BuildingDef('xuong_mut', 'Bếp chè mứt', BKind.factory, 2, 2, 36, 12000,
       desc: 'Mứt cam, nghệ mật ong, chè ngô, chè chuối, bánh flan, sữa chua nếp cẩm.', xp: 50),
+  'gac_bep': BuildingDef('gac_bep', 'Gác bếp', BKind.factory, 2, 2, 18, 9000,
+      desc: 'Hun khói thịt trên gác bếp: lạp xưởng, khô gà lá chanh, thịt trâu gác bếp, khô bò, vịt nấu chao.', xp: 40),
   'lo_keo': BuildingDef('lo_keo', 'Lò kẹo cù lao', BKind.factory, 2, 2, 25, 30000,
       desc: 'Kẹo dừa, chôm chôm ngâm, mứt sen, nước thanh long, chè sen long nhãn.', xp: 60),
   'bep_mv': BuildingDef('bep_mv', 'Bếp miệt vườn', BKind.factory, 2, 2, 28, 45000,
@@ -579,14 +605,41 @@ const buildings = <String, BuildingDef>{
   'buu_dien': BuildingDef('buu_dien', 'Bưu điện văn hóa xã', BKind.project, 2, 2, 33, 150000,
       goods: {'tinhbotnghe': 5, 'chemat': 5, 'nhan': 20}, unique: true, xp: 850,
       desc: 'Gửi hàng đi khắp nơi: thêm 1 sạp Chợ phiên, bán ở chợ được giá hơn 10%.'),
+  // third wave (1.19): cấp 45–60, for the farms that finished the second.
+  // No XP and no rice speed: those are what took rice-only farms past 180.
+  // No plot of its own: it replaces the cù lao's monkey bridge (far_land.dart).
+  'cau_be_tong': BuildingDef('cau_be_tong', 'Cầu bê tông qua rạch', BKind.project, 0, 0, 45, 220000,
+      goods: {'mitsay': 5, 'chaoluon': 5, 'mangcut': 20}, unique: true, xp: 950,
+      desc: 'Thay cầu khỉ ở cù lao bằng cầu bê tông, xe chở hàng qua lại: '
+          'cây, bè cá, chuồng và xưởng ở cù lao nhanh hơn 10%.'),
+  'kho_lanh': BuildingDef('kho_lanh', 'Kho lạnh hợp tác xã', BKind.project, 2, 2, 48, 260000,
+      goods: {'suachuanepcam': 5, 'cakho': 4, 'banhflan': 5}, unique: true, xp: 1050,
+      desc: 'Kho mát giữ nông sản tươi lâu: kho chứa thêm 10%.'),
+  'thu_gom_rac': BuildingDef('thu_gom_rac', 'Điểm thu gom rác thải', BKind.project, 2, 2, 51, 300000,
+      goods: {'chieu': 6, 'to': 6, 'nghematong': 4}, unique: true, xp: 1150,
+      desc: 'Phân loại rác, ủ phân hữu cơ bón vườn: rau màu và cây ăn quả có 10% cơ hội thu gấp đôi.'),
+  'du_lich': BuildingDef('du_lich', 'Khu du lịch sinh thái', BKind.project, 3, 2, 54, 340000,
+      goods: {'banhpia': 5, 'kemsaurieng': 4, 'xoinepcam': 6}, unique: true, xp: 1250,
+      desc: 'Khách phố về chơi quê: thêm 1 ô đơn hàng, đơn có món chế biến thưởng thêm 10% xu.'),
+  'tram_khi_tuong': BuildingDef('tram_khi_tuong', 'Trạm khí tượng xã', BKind.project, 1, 1, 57, 380000,
+      goods: {'mitsay': 8, 'chechuoi': 8, 'khocatra': 6}, unique: true, xp: 1350,
+      desc: 'Báo mưa nắng từng giờ: sân phơi khô nhanh hơn 20%, mưa làm ướt ít thóc hơn 20%.'),
+  'thu_vien': BuildingDef('thu_vien', 'Thư viện xã', BKind.project, 2, 2, 60, 420000,
+      goods: {'chesen': 6, 'suachuanepcam': 8, 'banhtet': 6}, unique: true, xp: 1450,
+      desc: 'Sách hay dạy cách làm ăn, chào hàng: Chuyến hàng lên phố trả thêm 15% xu.'),
 };
 
 BuildingDef bdef(String id) => buildings[id]!;
+
+/// Goods made in a workshop (món chế biến).
+final Set<String> dishProducts = {for (final r in recipes.values) r.product};
+bool isDish(String id) => dishProducts.contains(id);
 
 const projectOrder = [
   'gieng', 'cong_lang', 'duong_be_tong', 'tram_bom', 'tram_dien', 'truong',
   'tram_y_te', 'cho_que', 'nha_van_hoa', 'dinh_lang',
   'tram_nuoc', 'khuyen_nong', 'den_duong', 'htx', 'san_bong', 'buu_dien',
+  'cau_be_tong', 'kho_lanh', 'thu_gom_rac', 'du_lich', 'tram_khi_tuong', 'thu_vien',
 ];
 
 /// Upgrades of a finished village project (to level 2, then 3).
@@ -661,6 +714,30 @@ const projectUpgrades = <String, List<ProjectUpgrade>>{
     ProjectUpgrade(38, 200000, {'mitsay': 3, 'chaoluon': 3}),
     ProjectUpgrade(42, 280000, {'cakho': 3, 'lua_to': 1}),
   ],
+  'cau_be_tong': [
+    ProjectUpgrade(49, 300000, {'cakho': 4, 'kemsaurieng': 3}),
+    ProjectUpgrade(55, 420000, {'laumam': 3, 'chesen': 5}),
+  ],
+  'kho_lanh': [
+    ProjectUpgrade(52, 340000, {'trap_cuoi': 1, 'mutcam': 5}),
+    ProjectUpgrade(58, 460000, {'gioqua': 1, 'nghematong': 6}),
+  ],
+  'thu_gom_rac': [
+    ProjectUpgrade(55, 380000, {'banhtet': 5, 'chengo': 8}),
+    ProjectUpgrade(61, 520000, {'lua_to': 4, 'laumam': 4}),
+  ],
+  'du_lich': [
+    ProjectUpgrade(58, 440000, {'gioqua': 2, 'chesen': 5}),
+    ProjectUpgrade(64, 600000, {'trap_cuoi': 2, 'laumam': 5}),
+  ],
+  'tram_khi_tuong': [
+    ProjectUpgrade(61, 480000, {'cakho': 6, 'lua_to': 4}),
+    ProjectUpgrade(67, 650000, {'gioqua': 2, 'mutcam': 8}),
+  ],
+  'thu_vien': [
+    ProjectUpgrade(64, 520000, {'trap_cuoi': 2, 'nghematong': 8}),
+    ProjectUpgrade(70, 700000, {'gioqua': 3, 'laumam': 6}),
+  ],
 };
 
 /// What a project does: text with {p} for its percentage, and the base
@@ -682,6 +759,12 @@ const projectEffects = <String, (String, int)>{
   'htx': ('Thương lái trả giá cao hơn {p}%', 10),
   'san_bong': ('Đơn đặc biệt hằng ngày thưởng thêm {p}% xu', 20),
   'buu_dien': ('Thêm 1 sạp Chợ phiên, bán ở chợ được giá hơn {p}%', 10),
+  'cau_be_tong': ('Cây, bè cá, chuồng và xưởng ở cù lao nhanh hơn {p}%', 10),
+  'kho_lanh': ('Kho chứa thêm {p}%', 10),
+  'thu_gom_rac': ('Rau màu và cây ăn quả có {p}% cơ hội thu gấp đôi', 10),
+  'du_lich': ('Thêm 1 ô đơn hàng, đơn có món chế biến thưởng thêm {p}% xu', 10),
+  'tram_khi_tuong': ('Sân phơi khô nhanh hơn {p}%, mưa làm ướt ít thóc hơn {p}%', 20),
+  'thu_vien': ('Chuyến hàng lên phố trả thêm {p}% xu', 15),
 };
 
 const projectMult = [1.0, 1.5, 2.0];
@@ -693,6 +776,8 @@ String projectEffect(String id, int lv) {
 
 /// Village title by number of finished projects.
 String villageTitle(int done) {
+  if (done >= 22) return 'Miền quê kiểu mẫu';
+  if (done >= 19) return 'Làng quê xanh sạch đẹp';
   if (done >= 16) return 'Làng quê đáng sống';
   if (done >= 13) return 'Nông thôn mới thông minh';
   if (done >= 10) return 'Nông thôn mới kiểu mẫu';

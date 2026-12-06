@@ -664,6 +664,27 @@ void _factory(Canvas c, Iso iso, Farm farm, Obj o, double t) {
           circle(c, b + Offset(3 + i * 3.0, -5), 2.2, const Color(0xFF6A1B9A));
         }
       }
+    case 'gac_bep':
+      // a smoky kitchen: dark plank walls, thatched roof, strips of meat and
+      // sausages hung on a bamboo rack over a low hearth
+      wallBox(c, iso, x + .2, y + .25, 1.3, 1.1, 0, 19, const Color(0xFF8A6440));
+      leftWallRect(c, iso, x + .45, y + 1.35, x + .9, 0, 13, doorCol);
+      gableRoof(c, iso, x + .2, y + .25, 1.3, 1.1, 19, 12, RoofStyle.thatch, gableWall: const Color(0xFF8A6440));
+      {
+        final a = iso.p(x + 1.55, y + .5);
+        final b = iso.p(x + 1.55, y + 1.5);
+        line(c, a + const Offset(0, -16), a, woodDark, 1.4);
+        line(c, b + const Offset(0, -16), b, woodDark, 1.4);
+        line(c, a + const Offset(0, -16), b + const Offset(0, -16), const Color(0xFFC9A66B), 1.8);
+        for (var i = 0; i < 5; i++) {
+          final p = Offset.lerp(a, b, (i + .7) / 5.6)! + const Offset(0, -15);
+          final col = i.isEven ? const Color(0xFF7B2E22) : const Color(0xFFB23A2E);
+          line(c, p, p + Offset(0, i.isEven ? 8 : 6), col, i.isEven ? 2.6 : 2.0);
+        }
+        final h = iso.p(x + 1.7, y + 1.0);
+        oval(c, h + const Offset(0, -1.5), 6, 2.6, const Color(0xFF5D4037));
+        oval(c, h + const Offset(0, -2), 3.6, 1.5, working ? const Color(0xFFFF7043) : const Color(0xFF4E342E));
+      }
     case 'xuong_mut':
       wallBox(c, iso, x + .25, y + .25, 1.3, 1.1, 0, 20, mudWall);
       leftWallRect(c, iso, x + .5, y + 1.35, x + .95, 0, 13, doorCol);
@@ -1056,6 +1077,103 @@ void _project(Canvas c, Iso iso, String type, double x, double y, double t) {
       final pb = iso.p(x + .4, y + 1.75);
       c.drawRect(Rect.fromLTWH(pb.dx - 3.5, pb.dy - 14, 7, 14), Paint()..color = const Color(0xFFF9A825));
       c.drawRect(Rect.fromLTWH(pb.dx - 2.5, pb.dy - 11, 5, 1.4), Paint()..color = const Color(0xFF5D4037));
+    // ---- third wave (1.19); placeholders until art đợt 26 is in
+    case 'kho_lanh':
+      fillPoly(c, diamond(iso, x + .05, y + .05, 1.9, 1.9), const Color(0xFFCFD3D6));
+      wallBox(c, iso, x + .15, y + .3, 1.7, 1.4, 0, 24, const Color(0xFFE8F1F8));
+      // two roll-up doors and a loading step
+      for (final dx in [.3, 1.05]) {
+        leftWallRect(c, iso, x + dx, y + 1.7, x + dx + .55, 0, 16, const Color(0xFFB0BEC5), frame: const Color(0xFF78909C));
+      }
+      gableRoof(c, iso, x + .15, y + .3, 1.7, 1.4, 24, 9, RoofStyle.tin, gableWall: const Color(0xFFE8F1F8));
+      _sign(c, iso.p(x + 1.0, y + 1.7, 20), 'KHO LẠNH', const Color(0xFFFFFFFF), const Color(0xFF1E88E5));
+      // the cooling unit on the side, its fan turning
+      wallBox(c, iso, x + 1.86, y + .5, .12, .5, 4, 16, const Color(0xFF90A4AE));
+      final fan = iso.p(x + 1.98, y + .75, 10);
+      for (var i = 0; i < 3; i++) {
+        final a = t * 6 + i * 2.1;
+        line(c, fan, fan + Offset(math.cos(a) * 3.5, math.sin(a) * 3.5), const Color(0xFF455A64), 1.2);
+      }
+      text(c, '❄️', iso.p(x + .5, y + .3, 30), 8);
+    case 'thu_gom_rac':
+      fillPoly(c, diamond(iso, x + .05, y + .05, 1.9, 1.9), const Color(0xFFC9C3B6));
+      // compost shed at the back
+      wallBox(c, iso, x + .15, y + .15, 1.1, .9, 0, 16, const Color(0xFF8D6E63));
+      gableRoof(c, iso, x + .15, y + .15, 1.1, .9, 16, 7, RoofStyle.tin, gableWall: const Color(0xFF8D6E63));
+      fillPoly(c, diamond(iso, x + .3, y + 1.1, .8, .4, 2), const Color(0xFF5D4037)); // a heap of compost
+      // three sorting bins: green, yellow, blue
+      final bins = [const Color(0xFF43A047), const Color(0xFFFBC02D), const Color(0xFF1E88E5)];
+      for (var i = 0; i < 3; i++) {
+        final bx = x + .3 + i * .5;
+        wallBox(c, iso, bx, y + 1.45, .36, .32, 0, 10, bins[i]);
+        fillPoly(c, diamond(iso, bx - .02, y + 1.43, .4, .36, 10.5), shade(bins[i], -.2));
+      }
+      _sign(c, iso.p(x + 1.55, y + .75, 18), 'THU GOM RÁC', const Color(0xFFFFFFFF), const Color(0xFF2E7D32));
+      text(c, '♻️', iso.p(x + 1.6, y + 1.2, 26), 8);
+    case 'du_lich':
+      fillPoly(c, diamond(iso, x + .05, y + .05, 2.9, 1.9), const Color(0xFF9CCC65));
+      // a lotus pond on one side
+      fillPoly(c, diamond(iso, x + 2.0, y + .25, .85, 1.5), const Color(0xFF4FC3F7));
+      for (final (px, py) in [(2.25, .6), (2.55, 1.0), (2.3, 1.4)]) {
+        oval(c, iso.p(x + px, y + py, 1), 4, 2, const Color(0xFF66BB6A));
+      }
+      circle(c, iso.p(x + 2.55, y + 1.0, 4), 1.8, const Color(0xFFF48FB1));
+      // the homestay: bamboo walls under a thatch roof
+      wallBox(c, iso, x + .2, y + .3, 1.5, 1.1, 0, 20, const Color(0xFFD7B47A));
+      leftWallRect(c, iso, x + .7, y + 1.4, x + 1.1, 0, 14, doorCol);
+      rightWallRect(c, iso, x + 1.7, y + .55, y + .95, 8, 16, windowCol);
+      gableRoof(c, iso, x + .2, y + .3, 1.5, 1.1, 20, 12, RoofStyle.thatch, gableWall: const Color(0xFFD7B47A));
+      // a hammock between two posts by the door
+      final h0 = iso.p(x + .3, y + 1.75), h1 = iso.p(x + 1.4, y + 1.75);
+      line(c, h0, h0 - const Offset(0, 12), const Color(0xFF6D4C41), 1.6);
+      line(c, h1, h1 - const Offset(0, 12), const Color(0xFF6D4C41), 1.6);
+      final sway = math.sin(t * 1.5) * 1.5;
+      final ham = Path()
+        ..moveTo(h0.dx, h0.dy - 10)
+        ..quadraticBezierTo((h0.dx + h1.dx) / 2 + sway, (h0.dy + h1.dy) / 2 - 1, h1.dx, h1.dy - 10);
+      c.drawPath(ham, Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.2
+        ..color = const Color(0xFFE53935));
+      _sign(c, iso.p(x + 1.0, y + 1.4, 22), 'DU LỊCH SINH THÁI', const Color(0xFFFFFFFF), const Color(0xFF2E7D32));
+    case 'tram_khi_tuong':
+      fillPoly(c, diamond(iso, x + .05, y + .05, .9, .9), const Color(0xFFA5D6A7));
+      // the white louvred box on its legs
+      final st = iso.p(x + .35, y + .55);
+      for (final dx in [-5.0, 5.0]) {
+        line(c, st + Offset(dx, 0), st + Offset(dx, -12), const Color(0xFFECEFF1), 1.4);
+      }
+      wallBox(c, iso, x + .2, y + .4, .32, .32, 12, 22, const Color(0xFFFAFAFA));
+      // the mast with the wind cups spinning and a vane
+      final m = iso.p(x + .7, y + .4);
+      shadow(c, m, 4, 2);
+      line(c, m, m - const Offset(0, 46), const Color(0xFFB0BEC5), 1.6);
+      final top = m - const Offset(0, 46);
+      for (var i = 0; i < 3; i++) {
+        final a = t * 5 + i * 2.09;
+        final cup = top + Offset(math.cos(a) * 6, math.sin(a) * 2.2);
+        line(c, top, cup, const Color(0xFF90A4AE), 1);
+        circle(c, cup, 1.6, const Color(0xFFE53935));
+      }
+      line(c, top - const Offset(0, 5), top - const Offset(-7, 5), const Color(0xFF546E7A), 1.4);
+      text(c, '🌤️', iso.p(x + .3, y + .3, 34), 7);
+    case 'thu_vien':
+      fillPoly(c, diamond(iso, x + .05, y + .05, 1.9, 1.9), const Color(0xFFD5CFC2));
+      wallBox(c, iso, x + .2, y + .25, 1.6, 1.3, 0, 26, const Color(0xFFFFF3E0));
+      // columns along the front and tall windows
+      for (var i = 0; i < 4; i++) {
+        final cx = x + .3 + i * .45;
+        line(c, iso.p(cx, y + 1.6, 0), iso.p(cx, y + 1.6, 22), const Color(0xFFFFFFFF), 2.2);
+      }
+      for (final dx in [.45, 1.35]) {
+        leftWallRect(c, iso, x + dx, y + 1.55, x + dx + .2, 6, 18, windowCol);
+      }
+      leftWallRect(c, iso, x + .85, y + 1.55, x + 1.15, 0, 16, doorCol);
+      rightWallRect(c, iso, x + 1.8, y + .5, y + .8, 8, 20, windowCol);
+      rightWallRect(c, iso, x + 1.8, y + 1.0, y + 1.3, 8, 20, windowCol);
+      hipRoof(c, iso, x + .2, y + .25, 1.6, 1.3, 26, 11, RoofStyle.tile);
+      _sign(c, iso.p(x + 1.0, y + 1.55, 25), 'THƯ VIỆN', const Color(0xFFFFFFFF), const Color(0xFF6D4C41));
+      text(c, '📚', iso.p(x + .35, y + 1.8, 6), 8);
   }
 }
 

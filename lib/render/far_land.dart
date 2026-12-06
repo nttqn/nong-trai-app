@@ -76,7 +76,11 @@ void drawFarGround(Canvas c, Iso iso, Farm farm) {
       }
     }
   }
-  _monkeyBridge(c, iso);
+  if (farm.has('cau_be_tong')) {
+    drawConcreteBridge(c, iso);
+  } else {
+    _monkeyBridge(c, iso);
+  }
   // nipa palms and reeds in the shallows
   for (var x = -2; x < farSize + 2; x++) {
     for (var fy = -2; fy < farSize + 2; fy++) {
@@ -130,6 +134,32 @@ void _monkeyBridge(Canvas c, Iso iso) {
   }
   line(c, iso.p(x0, y, 3), iso.p(x1, y, 3), bamboo, 3);
   line(c, iso.p(x0, y, 14), iso.p(x1, y, 14), bamboo, 1.6);
+}
+
+/// Cầu bê tông (1.19), in place of the monkey bridge: `cau_be_tong` art
+/// when there is some.
+void drawConcreteBridge(Canvas c, Iso iso, {double cx = farCanalX + .0, double cy = farY + farBridgeY + .5}) {
+  final x0 = cx - .25, x1 = cx + 1.25, y = cy;
+  if (Sprites.has('cau_be_tong')) {
+    final a = iso.p(x0, y), b = iso.p(x1, y);
+    Sprites.at(c, 'cau_be_tong', Offset((a.dx + b.dx) / 2, math.max(a.dy, b.dy) + 4), (b.dx - a.dx).abs() * 1.4);
+    return;
+  }
+  const deck = Color(0xFFCFCBC4), side = Color(0xFF9E9A93), rail = Color(0xFFE0DDD6);
+  // two piers in the water
+  for (final px in [cx + .3, cx + .7]) {
+    box(c, iso, px - .06, y - .25, .12, .5, -6, 6, side, shade(side, -.05), shade(side, -.15));
+  }
+  // a slightly arched deck
+  box(c, iso, x0, y - .3, x1 - x0, .6, 6, 9, deck, shade(deck, -.08), shade(deck, -.18));
+  for (final ry in [y - .3, y + .3]) {
+    line(c, iso.p(x0, ry, 9), iso.p(x1, ry, 9), rail, 1.2);
+    line(c, iso.p(x0, ry, 15), iso.p(x1, ry, 15), rail, 1.6);
+    for (var i = 0; i <= 5; i++) {
+      final px = x0 + (x1 - x0) * i / 5;
+      line(c, iso.p(px, ry, 9), iso.p(px, ry, 15), rail, 1);
+    }
+  }
 }
 
 /// A wooden ferry landing two tiles long over the water: `ben_do` art when
