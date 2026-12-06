@@ -1077,7 +1077,7 @@ void _project(Canvas c, Iso iso, String type, double x, double y, double t) {
       final pb = iso.p(x + .4, y + 1.75);
       c.drawRect(Rect.fromLTWH(pb.dx - 3.5, pb.dy - 14, 7, 14), Paint()..color = const Color(0xFFF9A825));
       c.drawRect(Rect.fromLTWH(pb.dx - 2.5, pb.dy - 11, 5, 1.4), Paint()..color = const Color(0xFF5D4037));
-    // ---- third wave (1.19); placeholders until art đợt 26 is in
+    // ---- third wave (1.19); drawn only while a sprite is missing
     case 'kho_lanh':
       fillPoly(c, diamond(iso, x + .05, y + .05, 1.9, 1.9), const Color(0xFFCFD3D6));
       wallBox(c, iso, x + .15, y + .3, 1.7, 1.4, 0, 24, const Color(0xFFE8F1F8));

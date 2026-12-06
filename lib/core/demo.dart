@@ -196,6 +196,11 @@ Farm demoFarm(int stage, {int house = -1}) {
       }
       anywhere(id);
     }
+    // Gác bếp and some meat (art đợt 27)
+    anywhere('gac_bep');
+    for (final m in ['thitga', 'thitvit', 'thittrau', 'thitbo', 'lapxuong', 'khoga', 'thittraugacbep', 'khobo', 'vitnauchao']) {
+      f.inv[m] = (f.inv[m] ?? 0) + 3;
+    }
     f.coins = coins;
   }
   // guard dog, fed, next to the house

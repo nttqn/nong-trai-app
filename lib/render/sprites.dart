@@ -10,6 +10,7 @@
 import 'dart:convert';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 
@@ -78,7 +79,11 @@ class Sprites {
 
     try {
       final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
-      final files = manifest.listAssets().where((a) => a.startsWith('assets/sprites/') && a.endsWith('.png')).toList();
+      var files = manifest.listAssets().where((a) => a.startsWith('assets/sprites/') && a.endsWith('.png')).toList();
+      // web demo ?sprites=a,b: load only these (checking new art in a
+      // headless browser, where all ~370 take minutes)
+      final only = kIsWeb ? Uri.base.queryParameters['sprites']?.split(',').toSet() : null;
+      if (only != null) files = files.where((f) => only.contains(f.substring(15, f.length - 4))).toList();
       // A few at a time: decoding all ~250 at once (and reading each back
       // from the GPU for its tap mask) swamped weak phones' GPU and memory
       // at start-up — "GPU not responding" ANRs in Play Console.

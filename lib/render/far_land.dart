@@ -136,13 +136,14 @@ void _monkeyBridge(Canvas c, Iso iso) {
   line(c, iso.p(x0, y, 14), iso.p(x1, y, 14), bamboo, 1.6);
 }
 
-/// Cầu bê tông (1.19), in place of the monkey bridge: `cau_be_tong` art
+/// Cầu bê tông (1.19), in place of the monkey bridge: `cau_culao` art (not
+/// `cau_be_tong`, which is the village road bridge over the river)
 /// when there is some.
 void drawConcreteBridge(Canvas c, Iso iso, {double cx = farCanalX + .0, double cy = farY + farBridgeY + .5}) {
   final x0 = cx - .25, x1 = cx + 1.25, y = cy;
-  if (Sprites.has('cau_be_tong')) {
+  if (Sprites.has('cau_culao')) {
     final a = iso.p(x0, y), b = iso.p(x1, y);
-    Sprites.at(c, 'cau_be_tong', Offset((a.dx + b.dx) / 2, math.max(a.dy, b.dy) + 4), (b.dx - a.dx).abs() * 1.4);
+    Sprites.at(c, 'cau_culao', Offset((a.dx + b.dx) / 2, math.max(a.dy, b.dy) + 4), (b.dx - a.dx).abs() * 1.4);
     return;
   }
   const deck = Color(0xFFCFCBC4), side = Color(0xFF9E9A93), rail = Color(0xFFE0DDD6);

@@ -636,7 +636,7 @@ Cute colorful casual mobile farm game character portrait, head and shoulders, fa
 
 ## Đợt 26 (bản 1.19) — công trình nông thôn mới đợt 3 (6 ảnh)
 
-Chưa có ảnh nào. Trong lúc chờ, game dùng hình vẽ bằng code. Cách làm như đợt 18 (dán một ảnh công trình nông thôn mới cũ làm mẫu, ví dụ `buu_dien`, câu mở đầu + **PHONG CÁCH** + lời nhắc riêng, có đế ô đất như các công trình cũ). Riêng `cau_be_tong` làm như `cau_khi` (đợt 22): chỉ có cây cầu, không đế, không nước. Chạy `dart run tool/sprites.dart <tên>` cho từng ảnh.
+✅ Đã có đủ 6 ảnh (06/12/2026), đã đưa vào game. Ảnh cầu lưu tên `cau_culao` (tên `cau_be_tong` đã là cầu bê tông đường làng từ đợt 8). Cách làm như đợt 18 (dán một ảnh công trình nông thôn mới cũ làm mẫu, ví dụ `buu_dien`, câu mở đầu + **PHONG CÁCH** + lời nhắc riêng, có đế ô đất như các công trình cũ). Riêng `cau_be_tong` làm như `cau_khi` (đợt 22): chỉ có cây cầu, không đế, không nước. Chạy `dart run tool/sprites.dart <tên>` cho từng ảnh.
 
 | Tên file | Lời nhắc riêng |
 |---|---|
@@ -649,7 +649,7 @@ Chưa có ảnh nào. Trong lúc chờ, game dùng hình vẽ bằng code. Cách
 
 ## Đợt 27 (bản 1.19) — Gác bếp và thịt (10 ảnh)
 
-Chưa có ảnh nào. Trong lúc chờ, game dùng hình vẽ bằng code (xưởng) và emoji (biểu tượng). Nên làm trước: `gac_bep`, rồi 4 loại thịt (emoji tạm 🍗/🥩 giống nhau), rồi 5 món.
+✅ Đã có đủ 10 ảnh (06/12/2026), đã đưa vào game. Nên làm trước: `gac_bep`, rồi 4 loại thịt (emoji tạm 🍗/🥩 giống nhau), rồi 5 món.
 
 **Xưởng:** như đợt 25 (dán `xuong_mut` làm mẫu, câu mở đầu + **PHONG CÁCH** + lời nhắc riêng, có đế ô đất 2x2). Chạy `dart run tool/sprites.dart gac_bep`.
 
@@ -670,7 +670,7 @@ Chưa có ảnh nào. Trong lúc chờ, game dùng hình vẽ bằng code (xư�
 
 ## Đợt 28 (bản 1.19) — ảnh đại diện nhân vật cổ tích (6 ảnh, không bắt buộc)
 
-Nhân vật cổ tích Việt Nam do mình tự vẽ (không dùng nhân vật truyện tranh có bản quyền như Tí, Sửu, Dần, Mẹo). Chưa có ảnh thì game ẩn các ô này trong bảng chọn ảnh đại diện; có ảnh tới đâu hiện tới đó. Cách làm: dán `nv_be_na` làm mẫu + **PHONG CÁCH** + câu dưới đây. Ảnh vuông, nhân vật bán thân ở giữa, nền một màu ấm (không trong suốt), vì ảnh được cắt tròn. Lưu vào `art_src/` rồi chạy `dart run tool/sprites.dart <tên>`.
+✅ Đã có đủ 6 ảnh (06/12/2026), đã đưa vào game (cắt vuông, giữ nền). Nhân vật cổ tích Việt Nam do mình tự vẽ (không dùng nhân vật truyện tranh có bản quyền như Tí, Sửu, Dần, Mẹo). Chưa có ảnh thì game ẩn các ô này trong bảng chọn ảnh đại diện; có ảnh tới đâu hiện tới đó. Cách làm: dán `nv_be_na` làm mẫu + **PHONG CÁCH** + câu dưới đây. Ảnh vuông, nhân vật bán thân ở giữa, nền một màu ấm (không trong suốt), vì ảnh được cắt tròn. Lưu vào `art_src/` rồi chạy `dart run tool/sprites.dart <tên>`.
 
 Câu chung: *Square avatar portrait, head and shoulders of one character centred, friendly smile, looking at the viewer, a soft plain warm-coloured background filling the square, same painted style as the attached picture, no text.*
 

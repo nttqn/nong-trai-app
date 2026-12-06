@@ -62,7 +62,7 @@ final optional = [
   'be_ca', 'bep_mv',
   for (final t in ['cay_mangcut', 'cay_saurieng']) ...[t, '${t}_qua'],
   // batch 26: third wave of village projects (1.19)
-  'cau_be_tong', 'kho_lanh', 'thu_gom_rac', 'du_lich', 'tram_khi_tuong', 'thu_vien',
+  'cau_culao', 'kho_lanh', 'thu_gom_rac', 'du_lich', 'tram_khi_tuong', 'thu_vien',
   // batch 27: Gác bếp (1.19)
   'gac_bep',
   // batch 28: folk-tale avatars (1.19)
@@ -126,6 +126,16 @@ void main(List<String> args) {
       final dir = Directory('assets/memories')..createSync(recursive: true);
       File('${dir.path}/${key.substring(6)}.jpg').writeAsBytesSync(img.encodeJpg(pic, quality: 84));
       print('ok $key  ${pic.width}x${pic.height}  tranh ký ức');
+      continue;
+    }
+    // folk-tale avatars (batch 28): square pictures with their own
+    // background, shown cropped to a circle: centre-cropped, no removal
+    if (key.startsWith('av_')) {
+      final side = math.min(decoded.width, decoded.height);
+      var sq = img.copyCrop(decoded, x: (decoded.width - side) ~/ 2, y: (decoded.height - side) ~/ 2, width: side, height: side);
+      sq = img.copyResize(sq, width: 256, height: 256, interpolation: img.Interpolation.cubic);
+      File('${out.path}/$key.png').writeAsBytesSync(img.encodePng(sq.convert(numChannels: 3), level: 9));
+      print('ok $key  256x256  ảnh đại diện vuông');
       continue;
     }
     var im = decoded.convert(numChannels: 4, format: img.Format.uint8);
