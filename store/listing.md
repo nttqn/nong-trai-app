@@ -68,11 +68,12 @@ Game miễn phí, chơi trọn vẹn không cần nạp. Có quảng cáo; nhi�
 Hỗ trợ: trungsmail@gmail.com
 
 ## Có gì mới (bản 1.19.0, ≤ 500 ký tự)
-🎪 Hội làng cuối tuần: ô ăn quan, oẳn tù tì, nhảy dây, có danh hiệu và khung ảnh đại diện
+🎪 Hội làng cuối tuần: ô ăn quan, oẳn tù tì, nhảy dây, thắng được danh hiệu và khung ảnh
 💒 Đám cưới làng: mang lễ mừng đến dự tiệc
-👪 Gia đình: chọn vai ông, bà, ba, mẹ… cho bạn bè, quà tặng nhiều hơn
-🍖 Vật nuôi có lúc cho thịt, Gác bếp làm khô gà, khô bò, thịt trâu gác bếp…
-🏗️ 6 công trình mới cấp 45–60: cầu bê tông, kho lạnh, thu gom rác, du lịch sinh thái, trạm khí tượng, thư viện
+👪 Gia đình: nhận bạn bè làm ông, bà, ba, mẹ…, quà tặng nhiều hơn
+🍖 Vật nuôi cho thịt, Gác bếp làm lạp xưởng, khô bò, thịt trâu gác bếp…
+🏗️ 6 công trình cấp 45–60: cầu bê tông, kho lạnh, thu gom rác, du lịch sinh thái, trạm khí tượng, thư viện
+🖼️ Ảnh đại diện cổ tích: Chú Cuội, Thạch Sanh, Cô Tấm, Thánh Gióng…
 Cảm ơn bà con đã góp ý!
 
 ## Có gì mới (bản 1.18.0, ≤ 500 ký tự)
@@ -193,11 +194,12 @@ Cảnh đêm dịu mắt hơn: làng không còn tối sẫm, vẫn giữ trăng
 Phiên bản đầu tiên: ruộng lúa, vườn rau, chuồng trại, ao cá, làng nghề, công trình nông thôn mới, hàng xóm và chợ phiên. Lịch âm với mùa vụ và 7 lễ hội, sân phơi thóc, album Ký ức làng quê.
 
 ## What's new (1.19.0, en-US)
-🎪 Weekend village fair: ô ăn quan, rock-paper-scissors, jump rope, with titles and avatar frames
+🎪 Weekend village fair: ô ăn quan, rock-paper-scissors, jump rope; win titles and avatar frames
 💒 Village weddings: bring gifts to the feast
-👪 Family: give friends roles like grandpa, mom, dad…, bigger gifts
-🍖 Animals sometimes give meat; the Smoke Loft makes dried chicken, beef jerky…
-🏗️ 6 new projects for levels 45–60: concrete bridge, cold storage, waste sorting, eco-homestay, weather station, library
+👪 Family: make friends your grandpa, mom, dad…, for bigger gifts
+🍖 Animals give meat; the Smoke Loft makes sausage, beef jerky, smoked buffalo…
+🏗️ 6 projects for levels 45–60: concrete bridge, cold storage, waste sorting, eco-homestay, weather station, library
+🖼️ Folk-tale avatars: Chú Cuội, Thạch Sanh, Cô Tấm, Thánh Gióng…
 Thanks for all your ideas!
 
 ## What's new (1.18.0, en-US)

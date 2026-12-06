@@ -278,6 +278,7 @@ Thanks to everyone who sent feedback!
 • Khu du lịch sinh thái: thêm ô đơn, đơn có món chế biến thưởng thêm
 • Trạm khí tượng: sân phơi khô nhanh hơn, mưa ướt ít thóc
 • Thư viện xã: Chuyến hàng lên phố trả thêm xu
+• Ảnh đại diện mới: Chú Cuội, Thạch Sanh, Cô Tấm, Thánh Gióng, cậu bé chăn trâu, Mai An Tiêm
 Cảm ơn bà con đã góp ý!
 
 ## English (U.S.)
@@ -292,6 +293,7 @@ Cảm ơn bà con đã góp ý!
 • Eco-tourism homestay: one more order slot, dish orders pay more
 • Weather station: the drying yard dries faster, rain wets less grain
 • Commune library: the city truck pays more
+• New folk-tale avatars: Chú Cuội, Thạch Sanh, Cô Tấm, Thánh Gióng, the buffalo boy, Mai An Tiêm
 Thanks to everyone who sent feedback!
 
 # Có gì mới – iOS 1.18.0
