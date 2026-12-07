@@ -264,6 +264,18 @@ Cảm ơn bà con đã góp ý!
 • Fanpage link in the Menu
 Thanks to everyone who sent feedback!
 
+# Có gì mới – iOS 1.18.1
+
+## Tiếng Việt
+• Sửa lỗi Kênh Thế Giới: tin mới bị kẹt phía trên và không hiện số báo tin nhắn mới. Giờ tin luôn xếp đúng thứ tự
+• Nút Việc nhà nhẹ hơn trên nông trại lớn
+Cảm ơn bà con đã báo lỗi!
+
+## English (U.S.)
+• World Chat fix: new messages got stuck above an old one and the new-message count stopped showing. Messages now always appear in order
+• The Chores button is lighter on big farms
+Thank you for reporting!
+
 # Có gì mới – iOS 1.18.0 (gộp nội dung 1.19)
 
 ## Tiếng Việt

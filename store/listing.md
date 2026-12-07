@@ -67,6 +67,11 @@ Game miễn phí, chơi trọn vẹn không cần nạp. Có quảng cáo; nhi�
 
 Hỗ trợ: trungsmail@gmail.com
 
+## Có gì mới (bản 1.18.1, ≤ 500 ký tự)
+💬 Sửa lỗi Kênh Thế Giới: tin mới bị kẹt phía trên, không hiện số báo tin nhắn mới (do một máy để sai giờ). Giờ tin luôn xếp đúng thứ tự.
+📋 Nút Việc nhà nhẹ hơn trên nông trại lớn.
+Cảm ơn bà con đã báo lỗi!
+
 ## Có gì mới (bản 1.18.0 – bản cuối, gộp nội dung 1.19, ≤ 500 ký tự)
 🛶 Cù lao: bè cá, măng cụt, sầu riêng, Bếp miệt vườn
 👥 Bạn bè, Đổi công, Gia đình: tặng quà, góp hàng
@@ -186,6 +191,11 @@ Cảnh đêm dịu mắt hơn: làng không còn tối sẫm, vẫn giữ trăng
 
 ## Có gì mới (bản 1.0.0)
 Phiên bản đầu tiên: ruộng lúa, vườn rau, chuồng trại, ao cá, làng nghề, công trình nông thôn mới, hàng xóm và chợ phiên. Lịch âm với mùa vụ và 7 lễ hội, sân phơi thóc, album Ký ức làng quê.
+
+## What's new (1.18.1, en-US)
+💬 World Chat fix: new messages got stuck above an old one and the new-message count stopped showing (caused by one phone with a wrong clock). Messages now always appear in order.
+📋 The Chores button is lighter on big farms.
+Thanks for reporting!
 
 ## What's new (1.18.0 incl. 1.19 content, en-US)
 🛶 River island: fish rafts, mangosteen, durian, Garden Kitchen
