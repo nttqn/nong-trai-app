@@ -823,14 +823,16 @@ class Farm {
     return null;
   }
 
-  /// Plots, trees, decorations, pens and ponds can be removed (no refund;
-  /// animals, fish and anything in progress go with it).
+  /// Plots, trees, decorations, pens, ponds and workshops can be removed
+  /// (no refund; animals, fish and anything in progress go with it).
+  /// Workshops since 1.18 (Play review: "không bán nhà máy được").
   bool canRemove(Obj o) {
     final k = o.def.kind;
     if (k == BKind.storage) return stored <= storageCap - _warehouse(o).storage;
     if (o.type == 'san_phoi' && yard.isNotEmpty) return false; // grain on it
     if (o.type == 'ham_chua' || o.type == 'vua_lua') return false; // a paid building stays
-    return k == BKind.paddy || k == BKind.bed || k == BKind.tree || k == BKind.deco || k == BKind.pen || k == BKind.pond;
+    return k == BKind.paddy || k == BKind.bed || k == BKind.tree || k == BKind.deco || k == BKind.pen || k == BKind.pond ||
+        k == BKind.factory;
   }
 
   void remove(Obj o) {

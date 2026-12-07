@@ -124,6 +124,7 @@ class ObjPanel extends StatelessWidget {
     if (o.def.kind == BKind.pen && o.count > 0) lose.add('${o.count} con ${animalForPen(o.type)!.name.toLowerCase()}');
     if (o.def.kind == BKind.pond && o.crop != null) lose.add('mẻ cá đang nuôi');
     if (o.def.kind == BKind.pen && o.end != 0) lose.add('sản phẩm đang làm');
+    if (o.def.kind == BKind.factory && o.jobs.isNotEmpty) lose.add('${o.jobs.length} mẻ hàng trong hàng chờ (kể cả mẻ đã xong chưa lấy)');
     if (farm.workLevel(o) > 0) lose.add('cấp ${farm.workLevel(o) + 1} đã nâng');
     return lose.isEmpty ? 'Không được hoàn lại xu.' : 'Mất luôn ${lose.join(', ')}. Không được hoàn lại xu.';
   }
