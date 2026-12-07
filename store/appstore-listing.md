@@ -264,9 +264,16 @@ Cảm ơn bà con đã góp ý!
 • Fanpage link in the Menu
 Thanks to everyone who sent feedback!
 
-# Có gì mới – iOS 1.19.0
+# Có gì mới – iOS 1.18.0 (gộp nội dung 1.19)
 
 ## Tiếng Việt
+• Bè cá trên con rạch cù lao: nuôi cá điêu hồng, cá tra
+• Măng cụt, sầu riêng chỉ có ở cù lao
+• Bếp miệt vườn: lẩu cá, gỏi măng cụt, khô cá, kem sầu riêng, bánh pía
+• Món cho nhà nông lão làng (cấp 42–54): bánh tét lá cẩm, lẩu mắm, giỏ quà miệt vườn
+• Bạn bè: kết bạn khi ghé thăm nông trại, mỗi ngày tặng nhau quà
+• Đổi công: nhờ bạn bè góp hàng đơn còn thiếu, góp cho bạn được thưởng xu
+• Chat: trả lời đúng tin từng người, có trích dẫn để biết đang nói với ai
 • Hội làng cuối tuần (thứ Bảy, Chủ nhật): ô ăn quan, oẳn tù tì, nhảy dây; chơi giỏi có danh hiệu và khung ảnh đại diện đồng, bạc, vàng
 • Đám cưới làng: mỗi cuối tuần một nhà trong làng làm đám cưới, mang lễ mừng đến dự tiệc
 • Gia đình: chọn vai ông, bà, ba, mẹ, anh, chị… cho bạn bè; người nhà tặng quà nhiều hơn, góp đổi công được thêm xu
@@ -282,6 +289,13 @@ Thanks to everyone who sent feedback!
 Cảm ơn bà con đã góp ý!
 
 ## English (U.S.)
+• Fish rafts on the island canal: tilapia, pangasius
+• Mangosteen and durian trees, only on the island
+• Garden Kitchen: fish hotpot, mangosteen salad, dried fish, durian ice cream, bánh pía
+• Dishes for levels 42–54: purple bánh tét, fish-sauce hotpot, gift basket
+• Friends: add farms you visit, swap gifts daily
+• Helping hands: ask friends for goods your orders lack; helping pays coins
+• Chat: reply to a message, quoted so all see who you answer
 • Weekend village fair (Saturday and Sunday): ô ăn quan, rock-paper-scissors and jump rope; play well for titles and bronze, silver and gold avatar frames
 • Village weddings: each weekend a family in the village holds a wedding; bring gifts to the feast
 • Family: give friends roles like grandpa, grandma, dad, mom…; family gifts are bigger and helping family pays more
@@ -294,26 +308,4 @@ Cảm ơn bà con đã góp ý!
 • Weather station: the drying yard dries faster, rain wets less grain
 • Commune library: the city truck pays more
 • New folk-tale avatars: Chú Cuội, Thạch Sanh, Cô Tấm, Thánh Gióng, the buffalo boy, Mai An Tiêm
-Thanks to everyone who sent feedback!
-
-# Có gì mới – iOS 1.18.0
-
-## Tiếng Việt
-• Bè cá trên con rạch cù lao: nuôi cá điêu hồng, cá tra
-• Măng cụt, sầu riêng chỉ có ở cù lao
-• Bếp miệt vườn: lẩu cá, gỏi măng cụt, khô cá, kem sầu riêng, bánh pía
-• Món cho nhà nông lão làng (cấp 42–54): bánh tét lá cẩm, lẩu mắm, giỏ quà miệt vườn
-• Bạn bè: kết bạn khi ghé thăm nông trại, mỗi ngày tặng nhau quà
-• Đổi công: nhờ bạn bè góp hàng đơn còn thiếu, góp cho bạn được thưởng xu
-• Chat: trả lời đúng tin từng người, có trích dẫn để biết đang nói với ai
-Cảm ơn bà con đã góp ý!
-
-## English (U.S.)
-• Fish rafts on the island canal: tilapia, pangasius
-• Mangosteen and durian trees, only on the island
-• Garden Kitchen: fish hotpot, mangosteen salad, dried fish, durian ice cream, bánh pía
-• Dishes for levels 42–54: purple bánh tét, fish-sauce hotpot, gift basket
-• Friends: add farms you visit, swap gifts daily
-• Helping hands: ask friends for goods your orders lack; helping pays coins
-• Chat: reply to a message, quoted so all see who you answer
 Thanks to everyone who sent feedback!

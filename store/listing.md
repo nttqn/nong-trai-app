@@ -67,23 +67,15 @@ Game miễn phí, chơi trọn vẹn không cần nạp. Có quảng cáo; nhi�
 
 Hỗ trợ: trungsmail@gmail.com
 
-## Có gì mới (bản 1.19.0, ≤ 500 ký tự)
-🎪 Hội làng cuối tuần: ô ăn quan, oẳn tù tì, nhảy dây, thắng được danh hiệu và khung ảnh
-💒 Đám cưới làng: mang lễ mừng đến dự tiệc
-👪 Gia đình: nhận bạn bè làm ông, bà, ba, mẹ…, quà tặng nhiều hơn
-🍖 Vật nuôi cho thịt, Gác bếp làm lạp xưởng, khô bò, thịt trâu gác bếp…
-🏗️ 6 công trình cấp 45–60: cầu bê tông, kho lạnh, thu gom rác, du lịch sinh thái, trạm khí tượng, thư viện
-🖼️ Ảnh đại diện cổ tích: Chú Cuội, Thạch Sanh, Cô Tấm, Thánh Gióng…
-Cảm ơn bà con đã góp ý!
-
-## Có gì mới (bản 1.18.0, ≤ 500 ký tự)
-🛶 Bè cá trên con rạch cù lao: nuôi cá điêu hồng, cá tra
-🌳 Măng cụt, sầu riêng chỉ có ở cù lao
-🍲 Bếp miệt vườn: lẩu cá, gỏi măng cụt, khô cá, kem sầu riêng, bánh pía
-🎁 Món cho nhà nông lão làng (cấp 42–54): bánh tét lá cẩm, lẩu mắm, giỏ quà miệt vườn
-👥 Bạn bè: kết bạn khi ghé thăm nông trại, mỗi ngày tặng nhau quà
-🤝 Đổi công: nhờ bạn bè góp hàng đơn còn thiếu, góp cho bạn được thưởng xu
-💬 Chat: trả lời đúng tin từng người, có trích dẫn để biết đang nói với ai
+## Có gì mới (bản 1.18.0, gộp nội dung 1.19, ≤ 500 ký tự)
+🛶 Cù lao: bè cá, măng cụt, sầu riêng, Bếp miệt vườn
+👥 Bạn bè, Đổi công, Gia đình: tặng quà, góp hàng, nhận ông bà ba mẹ
+🎪 Hội làng cuối tuần: ô ăn quan, oẳn tù tì, nhảy dây
+💒 Đám cưới làng: mang lễ mừng dự tiệc
+🍖 Vật nuôi cho thịt, Gác bếp làm lạp xưởng, khô bò…
+🏗️ 6 công trình cấp 45–60: cầu bê tông, kho lạnh, du lịch sinh thái…
+🖼️ Ảnh đại diện cổ tích: Chú Cuội, Thạch Sanh, Cô Tấm…
+💬 Chat: trả lời đúng tin từng người
 Cảm ơn bà con đã góp ý!
 
 ## Có gì mới (bản 1.17.0, ≤ 500 ký tự)
@@ -193,24 +185,16 @@ Cảnh đêm dịu mắt hơn: làng không còn tối sẫm, vẫn giữ trăng
 ## Có gì mới (bản 1.0.0)
 Phiên bản đầu tiên: ruộng lúa, vườn rau, chuồng trại, ao cá, làng nghề, công trình nông thôn mới, hàng xóm và chợ phiên. Lịch âm với mùa vụ và 7 lễ hội, sân phơi thóc, album Ký ức làng quê.
 
-## What's new (1.19.0, en-US)
-🎪 Weekend village fair: ô ăn quan, rock-paper-scissors, jump rope; win titles and avatar frames
+## What's new (1.18.0 incl. 1.19 content, en-US)
+🛶 River island: fish rafts, mangosteen, durian, Garden Kitchen
+👥 Friends, helping hands, family: daily gifts, shared orders, family roles
+🎪 Weekend village fair: ô ăn quan, rock-paper-scissors, jump rope
 💒 Village weddings: bring gifts to the feast
-👪 Family: make friends your grandpa, mom, dad…, for bigger gifts
-🍖 Animals give meat; the Smoke Loft makes sausage, beef jerky, smoked buffalo…
-🏗️ 6 projects for levels 45–60: concrete bridge, cold storage, waste sorting, eco-homestay, weather station, library
-🖼️ Folk-tale avatars: Chú Cuội, Thạch Sanh, Cô Tấm, Thánh Gióng…
-Thanks for all your ideas!
-
-## What's new (1.18.0, en-US)
-🛶 Fish rafts on the island canal: tilapia, pangasius
-🌳 Mangosteen and durian trees, only on the island
-🍲 Garden Kitchen: fish hotpot, mangosteen salad, dried fish, durian ice cream, bánh pía
-🎁 Dishes for levels 42–54: purple bánh tét, fish-sauce hotpot, gift basket
-👥 Friends: add farms you visit, swap gifts daily
-🤝 Helping hands: ask friends for goods your orders lack; helping pays coins
-💬 Chat: reply to a message, quoted so all see who you answer
-Thanks to everyone who sent feedback!
+🍖 Animals give meat; the Smoke Loft makes sausage, beef jerky…
+🏗️ 6 projects for levels 45–60: concrete bridge, cold storage, eco-homestay…
+🖼️ Folk-tale avatars: Chú Cuội, Thạch Sanh, Cô Tấm…
+💬 Chat: reply to a message
+Thanks for your ideas!
 
 ## What's new (1.17.0, en-US)
 🖼️ Avatars: pick one of 24 pictures, shown by your farm name on boards, chat and map
