@@ -1,11 +1,13 @@
 // Full-height sheets: shop, storage/market, orders, village projects.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 
 import '../core/bond.dart';
 import '../core/calendar.dart' show festivalDecos;
 import '../core/weekly.dart' show eventDecos, isGiftDeco;
 import '../services/ads.dart';
+import '../services/sound.dart';
 import '../core/defs.dart';
 import '../core/farm.dart';
 import '../render/farm_painter.dart';
@@ -26,6 +28,9 @@ class ShopSheet extends StatefulWidget {
 }
 
 class _ShopSheetState extends State<ShopSheet> {
+  /// The card last tapped while it could not be built: it shows why.
+  String? _why;
+
   static const tabs = [
     ('Trồng trọt', ['ruong', 'luong', 'san_phoi', 'cay_chuoi', 'cay_xoai', 'cay_dua', 'cay_buoi', 'cay_vai', 'cay_nhan', 'cay_hong', 'cay_cam', 'cay_mit', 'cay_cau', 'cay_chomchom', 'cay_thanhlong', 'cay_mangcut', 'cay_saurieng']),
     ('Chăn nuôi', ['chuong_ga', 'chuong_vit', 'chuong_lon', 'chuong_trau', 'chuong_bo', 'chuong_de', 'vuon_ong', 'nha_tam', 'ao', 'be_ca']),
@@ -83,8 +88,17 @@ class _ShopSheetState extends State<ShopSheet> {
             id == 'nha_phu'
         ? f.objs.where((o) => o.type == id).length
         : null;
+    // all that may be built is already built (3 nhà kho, one sân phơi or
+    // chó...): say so on the card, a price there looked like a dead button
+    final full = err != null && (err == 'Đã xây rồi' || err.startsWith('Tối đa'));
     return GestureDetector(
-      onTap: err == null ? () => Navigator.pop(context, id) : null,
+      onTap: err == null
+          ? () => Navigator.pop(context, id)
+          : () {
+              HapticFeedback.lightImpact();
+              SoundService.instance.play('error');
+              setState(() => _why = id);
+            },
       child: Container(
         decoration: cardDeco(color: locked ? const Color(0xFFE9E1CF) : Colors.white),
         padding: const EdgeInsets.all(6),
@@ -120,6 +134,16 @@ class _ShopSheetState extends State<ShopSheet> {
             const Text('⛵ Ở cù lao', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Color(0xFF1565C0)))
           else if (f.land == 1 && !f.farAllowed(id))
             const Text('🏡 Ở bờ nhà', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Color(0xFF1565C0)))
+          else if (full)
+            Text(err == 'Đã xây rồi' ? '✓ Đã xây (chỉ 1)' : '✓ ${err.replaceFirst('Tối đa', 'Đủ tối đa')}',
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: greenDark))
+          else if (_why == id && err != null)
+            Text(err,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: red))
           else
             Coin(f.buildCost(id), size: 12.5, color: f.coins >= f.buildCost(id) ? brown : red),
           if (owned != null && owned > 0)
