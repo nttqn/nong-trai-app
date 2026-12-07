@@ -62,6 +62,7 @@ import '../services/share.dart';
 import 'week_sheet.dart';
 import 'sheets.dart';
 import 'tidy_dialog.dart';
+import 'todo_sheet.dart';
 import 'widgets.dart';
 
 /// Mùa Lúa Chín's Facebook page (Menu and docs/).
@@ -126,6 +127,8 @@ class _FarmScreenState extends State<FarmScreen>
             _openBond();
           case 'friends':
             _openFriends();
+          case 'todo':
+            _openTodo();
           case 'ocop':
             _openOcop();
           case 'more':
@@ -1409,6 +1412,7 @@ class _FarmScreenState extends State<FarmScreen>
             ),
             _badged(_side('', _openMore, child: const Icon(Icons.apps_rounded, color: brown, size: 22)), _moreBadge, max: 9),
             _side('🛍️', _openPaidShop),
+            _badged(_side('📋', _openTodo), farm.todoBadge),
             if (farm.weekOpen) _badged(_side(farm.weekTheme.icon, _openWeek), farm.weekReady),
             // someone at the door, or a story to hear
             if (farm.bondBadge > 0) _badged(_side('👋', _openBond), farm.bondBadge),
@@ -1465,6 +1469,7 @@ class _FarmScreenState extends State<FarmScreen>
             crossAxisSpacing: 8,
             childAspectRatio: .95,
             children: [
+              _moreTile('📋', 'Việc nhà', () => go(c, _openTodo), badge: farm.todoBadge),
               _moreTile('🗺️', 'Bản đồ', () => go(c, _openMap)),
               _moreTile(farm.friendsOpen ? '👥' : '🔒', farm.friendsOpen ? 'Bạn bè' : 'Bạn bè · cấp ${FarmFriends.openLevel}',
                   () => go(c, _openFriends), badge: farm.friendsBadge),
@@ -1661,6 +1666,30 @@ class _FarmScreenState extends State<FarmScreen>
     showFarmSheet(context, (_) => BondSheet(farm, _report), height: .86).then((_) {
       if (mounted) setState(() {});
     });
+  }
+
+  /// Việc nhà: a line picked there crosses the river if need be, then
+  /// flies the camera to that place and selects it.
+  Future<void> _openTodo() async {
+    SoundService.instance.play('tap');
+    _select(null);
+    final o = await showFarmSheet<Obj>(context, (_) => TodoSheet(farm), height: .8);
+    if (o == null || !mounted) return;
+    if (FarmFar.isFar(o.y) != (farm.land == 1)) {
+      if (!farm.farOpen) return;
+      await _cross();
+      if (!mounted) return;
+    }
+    _focusOn(o);
+  }
+
+  void _focusOn(Obj o) {
+    final scale = _tc.value.getMaxScaleOnAxis();
+    final p = _view.iso.p(o.x + o.w / 2, o.y + o.h / 2);
+    _tc.value = Matrix4.identity()
+      ..translateByDouble(_screen.width / 2 - p.dx * scale, _screen.height * .4 - p.dy * scale, 0, 1)
+      ..scaleByDouble(scale, scale, 1, 1);
+    _select(o);
   }
 
   void _openFriends() {

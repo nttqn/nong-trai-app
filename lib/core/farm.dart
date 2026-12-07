@@ -32,6 +32,7 @@ part 'farm_far.dart';
 part 'farm_stock.dart';
 part 'farm_friends.dart';
 part 'farm_hoi.dart';
+part 'farm_todo.dart';
 
 typedef NowFn = int Function();
 /// Game time (core/clock.dart): the phone's date and time setting can't move it.

@@ -76,6 +76,7 @@ Hỗ trợ: trungsmail@gmail.com
 🏗️ 6 công trình cấp 45–60: cầu bê tông, kho lạnh, du lịch sinh thái…
 🖼️ Ảnh đại diện cổ tích: Chú Cuội, Thạch Sanh, Cô Tấm…
 💬 Chat: trả lời đúng tin từng người
+📋 Việc nhà: mọi việc cần làm, bấm là tới
 Cảm ơn bà con đã góp ý!
 
 ## Có gì mới (bản 1.17.0, ≤ 500 ký tự)
@@ -187,13 +188,14 @@ Phiên bản đầu tiên: ruộng lúa, vườn rau, chuồng trại, ao cá, l
 
 ## What's new (1.18.0 incl. 1.19 content, en-US)
 🛶 River island: fish rafts, mangosteen, durian, Garden Kitchen
-👥 Friends, helping hands, family: daily gifts, shared orders, family roles
+👥 Friends, helping hands, family roles, daily gifts
 🎪 Weekend village fair: ô ăn quan, rock-paper-scissors, jump rope
 💒 Village weddings: bring gifts to the feast
 🍖 Animals give meat; the Smoke Loft makes sausage, beef jerky…
-🏗️ 6 projects for levels 45–60: concrete bridge, cold storage, eco-homestay…
+🏗️ 6 village projects for levels 45–60
 🖼️ Folk-tale avatars: Chú Cuội, Thạch Sanh, Cô Tấm…
 💬 Chat: reply to a message
+📋 To-do list: every chore, tap to go there
 Thanks for your ideas!
 
 ## What's new (1.17.0, en-US)

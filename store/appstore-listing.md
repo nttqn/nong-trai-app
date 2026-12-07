@@ -286,6 +286,8 @@ Thanks to everyone who sent feedback!
 • Trạm khí tượng: sân phơi khô nhanh hơn, mưa ướt ít thóc
 • Thư viện xã: Chuyến hàng lên phố trả thêm xu
 • Ảnh đại diện mới: Chú Cuội, Thạch Sanh, Cô Tấm, Thánh Gióng, cậu bé chăn trâu, Mai An Tiêm
+• Việc nhà: một chỗ xem hết việc cần làm ở cả hai bờ, việc sắp xong và số công trình đã xây so với giới hạn; bấm vào là tới tận nơi
+• Cửa hàng ghi rõ công trình đã xây đủ (nhà kho tối đa 3, sân phơi thóc 1)
 Cảm ơn bà con đã góp ý!
 
 ## English (U.S.)
@@ -308,4 +310,6 @@ Cảm ơn bà con đã góp ý!
 • Weather station: the drying yard dries faster, rain wets less grain
 • Commune library: the city truck pays more
 • New folk-tale avatars: Chú Cuội, Thạch Sanh, Cô Tấm, Thánh Gióng, the buffalo boy, Mai An Tiêm
+• To-do list: every chore on both banks, what finishes next, and buildings against their limits; tap a line to go there
+• The shop now says when a building is maxed out (3 warehouses, 1 drying yard)
 Thanks to everyone who sent feedback!
