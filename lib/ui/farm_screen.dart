@@ -20,6 +20,7 @@ import '../render/farm_painter.dart';
 import '../render/ground.dart' show waterDeep;
 import '../render/iso.dart' show clearTextCache;
 import '../render/night.dart';
+import '../app_version.dart';
 import '../services/ads.dart';
 import '../services/analytics.dart';
 import '../core/chat.dart';
@@ -1129,6 +1130,13 @@ class _FarmScreenState extends State<FarmScreen>
               }
             },
             child: const Text('Chơi lại từ đầu', style: TextStyle(color: red)),
+          ),
+        ),
+        const Padding(
+          padding: EdgeInsets.only(bottom: 8),
+          child: Center(
+            child: Text('Mùa Lúa Chín · phiên bản $appVersion ($appBuild)',
+                style: TextStyle(color: brownLight, fontSize: 12, fontWeight: FontWeight.w700)),
           ),
         ),
       ]),
