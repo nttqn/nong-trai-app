@@ -199,7 +199,7 @@ class ObjPanel extends StatelessWidget {
           style: TextStyle(fontSize: 12.5, color: brownLight)),
       const SizedBox(height: 6),
       SizedBox(
-        height: 96,
+        height: 120,
         child: ListView(scrollDirection: Axis.horizontal, children: [
           for (final c in list) _seedCard(c),
         ]),
@@ -245,7 +245,8 @@ class ObjPanel extends StatelessWidget {
             Text('🔒 Cấp ${c.level}', style: const TextStyle(fontSize: 10.5, color: red, fontWeight: FontWeight.w700))
           else ...[
             timeLabel(farm.cropMs(c), c.seconds),
-            Coin(c.seed, size: 10.5),
+            costLine('Giống', c.seed),
+            costLine('Bán', farm.sellPrice(c.product), sell: true),
           ],
         ]),
       ),
@@ -292,7 +293,7 @@ class ObjPanel extends StatelessWidget {
           style: const TextStyle(fontSize: 12.5, color: brownLight)),
       const SizedBox(height: 6),
       SizedBox(
-        height: 96,
+        height: 120,
         child: ListView(scrollDirection: Axis.horizontal, children: [
           for (final f in FarmFar.fishFor(o))
             GestureDetector(
@@ -312,7 +313,8 @@ class ObjPanel extends StatelessWidget {
                     Text('🔒 Cấp ${f.level}', style: const TextStyle(fontSize: 10.5, color: red))
                   else ...[
                     timeLabel(farm.fishMs(f, o), f.seconds, extra: ' · ×${f.yield}'),
-                    Coin(f.fry, size: 10.5),
+                    costLine('Giống', f.fry),
+                    costLine('Bán', farm.sellPrice(f.product), sell: true),
                   ],
                 ]),
               ),
@@ -367,7 +369,7 @@ class ObjPanel extends StatelessWidget {
         ),
       const SizedBox(height: 6),
       SizedBox(
-        height: 118,
+        height: 138,
         child: ListView(scrollDirection: Axis.horizontal, children: [
           for (final r in rs) _recipeCard(r),
         ]),
@@ -411,6 +413,7 @@ class ObjPanel extends StatelessWidget {
               for (final e in r.inputs.entries) NeedChip(e.key, e.value, farm.countOf(e.key), size: 22),
             ]),
           timeLabel(farm.recipeMs(r, o), r.seconds, size: 10.5),
+          costLine('Bán', farm.sellPrice(r.product), sell: true),
         ]),
       ),
     );
@@ -740,6 +743,17 @@ String speedNote(int ms, int baseSecs) {
 
 /// "⏱ 48s −60%": a time on a small card with how much the village
 /// projects (and season, weather) take off it, so upgrades show.
+/// "Giống 🪙5" / "Bán 🪙12" (each, at the market) on seed, fish and recipe
+/// cards; shrinks rather than overflow a narrow card. Asked for in a Play
+/// review by văn vũ trương (2026-12-06).
+Widget costLine(String label, int n, {bool sell = false, double size = 10.5}) => FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Text('$label ', style: TextStyle(fontSize: size, color: sell ? greenDark : brownLight, fontWeight: FontWeight.w700)),
+        Coin(n, size: size, color: sell ? greenDark : null),
+      ]),
+    );
+
 Widget timeLabel(int ms, int baseSecs, {String extra = '', double size = 10.5}) {
   final p = speedPct(ms, baseSecs);
   return Text.rich(

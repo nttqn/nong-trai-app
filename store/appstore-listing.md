@@ -289,6 +289,7 @@ Thanks to everyone who sent feedback!
 • Việc nhà: một chỗ xem hết việc cần làm ở cả hai bờ, việc sắp xong và số công trình đã xây so với giới hạn; bấm vào là tới tận nơi
 • Cửa hàng ghi rõ công trình đã xây đủ (nhà kho tối đa 3, sân phơi thóc 1)
 • Xem quảng cáo để đổi đơn đặc biệt chưa ưng ý (3 lần mỗi ngày)
+• Chọn giống và món trong xưởng có ghi giá bán ở chợ
 Cảm ơn bà con đã góp ý!
 
 ## English (U.S.)
@@ -314,4 +315,5 @@ Cảm ơn bà con đã góp ý!
 • To-do list: every chore on both banks, what finishes next, and buildings against their limits; tap a line to go there
 • The shop now says when a building is maxed out (3 warehouses, 1 drying yard)
 • Watch an ad to swap a special order you do not like (3 a day)
+• Seed, fish and workshop cards show the market price
 Thanks to everyone who sent feedback!
