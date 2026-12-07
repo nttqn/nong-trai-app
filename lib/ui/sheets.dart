@@ -496,9 +496,21 @@ class _OrdersSheetState extends State<OrdersSheet> {
             for (final e in o.need.entries) NeedChip(e.key, e.value, f.countOf(e.key), size: 36),
           ]),
           const SizedBox(height: 6),
-          Align(
-            alignment: Alignment.centerRight,
-            child: PillButton('Giao hàng',
+          Wrap(alignment: WrapAlignment.end, spacing: 8, runSpacing: 6, children: [
+            // a rewarded ad swaps the order for another (3 a day)
+            if (f.dailyRerollsLeft > 0)
+              ValueListenableBuilder<bool>(
+                valueListenable: AdsService.instance.rewardedReady,
+                builder: (_, ready, _) => ready
+                    ? PillButton('📺 Đổi đơn (${f.dailyRerollsLeft})', color: brownLight, onTap: () async {
+                        if (await AdsService.instance.showRewarded('daily_reroll')) {
+                          widget.report(f.rerollDaily(o), ok: 'Đã đổi đơn mới');
+                          if (mounted) setState(() {});
+                        }
+                      })
+                    : const SizedBox.shrink(),
+              ),
+            PillButton('Giao hàng',
                 color: gold,
                 onTap: ok
                     ? () {
@@ -510,7 +522,7 @@ class _OrdersSheetState extends State<OrdersSheet> {
                         setState(() {});
                       }
                     : null),
-          ),
+          ]),
         ],
       ]),
     );

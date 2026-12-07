@@ -288,6 +288,7 @@ Thanks to everyone who sent feedback!
 • Ảnh đại diện mới: Chú Cuội, Thạch Sanh, Cô Tấm, Thánh Gióng, cậu bé chăn trâu, Mai An Tiêm
 • Việc nhà: một chỗ xem hết việc cần làm ở cả hai bờ, việc sắp xong và số công trình đã xây so với giới hạn; bấm vào là tới tận nơi
 • Cửa hàng ghi rõ công trình đã xây đủ (nhà kho tối đa 3, sân phơi thóc 1)
+• Xem quảng cáo để đổi đơn đặc biệt chưa ưng ý (3 lần mỗi ngày)
 Cảm ơn bà con đã góp ý!
 
 ## English (U.S.)
@@ -312,4 +313,5 @@ Cảm ơn bà con đã góp ý!
 • New folk-tale avatars: Chú Cuội, Thạch Sanh, Cô Tấm, Thánh Gióng, the buffalo boy, Mai An Tiêm
 • To-do list: every chore on both banks, what finishes next, and buildings against their limits; tap a line to go there
 • The shop now says when a building is maxed out (3 warehouses, 1 drying yard)
+• Watch an ad to swap a special order you do not like (3 a day)
 Thanks to everyone who sent feedback!

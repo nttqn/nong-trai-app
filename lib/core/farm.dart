@@ -144,6 +144,8 @@ class Farm {
   final Map<String, int> projectLv = {}; // upgrades: 2 or 3 (absent = 1)
   // Đơn đặc biệt hằng ngày: rolled each local day; waitUntil -1 = delivered.
   int dailyDay = 0;
+  /// Special orders swapped for a rewarded ad today (reset with the day).
+  int dailyRerolls = 0;
   final List<Order> daily = [];
   final List<Order> orders = [];
   final Map<String, int> stats = {};
@@ -1505,6 +1507,7 @@ class Farm {
     final k = dayKey(now());
     if (k == dailyDay && daily.isNotEmpty) return;
     dailyDay = k;
+    dailyRerolls = 0;
     daily.clear();
     final rng = math.Random(seed * 31 + k);
     for (var tier = 0; tier < 3; tier++) {
@@ -1539,6 +1542,30 @@ class Farm {
     final coins = (worthSum * (2.1 + tier * .3) * (1 + orderBonus + (goods == null ? dailyBonus : 0)) * pay).round();
     final xpGain = math.max(5, (value / 4).round());
     return Order(nextId++, villagers[rng.nextInt(villagers.length)], need, coins, xpGain);
+  }
+
+  /// Đổi đơn: a rewarded ad swaps an undelivered special order for another
+  /// of the same tier (Play review by Hoàng Trần, 2026-12-07).
+  static const dailyRerollMax = 3;
+  int get dailyRerollsLeft => math.max(0, dailyRerollMax - dailyRerolls);
+
+  String? rerollDaily(Order o) {
+    final i = daily.indexOf(o);
+    if (i < 0 || o.waitUntil < 0) return 'Đơn này đã giao';
+    if (dailyRerollsLeft == 0) return 'Hôm nay đã đổi đủ $dailyRerollMax đơn';
+    final rng = math.Random(seed * 31 + dailyDay * 7 + dailyRerolls * 1009 + i);
+    final old = o.need.keys.toSet();
+    var n = _makeDaily(rng, i);
+    // other goods than before when the pool allows
+    for (var tries = 0; tries < 5 && n.need.keys.toSet().containsAll(old); tries++) {
+      n = _makeDaily(rng, i);
+    }
+    daily[i] = n;
+    dailyRerolls++;
+    _stat('daily_reroll');
+    _ev('daily_reroll', {'tier': i, 'level': level});
+    _changed();
+    return null;
   }
 
   String? deliverDaily(Order o) {
@@ -1662,6 +1689,7 @@ class Farm {
         if (projectLv.isNotEmpty) 'projectLv': projectLv,
         if (dailyDay != 0) 'dailyDay': dailyDay,
         if (daily.isNotEmpty) 'daily': [for (final o in daily) o.toJson()],
+        if (dailyRerolls != 0) 'dailyRr': dailyRerolls,
         if (visitLog.isNotEmpty) 'visitLog': visitLog,
         'orders': [for (final o in orders) o.toJson()],
         'stats': stats,
@@ -1790,6 +1818,7 @@ class Farm {
     f.projects.addAll((j['projects'] as List).cast<String>());
     f.projectLv.addAll(Map<String, int>.from(j['projectLv'] ?? const {}));
     f.dailyDay = j['dailyDay'] ?? 0;
+    f.dailyRerolls = j['dailyRr'] ?? 0;
     f.visitLog.addAll(Map<String, int>.from(j['visitLog'] ?? const {}));
     f.daily.addAll([for (final o in (j['daily'] as List? ?? const [])) Order.fromJson(o)]);
     f.orders.addAll([for (final o in j['orders']) Order.fromJson(o)]);
