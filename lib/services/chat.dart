@@ -50,9 +50,9 @@ class ChatService extends ChangeNotifier {
   int _opens = 0;
 
   // ---- unread count
-  /// Id of the newest message this player has seen (push ids sort by time);
-  /// '' until the first look.
-  String? _seen;
+  /// Server time of the newest message this player has seen; 0 until the
+  /// first look. (The push id until 1.18: see [chatOrder].)
+  int? _seenAt;
   final Set<String> _unread = {};
   final List<StreamSubscription<DatabaseEvent>> _watchSubs = [];
   bool _watching = false;
@@ -84,7 +84,7 @@ class ChatService extends ChangeNotifier {
       blocked.addAll(prefs.getStringList('chat_blocked') ?? const []);
       reported.addAll(prefs.getStringList('chat_reported') ?? const []);
       rulesAccepted = prefs.getBool('chat_rules') ?? false;
-      _seen = prefs.getString('chat_seen');
+      _seenAt = prefs.getInt('chat_seen_at');
     } catch (_) {}
   }
 
@@ -121,19 +121,19 @@ class ChatService extends ChangeNotifier {
       final db = _db;
       db.goOnline();
       final ref = db.ref('chat/msgs');
-      if (_seen == null) {
-        // first run: what is already there counts as seen
-        final last = await ref.orderByKey().limitToLast(1).get().timeout(const Duration(seconds: 15));
-        _seen = last.children.isEmpty ? '' : last.children.last.key ?? '';
+      if (_seenAt == null) {
+        // first run (or the old push-id mark): what is there counts as seen
+        final last = await ref.orderByChild('at').limitToLast(1).get().timeout(const Duration(seconds: 15));
+        final m = last.children.isEmpty ? null : ChatMsg.fromMap(last.children.last.key ?? '', last.children.last.value);
+        _seenAt = m?.at ?? 0;
         await _saveSeen();
       }
       if (!_watching) return;
-      final from = _seen!;
-      final q = from.isEmpty ? ref.orderByKey().limitToLast(chatShown) : ref.orderByKey().startAfter(from).limitToLast(chatShown);
+      final q = ref.orderByChild('at').startAfter(_seenAt!).limitToLast(chatShown);
       _watchSubs.add(q.onChildAdded.listen((e) {
         final m = ChatMsg.fromMap(e.snapshot.key ?? '', e.snapshot.value);
         if (m == null || _opens > 0) return;
-        if (m.id.compareTo(_seen ?? '') <= 0) return;
+        if (m.at <= (_seenAt ?? 0)) return;
         if (m.uid == myUid || blocked.contains(m.uid) || reported.contains(m.id)) return;
         if (_unread.add(m.id)) notifyListeners();
       }, onError: (Object e) => debugPrint('chat watch failed: $e')));
@@ -159,8 +159,8 @@ class ChatService extends ChangeNotifier {
 
   /// Everything shown in the open sheet counts as seen.
   void _markSeen() {
-    if (messages.isNotEmpty && messages.last.id.compareTo(_seen ?? '') > 0) {
-      _seen = messages.last.id;
+    if (messages.isNotEmpty && messages.last.at > (_seenAt ?? 0)) {
+      _seenAt = messages.last.at;
       unawaited(_saveSeen());
     }
     if (_unread.isNotEmpty) {
@@ -172,7 +172,7 @@ class ChatService extends ChangeNotifier {
   Future<void> _saveSeen() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('chat_seen', _seen ?? '');
+      await prefs.setInt('chat_seen_at', _seenAt ?? 0);
     } catch (_) {}
   }
 
@@ -201,13 +201,13 @@ class ChatService extends ChangeNotifier {
     try {
       final db = _db;
       db.goOnline();
-      final q = db.ref('chat/msgs').limitToLast(chatShown);
+      final q = db.ref('chat/msgs').orderByChild('at').limitToLast(chatShown);
       _subs.add(q.onChildAdded.listen((e) {
         final m = ChatMsg.fromMap(e.snapshot.key ?? '', e.snapshot.value);
         if (m == null) return;
-        // Push ids sort by time, so a late arrival goes in its place.
+        // by server time ([chatOrder]), so a late arrival goes in its place
         var i = messages.length;
-        while (i > 0 && messages[i - 1].id.compareTo(m.id) > 0) {
+        while (i > 0 && chatOrder(messages[i - 1], m) > 0) {
           i--;
         }
         messages.insert(i, m);

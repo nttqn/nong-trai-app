@@ -96,6 +96,15 @@ class ChatMsg {
   }
 }
 
+/// Chat order: by server time, then id. Not by push id alone: a push id
+/// comes from the sender's phone clock, and one phone set hours ahead
+/// (2026-12-07, a 16:11 message keyed as 23:10) pinned its message under
+/// every newer one and hid the new-message count from everyone until then.
+int chatOrder(ChatMsg a, ChatMsg b) {
+  final c = a.at.compareTo(b.at);
+  return c != 0 ? c : a.id.compareTo(b.id);
+}
+
 /// How long until a player who last sent at [lastAt] (server ms) may send
 /// again, at server time [now]; zero when they may.
 Duration chatWait(int? lastAt, int now) {

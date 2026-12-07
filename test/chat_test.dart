@@ -63,4 +63,13 @@ void main() {
     expect(ChatMsg.fromMap('k', {...base, 're': {'id': 3}})!.re, isNull);
     expect(ChatMsg.fromMap('k', {...base, 're': 'junk'})!.text, 'ok');
   });
+  test('order is by server time, not by a push id from a wrong phone clock', () {
+    ChatMsg m(String id, int at) => ChatMsg(id: id, uid: 'u', name: 'n', level: 1, text: 't', at: at);
+    // 2026-12-07: a 16:11 message whose phone clock gave it a 23:10 key
+    final ahead = m('-P8GGQBWyc9QTdK_SI9O', 1000);
+    final later = m('-P8FmPgdaBzid6F5UzUh', 2000);
+    final list = [later, ahead]..sort(chatOrder);
+    expect(list.first, ahead);
+    expect(chatOrder(m('a', 5), m('b', 5)), lessThan(0));
+  });
 }

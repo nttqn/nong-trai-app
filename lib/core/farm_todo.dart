@@ -125,7 +125,20 @@ extension FarmTodo on Farm {
   }
 
   /// Lines for the HUD badge (what the one-tap buttons do not cover).
-  int get todoBadge => todoNow.where((l) => l.urgent).length;
+  /// Only the yard and the dog can be urgent, so the badge looks at those
+  /// two and not at every plot (it is read on each HUD build, every second;
+  /// on a 1000-paddy farm the whole list cost milliseconds each time).
+  int get todoBadge {
+    var n = 0;
+    final yardObj = dryingYard;
+    if (yardObj != null &&
+        (yardRainSoon || (!yardDone && yard.isNotEmpty && yardCover && weather != Weather.rain))) {
+      n++;
+    }
+    final d = dog;
+    if (d != null && !dogAwake(d)) n++;
+    return n;
+  }
 
   /// What comes next: the first of each kind still growing or working.
   List<TodoLine> get todoNext {
