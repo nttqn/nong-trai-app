@@ -108,7 +108,7 @@ class PaidShopSheet extends StatelessWidget {
               const SizedBox(height: 10),
               Text(
                 'Thanh toán qua ${PurchaseService.storeName}. Gói mua 1 lần được khôi phục khi cài lại game hoặc đổi máy '
-                '(cùng tài khoản ${PurchaseService.storeName}). Đăng nhập trong ☰ để lưu nông trại lên mây.',
+                '(cùng tài khoản ${PurchaseService.storeName}). Đăng nhập tài khoản Google (Gmail) trong ☰ để giữ nông trại khi đổi máy.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: brownLight, fontSize: 11.5),
               ),

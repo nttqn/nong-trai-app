@@ -1011,7 +1011,7 @@ class _FarmScreenState extends State<FarmScreen>
               ReviewService.instance.openStore();
             },
           ),
-        const SheetHeader('Lưu trữ đám mây'),
+        const SheetHeader('Tài khoản và lưu nông trại'),
         const CloudTile(),
         ListTile(
           dense: true,
@@ -1104,7 +1104,7 @@ class _FarmScreenState extends State<FarmScreen>
             '• ⭐ Từ cấp 10 nâng cấp được xưởng và chuồng (chạm vào xưởng, chuồng để xem).\n'
             '• 📨 Mời bạn bè (đầu menu này), 📤 Khoe khi lên cấp, nút chia sẻ ở thành tựu: gửi ảnh nông trại kèm link tải game.\n'
             '• Kéo hai ngón để phóng to/thu nhỏ bản đồ.\n'
-            '• Đăng nhập Google để lưu nông trại lên mây, đổi máy không mất.',
+            '• Đăng nhập bằng tài khoản Google (Gmail) ở mục Tài khoản trong menu này: nông trại gắn với tài khoản, cài lại game hay đổi máy vẫn còn nguyên.',
             style: TextStyle(color: brown, height: 1.45),
           ),
         ),
@@ -1620,13 +1620,44 @@ class _FarmScreenState extends State<FarmScreen>
     PurchaseService.instance.message.value = null;
     if (m.contains('\n') || m.startsWith('🎁')) {
       SoundService.instance.play('quest');
+      // bought while signed out: what was bought lives only on this phone,
+      // so offer the Google sign-in right here (Play review, 2026-12-06:
+      // a player who bought every pack feared losing it all)
+      final cs = CloudSave.instance;
+      final askSignIn = cs.available && cs.user == null;
       showDialog<void>(
         context: context,
         builder: (c) => AlertDialog(
           backgroundColor: cream,
           title: const Text('Cảm ơn bà con!', textAlign: TextAlign.center, style: TextStyle(color: brown, fontWeight: FontWeight.w900)),
-          content: Text(m, style: const TextStyle(color: brown, height: 1.4)),
-          actions: [Center(child: PillButton('Tuyệt vời!', onTap: () => Navigator.pop(c)))],
+          content: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(m, style: const TextStyle(color: brown, height: 1.4)),
+              if (askSignIn)
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Text(
+                      '🔐 Bạn chưa đăng nhập. Đăng nhập bằng tài khoản Google (Gmail)${CloudSave.instance.isApplePlatform ? ' hoặc Apple' : ''} '
+                      'để giữ nông trại và hàng đã mua: cài lại game hay đổi điện thoại, đăng nhập lại là có ngay.',
+                      style: const TextStyle(color: red, fontSize: 13, height: 1.35, fontWeight: FontWeight.w700)),
+                ),
+            ]),
+          ),
+          actions: [
+            Center(
+              child: Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 6, children: [
+                if (askSignIn)
+                  PillButton('Đăng nhập',
+                      leading: cs.isApplePlatform ? null : const Text('G', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
+                      onTap: () async {
+                        Navigator.pop(c);
+                        await signInPick(context);
+                      }),
+                PillButton(askSignIn ? 'Để sau' : 'Tuyệt vời!',
+                    color: askSignIn ? brownLight : green, onTap: () => Navigator.pop(c)),
+              ]),
+            ),
+          ],
         ),
       );
     } else {

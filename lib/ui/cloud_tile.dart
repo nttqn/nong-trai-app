@@ -49,7 +49,9 @@ class CloudTile extends StatelessWidget {
           children.add(const Text('Bản này chưa bật lưu trữ đám mây. Nông trại vẫn được lưu trên máy.', style: _text));
         } else if (cs.user == null) {
           children.addAll([
-            const Text('Đăng nhập để lưu nông trại lên mây: cài lại game hay đổi điện thoại vẫn giữ nguyên.',
+            const Text(
+                'Đăng nhập bằng tài khoản Google (Gmail) để nông trại gắn với tài khoản của bạn: cài lại game hay đổi điện thoại, '
+                'đăng nhập lại là có ngay. Game chỉ dùng tên và email để nhận ra bạn, không đọc thư hay dữ liệu Gmail.',
                 style: _text),
             const SizedBox(height: 8),
             PillButton(cs.busy ? 'Đang đăng nhập…' : 'Đăng nhập Google',
@@ -71,7 +73,9 @@ class CloudTile extends StatelessWidget {
                   ? 'Chưa đồng bộ'
                   : 'Đã lưu lên mây lúc ${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
           children.addAll([
-            Text('☁️ ${cs.who}', style: _text.copyWith(fontWeight: FontWeight.w800)),
+            Text('✅ Đã đăng nhập: ${cs.who}', style: _text.copyWith(fontWeight: FontWeight.w800)),
+            const Text('Nông trại đã gắn với tài khoản này, đổi máy chỉ cần đăng nhập lại.',
+                style: TextStyle(color: brownLight, fontSize: 12.5)),
             Text(status, style: _text.copyWith(fontSize: 12.5, color: brownLight)),
             const SizedBox(height: 8),
             Wrap(spacing: 8, runSpacing: 6, children: [
