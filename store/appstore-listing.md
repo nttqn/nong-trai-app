@@ -290,6 +290,8 @@ Thanks to everyone who sent feedback!
 • Cửa hàng ghi rõ công trình đã xây đủ (nhà kho tối đa 3, sân phơi thóc 1)
 • Xem quảng cáo để đổi đơn đặc biệt chưa ưng ý (3 lần mỗi ngày)
 • Chọn giống và món trong xưởng có ghi giá bán ở chợ
+• Phá bỏ được xưởng như chuồng, ao (không hoàn xu)
+• Mục Tài khoản ghi rõ: đăng nhập bằng tài khoản Google (Gmail) hoặc Apple để giữ nông trại khi đổi máy; nạp gói xong chưa đăng nhập sẽ được nhắc
 Cảm ơn bà con đã góp ý!
 
 ## English (U.S.)
@@ -316,4 +318,6 @@ Cảm ơn bà con đã góp ý!
 • The shop now says when a building is maxed out (3 warehouses, 1 drying yard)
 • Watch an ad to swap a special order you do not like (3 a day)
 • Seed, fish and workshop cards show the market price
+• Workshops can now be removed, like pens and ponds (no refund)
+• Clearer Account section: sign in with Google or Apple to keep your farm on a new phone; a reminder after a purchase if you have not signed in
 Thanks to everyone who sent feedback!

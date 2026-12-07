@@ -67,17 +67,17 @@ Game miễn phí, chơi trọn vẹn không cần nạp. Có quảng cáo; nhi�
 
 Hỗ trợ: trungsmail@gmail.com
 
-## Có gì mới (bản 1.18.0, gộp nội dung 1.19, ≤ 500 ký tự)
+## Có gì mới (bản 1.18.0 – bản cuối, gộp nội dung 1.19, ≤ 500 ký tự)
 🛶 Cù lao: bè cá, măng cụt, sầu riêng, Bếp miệt vườn
 👥 Bạn bè, Đổi công, Gia đình: tặng quà, góp hàng
 🎪 Hội làng cuối tuần: ô ăn quan, oẳn tù tì, nhảy dây
-💒 Đám cưới làng: mang lễ mừng dự tiệc
-🍖 Vật nuôi cho thịt, Gác bếp làm lạp xưởng, khô bò…
+💒 Đám cưới làng, 🍖 Gác bếp làm lạp xưởng, khô bò…
 🏗️ 6 công trình mới cho cấp 45–60
 🖼️ Ảnh đại diện cổ tích: Chú Cuội, Thạch Sanh, Cô Tấm…
-💬 Chat: trả lời đúng tin từng người
 📋 Việc nhà: mọi việc cần làm, bấm là tới
 📺 Xem quảng cáo để đổi đơn đặc biệt
+💰 Thẻ giống, món xưởng ghi giá bán
+🔧 Phá bỏ được xưởng, chat trả lời đúng tin
 Cảm ơn bà con đã góp ý!
 
 ## Có gì mới (bản 1.17.0, ≤ 500 ký tự)
@@ -191,14 +191,14 @@ Phiên bản đầu tiên: ruộng lúa, vườn rau, chuồng trại, ao cá, l
 🛶 River island: fish rafts, mangosteen, durian, Garden Kitchen
 👥 Friends, helping hands, family roles
 🎪 Weekend fair: ô ăn quan, rock-paper-scissors, jump rope
-💒 Village weddings: bring gifts to the feast
-🍖 Animals give meat; the Smoke Loft makes sausage, beef jerky…
+💒 Village weddings; 🍖 Smoke Loft: sausage, beef jerky…
 🏗️ 6 village projects for levels 45–60
 🖼️ Folk-tale avatars: Chú Cuội, Thạch Sanh, Cô Tấm…
-💬 Chat: reply to a message
 📋 To-do list: every chore, tap to go there
 📺 Watch an ad to swap a special order
-Thanks, everyone!
+💰 Seed and workshop cards show sell prices
+🔧 Remove workshops; reply to chat messages
+Thanks!
 
 ## What's new (1.17.0, en-US)
 🖼️ Avatars: pick one of 24 pictures, shown by your farm name on boards, chat and map
