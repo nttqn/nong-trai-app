@@ -268,12 +268,12 @@ Thanks to everyone who sent feedback!
 
 ## Tiếng Việt
 • Sửa lỗi Kênh Thế Giới: tin mới bị kẹt phía trên và không hiện số báo tin nhắn mới. Giờ tin luôn xếp đúng thứ tự
-• Nút Việc nhà nhẹ hơn trên nông trại lớn
+• Nông trại lớn, nhiều ruộng mượt hơn hẳn, nhất là lúc vuốt gặt hàng loạt
 Cảm ơn bà con đã báo lỗi!
 
 ## English (U.S.)
 • World Chat fix: new messages got stuck above an old one and the new-message count stopped showing. Messages now always appear in order
-• The Chores button is lighter on big farms
+• Big farms with many fields run much smoother, especially when swipe-harvesting
 Thank you for reporting!
 
 # Có gì mới – iOS 1.18.0 (gộp nội dung 1.19)

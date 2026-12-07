@@ -383,3 +383,26 @@ List<OpenAsk> demoFriends(Farm f) {
     OpenAsk('u4', 'Ruộng Đồng Xanh', 'dauphu', 10, 2, now - 7200000),
   ];
 }
+
+/// ?rice=1: every free tile on the home bank a planted paddy, like the
+/// cấp 180+ all-rice farms (frame-time checks on big farms).
+void demoRiceFarm(Farm f) {
+  final coins = f.coins;
+  f.coins = 1000000000000; // not 1 << 40: 256 on the web
+  for (var y = 0; y < mapSize; y++) {
+    for (var x = 0; x < mapSize; x++) {
+      f.build('ruong', x, y);
+    }
+  }
+  f.coins = coins;
+  final t = f.now();
+  var i = 0;
+  for (final o in f.objs) {
+    if (o.type != 'ruong') continue;
+    o.crop = 'lua';
+    // a mix of seedlings, growing and ripe
+    o.start = t - (i % 3) * 40000;
+    o.end = o.start + 60000;
+    i++;
+  }
+}

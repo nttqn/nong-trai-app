@@ -88,6 +88,8 @@ class _BootState extends State<_Boot> {
           }
           // ?far=1: the ferry built, standing on the cù lao
           if (q['far'] != null) demoFar(f, stay: q['far'] != '0');
+          // ?rice=1: every free tile a planted paddy (frame-time checks)
+          if (q['rice'] != null) demoRiceFarm(f);
           // ?sheet=friends: a few friends, an invite, asks both ways
           if (q['sheet'] == 'friends') Friends.instance.debugAsks(demoFriends(f));
           // ?ties=1: upgraded workshops, hearts and OCOP stars

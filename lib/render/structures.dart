@@ -261,6 +261,38 @@ bool _cropSprite(Canvas c, Iso iso, Farm farm, Obj o, double z) =>
     Sprites.foot(c, iso, '${o.crop}_${cropStage(farm, o)}', o.x + .1, o.y + .1, .8, .8, z: z);
 
 // ------------------------------------------------------------------ plots
+/// A paddy or bed drawn wholly from art: nothing on it moves, so its base
+/// (and its crop, when nothing tall stands right behind) is recorded into
+/// the ground picture instead of being drawn every frame (FarmPainter;
+/// all-rice farms of 1000 plots lagged, 2026-12-07).
+bool plotFromArt(Obj o) {
+  final k = o.def.kind;
+  if (k != BKind.paddy && k != BKind.bed) return false;
+  if (!Sprites.has(k == BKind.paddy ? 'ruong' : 'luong')) return false;
+  final c = o.crop;
+  return c == null || (Sprites.has('${c}_1') && Sprites.has('${c}_2') && Sprites.has('${c}_3'));
+}
+
+/// The plot's base sprite (see [plotFromArt]).
+void drawPlotBase(Canvas c, Iso iso, Obj o) =>
+    Sprites.foot(c, iso, o.def.kind == BKind.paddy ? 'ruong' : 'luong', o.x.toDouble(), o.y.toDouble(), 1, 1);
+
+/// The crop sprite on a [plotFromArt] plot, as [drawObj] draws it.
+void drawPlotCrop(Canvas c, Iso iso, Farm farm, Obj o) {
+  if (o.crop != null) _cropSprite(c, iso, farm, o, 0);
+}
+
+/// When the crop on [o] next changes picture (seedling → growing → ripe),
+/// ms; null when it no longer will.
+int? plotStageChange(Farm farm, Obj o) {
+  if (o.crop == null || o.end == 0) return null;
+  final t = farm.now();
+  final mid = o.start + ((o.end - o.start) * .4).ceil();
+  if (t < mid) return mid;
+  if (t < o.end) return o.end;
+  return null;
+}
+
 void _paddy(Canvas c, Iso iso, Farm farm, Obj o, double t) {
   final x = o.x.toDouble(), y = o.y.toDouble();
   if (Sprites.foot(c, iso, 'ruong', x, y, 1, 1)) {

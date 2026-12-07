@@ -53,12 +53,30 @@ class ViewState {
   double zoom = 1;
 }
 
+/// Two recorded layers under the objects: [ground] (terrain, river, roads;
+/// only lots, village projects and the level change it, see [groundKey])
+/// and [pic] (that ground plus the plots drawn from art, re-recorded on
+/// each farm change). Before 1.18.1 the whole ground was recorded again on
+/// every harvest: 13 ms a time on a 1000-paddy farm, so swipe-harvesting
+/// stuttered.
 class GroundCache {
-  ui.Picture? pic;
+  ui.Picture? pic, ground;
+  String groundKey = '';
   int rev = -1, land = 0;
 
   /// Sprites loaded when it was recorded.
   int sprites = -1;
+
+  /// The object being moved when it was recorded (-1 none).
+  int moving = -1;
+
+  /// When a recorded crop next changes picture (ms); re-recorded then.
+  int stageAt = 0;
+
+  /// Plots whose base is in [pic]; of those, [whole] have their crop
+  /// there too. [hits]: the sprite rectangles drawn for them, for taps.
+  final Set<int> based = {}, whole = {};
+  final Map<int, List<SpriteHit>> hits = {};
 }
 
 double objHeight(Obj o) => switch (o.def.kind) {
@@ -196,8 +214,11 @@ class FarmPainter extends CustomPainter {
     final far = view.land == 1;
     c.drawRect(Offset.zero & size, Paint()..color = far ? waterDeep : const Color(0xFF9FCB63));
     // Recorded again when the farm changes, or when sprites finish loading
-    // after the first frame (the ground uses some).
-    if (cache.land != view.land || cache.rev != farm.rev || cache.pic == null || cache.sprites != Sprites.count) {
+    // after the first frame (the ground uses some); the terrain only when
+    // what it shows changes.
+    final groundKey = '${view.land}|${Sprites.count}|${farm.lots.length}|${farm.farLots.length}|'
+        '${farm.projects.length}|${farm.farOpen}|${farm.level >= farOpenLevel - 10}|${farm.level >= farOpenLevel}';
+    if (cache.ground == null || cache.groundKey != groundKey) {
       final rec = ui.PictureRecorder();
       final g = Canvas(rec);
       if (far) {
@@ -206,11 +227,28 @@ class FarmPainter extends CustomPainter {
         drawGround(g, iso, farm);
         drawHomeDock(g, iso, farm);
       }
+      cache.ground?.dispose();
+      cache.ground = rec.endRecording();
+      cache.groundKey = groundKey;
+      cache.pic?.dispose();
+      cache.pic = null;
+    }
+    if (cache.land != view.land ||
+        cache.rev != farm.rev ||
+        cache.pic == null ||
+        cache.sprites != Sprites.count ||
+        cache.moving != (view.moving?.id ?? -1) ||
+        farm.now() >= cache.stageAt) {
+      final rec = ui.PictureRecorder();
+      final g = Canvas(rec);
+      g.drawPicture(cache.ground!);
+      _recordPlots(g, iso, far);
       cache.pic?.dispose();
       cache.pic = rec.endRecording();
       cache.rev = farm.rev;
       cache.land = view.land;
       cache.sprites = Sprites.count;
+      cache.moving = view.moving?.id ?? -1;
     }
     c.drawPicture(cache.pic!);
     if (!far) drawWaterAnim(c, iso, t);
@@ -262,6 +300,17 @@ class FarmPainter extends CustomPainter {
         drawDock(c, iso, farDockX, farDockY);
       }
       if (isFlatObj(o) || !shown.contains(iso.p(o.x + o.w / 2, o.y + o.h / 2))) continue;
+      if (cache.based.contains(o.id)) {
+        // in the ground picture: the whole plot, or its base with the crop
+        // drawn here in depth order (something tall stands behind it)
+        if (cache.whole.contains(o.id)) {
+          view.drawn[o.id] = cache.hits[o.id] ?? const [];
+        } else {
+          Sprites.rec = view.drawn[o.id] = [...?cache.hits[o.id]];
+          drawPlotCrop(c, iso, farm, o);
+        }
+        continue;
+      }
       Sprites.rec = view.drawn[o.id] = [];
       drawObj(c, iso, farm, o, t);
       if (o.level > 0) _levelStars(c, iso, o);
@@ -298,6 +347,56 @@ class FarmPainter extends CustomPainter {
     if (!view.visiting) _tutArrow(c, iso, t);
     _floats(c, iso, t);
     _weather(c, (Offset.zero & size).intersect(c.getLocalClipBounds()), t);
+  }
+
+  /// Records the plots drawn from art into the ground picture [g]: every
+  /// base, then (back to front) each crop with nothing tall right behind
+  /// it, where an object drawn later could cover the ears sticking up.
+  /// The rest keep their crop in the depth-ordered pass.
+  void _recordPlots(Canvas g, Iso iso, bool far) {
+    cache.based.clear();
+    cache.whole.clear();
+    cache.hits.clear();
+    var stageAt = 8640000000000000; // never (not 1 << 52: 0 on the web)
+    final plots = <Obj>[];
+    final tall = <int>{};
+    for (final o in farm.objs) {
+      if (o == view.moving || FarmFar.isFar(o.y) != far) continue;
+      if (plotFromArt(o)) {
+        plots.add(o);
+      } else if (!isFlatObj(o)) {
+        for (var y = o.y; y < o.y + o.h; y++) {
+          for (var x = o.x; x < o.x + o.w; x++) {
+            tall.add(y * 4096 + x);
+          }
+        }
+      }
+    }
+    plots.sort((a, b) {
+      final d = depthOf(a).compareTo(depthOf(b));
+      return d != 0 ? d : a.x.compareTo(b.x);
+    });
+    for (final o in plots) {
+      Sprites.rec = cache.hits[o.id] = [];
+      drawPlotBase(g, iso, o);
+      cache.based.add(o.id);
+    }
+    bool clear(int x, int y) => !tall.contains(y * 4096 + x);
+    for (final o in plots) {
+      if (o.crop == null) {
+        cache.whole.add(o.id);
+        continue;
+      }
+      final next = plotStageChange(farm, o);
+      if (next != null && next < stageAt) stageAt = next;
+      if (clear(o.x - 1, o.y) && clear(o.x, o.y - 1) && clear(o.x - 1, o.y - 1)) {
+        Sprites.rec = cache.hits[o.id];
+        drawPlotCrop(g, iso, farm, o);
+        cache.whole.add(o.id);
+      }
+    }
+    Sprites.rec = null;
+    cache.stageAt = stageAt;
   }
 
   /// A little wooden plaque with gold stars at the front corner of an

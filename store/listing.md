@@ -69,7 +69,7 @@ Hỗ trợ: trungsmail@gmail.com
 
 ## Có gì mới (bản 1.18.1, ≤ 500 ký tự)
 💬 Sửa lỗi Kênh Thế Giới: tin mới bị kẹt phía trên, không hiện số báo tin nhắn mới (do một máy để sai giờ). Giờ tin luôn xếp đúng thứ tự.
-📋 Nút Việc nhà nhẹ hơn trên nông trại lớn.
+🌾 Nông trại lớn, nhiều ruộng mượt hơn hẳn, nhất là lúc vuốt gặt hàng loạt.
 Cảm ơn bà con đã báo lỗi!
 
 ## Có gì mới (bản 1.18.0 – bản cuối, gộp nội dung 1.19, ≤ 500 ký tự)
@@ -194,7 +194,7 @@ Phiên bản đầu tiên: ruộng lúa, vườn rau, chuồng trại, ao cá, l
 
 ## What's new (1.18.1, en-US)
 💬 World Chat fix: new messages got stuck above an old one and the new-message count stopped showing (caused by one phone with a wrong clock). Messages now always appear in order.
-📋 The Chores button is lighter on big farms.
+🌾 Big farms with many fields run much smoother, especially when swipe-harvesting.
 Thanks for reporting!
 
 ## What's new (1.18.0 incl. 1.19 content, en-US)
