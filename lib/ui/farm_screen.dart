@@ -244,18 +244,22 @@ class _FarmScreenState extends State<FarmScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState s) {
+    // A full-screen ad pauses and resumes the app: the local save still
+    // happens, the network round (upload, inbox, listeners) does not.
+    final ad = AdsService.instance.inFullScreen;
     if (s == AppLifecycleState.paused || s == AppLifecycleState.inactive) {
       GameTime.keep();
       final saved = widget.save.saveNow(farm);
-      if (s == AppLifecycleState.paused) {
+      if (s == AppLifecycleState.paused && !ad) {
         ChatService.instance.unwatch();
         Neighbors.instance.unwatchStalls();
         NotifyService.instance.scheduleFor(farm);
         // uploads wait up to ten minutes; leaving the game sends what's due
-        saved.then((_) => CloudSave.instance.flush());
+        saved.then((_) => CloudSave.instance.flush(leaving: true));
       }
     } else if (s == AppLifecycleState.resumed) {
       NotifyService.instance.cancelAll();
+      if (ad) return;
       unawaited(ChatService.instance.watch());
       Neighbors.instance.pull(farm);
       Neighbors.instance.watchStalls(farm);

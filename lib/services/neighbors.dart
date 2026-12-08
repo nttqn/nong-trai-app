@@ -262,16 +262,22 @@ class Neighbors extends ChangeNotifier {
   // ------------------------------------------------------------ inbox
 
   DateTime _lastPull = DateTime.fromMillisecondsSinceEpoch(0);
+  bool _stallsSwept = false;
 
   /// Owner side: applies neighbours' actions to [f] and fills [inbox].
   Future<void> pull(Farm f, {bool force = false}) async {
     final uid = myUid;
     if (!available || uid == null) return;
-    if (!force && DateTime.now().difference(_lastPull) < const Duration(minutes: 2)) return;
+    // 5 min (was 2): each pull is three queries, a read each even when empty
+    if (!force && DateTime.now().difference(_lastPull) < const Duration(minutes: 5)) return;
     _lastPull = DateTime.now();
-    final sold = await Market.instance.collect(f);
-    inbox.addAll(sold);
-    if (sold.isNotEmpty) notifyListeners();
+    // no stalls: only once a session, for docs left over from a reset farm
+    if (f.stalls.isNotEmpty || !_stallsSwept) {
+      _stallsSwept = true;
+      final sold = await Market.instance.collect(f);
+      inbox.addAll(sold);
+      if (sold.isNotEmpty) notifyListeners();
+    }
     await Friends.instance.pull(f); // gifts, goods and invites from friends
     try {
       final snap = await _events(uid).limit(100).get().timeout(const Duration(seconds: 12));
@@ -311,7 +317,9 @@ class Neighbors extends ChangeNotifier {
   /// its line in [inbox] (the farm screen shows it).
   void watchStalls(Farm f) {
     final uid = myUid;
-    if (!available || uid == null) return unwatchStalls();
+    // nothing on a stall: nothing to hear about (a listener costs reads on
+    // every start; most players never use the market)
+    if (!available || uid == null || f.stalls.isEmpty) return unwatchStalls();
     if (_stallSub != null && _stallUid == uid) return;
     unwatchStalls();
     _stallUid = uid;

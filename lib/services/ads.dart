@@ -84,6 +84,11 @@ class AdsService with WidgetsBindingObserver {
   DateTime? _coldUntil;
   bool _showing = false;
   DateTime _lastFullScreen = DateTime.now();
+
+  /// A full-screen ad is up, or closed a moment ago: the app's pause and
+  /// resume around it are not the player leaving (no cloud upload, no inbox
+  /// pull — each ad used to cost a read and several writes).
+  bool get inFullScreen => _showing || DateTime.now().difference(_lastFullScreen) < const Duration(seconds: 3);
   int _orders = 0;
 
   Future<void> init() async {

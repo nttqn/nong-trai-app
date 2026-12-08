@@ -63,6 +63,7 @@ class Market {
       return 'Không lên sạp được, thử lại sau';
     }
     f.listStall(id, qty, price, slot: slot);
+    _nb.watchStalls(f); // the first stall starts the live sale listener
     Analytics.instance.log('market_list', {'item': id});
     return null;
   }

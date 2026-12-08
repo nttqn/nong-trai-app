@@ -323,7 +323,15 @@ class CloudSave extends ChangeNotifier {
     _debounce ??= Timer(const Duration(minutes: 10), flush);
   }
 
-  Future<void> flush() async {
+  /// Leaving the game within this long of the last upload does not upload
+  /// again: the ten-minute timer still does, while the app lives (locking
+  /// the phone every minute used to cost a read and up to six writes each
+  /// time; Firestore bill, 2026-12).
+  static const leaveGap = Duration(minutes: 3);
+
+  Future<void> flush({bool leaving = false}) async {
+    final last = lastSync;
+    if (leaving && _debounce != null && last != null && DateTime.now().difference(last) < leaveGap) return;
     _debounce?.cancel();
     _debounce = null;
     if (!available || user == null || !_dirty || conflict != null) return;
