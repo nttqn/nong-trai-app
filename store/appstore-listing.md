@@ -264,6 +264,22 @@ Cảm ơn bà con đã góp ý!
 • Fanpage link in the Menu
 Thanks to everyone who sent feedback!
 
+# Có gì mới – iOS 1.18.2
+
+## Tiếng Việt
+• Chợ quê cấp 3 thêm 1 sạp Chợ phiên, Nhà văn hóa cấp 3 thêm 1 ô đơn hàng (ai đã nâng cấp 3 nhận ngay)
+• Lúc chọn giống để gieo thấy luôn số nông sản đang có trong kho
+• Bạn bè: nút trên mỗi người để Bỏ kết bạn hoặc Chọn vai gia đình
+• Bảng xếp hạng và bản đồ làng mở nhanh hơn, đỡ tốn mạng
+Cảm ơn bà con đã góp ý!
+
+## English (U.S.)
+• Country Market at level 3 adds 1 village market stall, Cultural House at level 3 adds 1 order slot (already level 3? You get it right away)
+• Choosing seeds now shows how many of that crop you have in the barn
+• Friends: a menu button on each friend to Unfriend or pick a family role
+• Leaderboards and the village map open faster and use less data
+Thank you for your feedback!
+
 # Có gì mới – iOS 1.18.1
 
 ## Tiếng Việt
