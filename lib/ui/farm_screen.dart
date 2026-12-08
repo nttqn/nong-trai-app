@@ -1271,7 +1271,7 @@ class _FarmScreenState extends State<FarmScreen>
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   if (farm.tutActive && !placing)
                     TutorialBanner(farm, onSkip: _skipTutorial, onFinish: _finishTutorial),
-                  if (_plantCrop != null) _modeBanner('🌱 Đang gieo ${crops[_plantCrop]!.name} — chạm các ô trống', () => setState(() => _plantCrop = null)),
+                  if (_plantCrop != null) _modeBanner('🌱 Đang gieo ${crops[_plantCrop]!.name} (kho có ${fmtNum(farm.countOf(crops[_plantCrop]!.product))}) — chạm các ô trống',() => setState(() => _plantCrop = null)),
                   if (!placing && _sel != null && farm.objs.contains(_sel))
                     Padding(
                       padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),

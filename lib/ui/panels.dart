@@ -184,6 +184,12 @@ class ObjPanel extends StatelessWidget {
         Row(children: [
           Text('Thu hoạch: ${c.yield} ', style: const TextStyle(color: brownLight, fontSize: 12.5)),
           ItemGlyph(c.product, size: 18),
+          Flexible(
+            child: Text(' · kho có ${fmtNum(farm.countOf(c.product))}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: brownLight, fontSize: 12.5, fontWeight: FontWeight.w700)),
+          ),
           const Spacer(),
           PillButton('Bón phân (${farm.countOf('phan')})',
               dense: true,
@@ -226,6 +232,8 @@ class ObjPanel extends StatelessWidget {
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           Stack(clipBehavior: Clip.none, children: [
             Opacity(opacity: locked ? .4 : 1, child: ItemIcon(c.product, size: 34)),
+            // how many are in the barn (review Nga Nguyễn, 2026-12-08)
+            if (!locked) Positioned(left: -14, top: -4, child: stockBadge(farm.countOf(c.product))),
             // in season: grows faster
             if (farm.cropInSeason(c))
               Positioned(
@@ -747,6 +755,23 @@ String speedNote(int ms, int baseSecs) {
 /// "Giống 🪙5" / "Bán 🪙12" (each, at the market) on seed, fish and recipe
 /// cards; shrinks rather than overflow a narrow card. Asked for in a Play
 /// review by văn vũ trương (2026-12-06).
+/// How many of a seed card's product the barn holds: a small pill on the
+/// icon's corner (review Nga Nguyễn, 2026-12-08).
+Widget stockBadge(int n) => Tooltip(
+      message: 'Trong kho có $n',
+      triggerMode: TooltipTriggerMode.tap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+        decoration: BoxDecoration(
+          color: n > 0 ? const Color(0xFF5D7F2A) : const Color(0xFFB8AC94),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: Colors.white, width: 1),
+        ),
+        child: Text(n > 999 ? '${(n / 1000).toStringAsFixed(n >= 10000 ? 0 : 1)}k' : '$n',
+            style: const TextStyle(fontSize: 9.5, height: 1.1, color: Colors.white, fontWeight: FontWeight.w900)),
+      ),
+    );
+
 Widget costLine(String label, int n, {bool sell = false, double size = 10.5}) => FittedBox(
       fit: BoxFit.scaleDown,
       child: Row(mainAxisSize: MainAxisSize.min, children: [
