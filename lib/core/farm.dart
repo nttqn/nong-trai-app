@@ -552,7 +552,12 @@ class Farm {
     _changed();
     return null;
   }
-  int get orderSlots => 4 + (has('cho_que') ? 1 : 0) + (has('nha_van_hoa') ? 1 : 0) + (has('du_lich') ? 1 : 0);
+  int get orderSlots =>
+      4 +
+      (has('cho_que') ? 1 : 0) +
+      (has('nha_van_hoa') ? 1 : 0) +
+      (projectLevel('nha_van_hoa') >= 3 ? 1 : 0) + // review Loan Nguyễn: max level should add a slot
+      (has('du_lich') ? 1 : 0);
 
   int _dur(int seconds, double speed) => (seconds * 1000 * (1 - speed)).round();
   /// Growing time of [c] if planted now: the village bonus, then the

@@ -750,7 +750,7 @@ const projectEffects = <String, (String, int)>{
   'tram_dien': ('Máy móc chế biến nhanh hơn {p}%', 20),
   'truong': ('+{p}% kinh nghiệm', 15),
   'tram_y_te': ('Vật nuôi cho sản phẩm nhanh hơn {p}%', 15),
-  'cho_que': ('Bán ở chợ được giá hơn {p}%, thêm 1 ô đơn hàng', 15),
+  'cho_que': ('Bán ở chợ được giá hơn {p}%, thêm 1 ô đơn hàng và 1 sạp Chợ phiên', 15),
   'nha_van_hoa': ('Thêm 1 ô đơn hàng, đơn thưởng thêm {p}% xu', 10),
   'dinh_lang': ('Mọi thứ lớn nhanh hơn {p}%', 10),
   'tram_nuoc': ('Ao cá cho thu hoạch nhanh hơn {p}%', 15),
@@ -769,9 +769,18 @@ const projectEffects = <String, (String, int)>{
 
 const projectMult = [1.0, 1.5, 2.0];
 
+/// What level 3 adds besides the bigger percentage (Farm.orderSlots,
+/// Farm.stallSlots).
+const projectLv3Extra = <String, String>{
+  'cho_que': 'thêm 1 sạp Chợ phiên nữa',
+  'nha_van_hoa': 'thêm 1 ô đơn hàng nữa',
+};
+
 String projectEffect(String id, int lv) {
   final e = projectEffects[id]!;
-  return e.$1.replaceAll('{p}', '${(e.$2 * projectMult[lv - 1]).round()}');
+  final text = e.$1.replaceAll('{p}', '${(e.$2 * projectMult[lv - 1]).round()}');
+  final extra = projectLv3Extra[id];
+  return lv >= 3 && extra != null ? '$text; $extra' : text;
 }
 
 /// Village title by number of finished projects.
