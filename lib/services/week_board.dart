@@ -11,6 +11,7 @@ import '../core/avatars.dart';
 import '../core/farm.dart';
 import 'cloud.dart';
 import 'leaderboard.dart';
+import 'read_cache.dart';
 
 class WeekRow {
   final String uid, name;
@@ -97,11 +98,17 @@ class WeekBoard {
   }
 
   /// Rows per page of [top].
-  static const int pageSize = 50;
+  static const int pageSize = 20; // was 50 (Firestore bill, 2026-12)
+
+  /// Pages and places read in the last few minutes.
+  final cache = ReadCache();
 
   /// One page of [week]'s board from the top, or the rows after [after]
   /// (the `next` of the page before; null at the end).
-  Future<(List<WeekRow> rows, Object? next)> top(int week, {Object? after, int limit = pageSize}) async {
+  Future<(List<WeekRow> rows, Object? next)> top(int week, {Object? after, int limit = pageSize}) =>
+      cache.get('top|$week|${cursorKey(after)}|$limit', () => _top(week, after: after, limit: limit));
+
+  Future<(List<WeekRow> rows, Object? next)> _top(int week, {Object? after, int limit = pageSize}) async {
     Query<Map<String, dynamic>> q = _rows(week).orderBy('pts', descending: true);
     if (after is DocumentSnapshot) q = q.startAfterDocument(after);
     final snap = await q.limit(limit).get().timeout(const Duration(seconds: 12));
@@ -113,7 +120,10 @@ class WeekBoard {
 
   /// The rows around [pts] in [week]: up to [span] above, then it and up to
   /// [span] below. The caller numbers them from its place.
-  Future<(List<WeekRow> above, List<WeekRow> rest)> around(int week, int pts, {int span = 10}) async {
+  Future<(List<WeekRow> above, List<WeekRow> rest)> around(int week, int pts, {int span = 10}) =>
+      cache.get('around|$week|$pts|$span', () => _around(week, pts, span: span));
+
+  Future<(List<WeekRow> above, List<WeekRow> rest)> _around(int week, int pts, {int span = 10}) async {
     final up = await _rows(week)
         .where('pts', isGreaterThan: pts)
         .orderBy('pts')
@@ -133,7 +143,9 @@ class WeekBoard {
   }
 
   /// 1-based place of [pts] this week.
-  Future<int?> rankOf(int week, int pts) async {
+  Future<int?> rankOf(int week, int pts) => cache.get('rank|$week|$pts', () => _rankOf(week, pts));
+
+  Future<int?> _rankOf(int week, int pts) async {
     try {
       final agg = await _rows(week).where('pts', isGreaterThan: pts).count().get().timeout(const Duration(seconds: 10));
       return (agg.count ?? 0) + 1;

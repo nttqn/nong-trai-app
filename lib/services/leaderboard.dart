@@ -8,6 +8,7 @@ import '../core/avatars.dart';
 import '../core/farm.dart';
 import 'cloud.dart';
 import 'neighbors.dart';
+import 'read_cache.dart';
 import 'week_board.dart';
 
 enum LbBoard { level, orders, village, wealth }
@@ -154,11 +155,17 @@ class Leaderboard extends ChangeNotifier {
   }
 
   /// Rows per page of [top].
-  static const int pageSize = 50;
+  static const int pageSize = 20; // was 50 (Firestore bill, 2026-12)
+
+  /// Pages, places and neighbourhoods read in the last few minutes.
+  final cache = ReadCache();
 
   /// One page of [b] from the top: the first [pageSize] rows, or the ones
   /// after [after] (the [LbPage.next] of the page before).
-  Future<LbPage> top(LbBoard b, {Object? after, int limit = pageSize}) async {
+  Future<LbPage> top(LbBoard b, {Object? after, int limit = pageSize}) =>
+      cache.get('top|${b.field}|${cursorKey(after)}|$limit', () => _top(b, after: after, limit: limit));
+
+  Future<LbPage> _top(LbBoard b, {Object? after, int limit = pageSize}) async {
     Query<Map<String, dynamic>> q = _col.orderBy(b.field, descending: true);
     if (after is DocumentSnapshot) q = q.startAfterDocument(after);
     final snap = await q.limit(limit).get().timeout(const Duration(seconds: 12));
@@ -170,7 +177,10 @@ class Leaderboard extends ChangeNotifier {
 
   /// The rows around [value] on [b]: up to [span] above it, then it and up
   /// to [span] below. The caller numbers them from its place.
-  Future<(List<LbEntry> above, List<LbEntry> rest)> around(LbBoard b, int value, {int span = 10}) async {
+  Future<(List<LbEntry> above, List<LbEntry> rest)> around(LbBoard b, int value, {int span = 10}) =>
+      cache.get('around|${b.field}|$value|$span', () => _around(b, value, span: span));
+
+  Future<(List<LbEntry> above, List<LbEntry> rest)> _around(LbBoard b, int value, {int span = 10}) async {
     final up = await _col
         .where(b.field, isGreaterThan: value)
         .orderBy(b.field)
@@ -190,7 +200,9 @@ class Leaderboard extends ChangeNotifier {
   }
 
   /// 1-based place of [value] on [b] (players strictly ahead + 1).
-  Future<int?> rankOf(LbBoard b, int value) async {
+  Future<int?> rankOf(LbBoard b, int value) => cache.get('rank|${b.field}|$value', () => _rankOf(b, value));
+
+  Future<int?> _rankOf(LbBoard b, int value) async {
     try {
       final agg = await _col.where(b.field, isGreaterThan: value).count().get().timeout(const Duration(seconds: 10));
       return (agg.count ?? 0) + 1;
@@ -215,6 +227,7 @@ class Leaderboard extends ChangeNotifier {
 
   Future<void> setHidden(bool v, Farm f) async {
     hidden = v;
+    cache.clear();
     try {
       await (await SharedPreferences.getInstance()).setBool(_hiddenKey, v);
     } catch (_) {}

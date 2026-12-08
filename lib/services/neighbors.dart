@@ -13,6 +13,7 @@ import 'cloud.dart';
 import 'friends.dart';
 import 'leaderboard.dart';
 import 'market.dart';
+import 'read_cache.dart';
 
 /// A village on the region map.
 class VillageInfo {
@@ -148,7 +149,11 @@ class Neighbors extends ChangeNotifier {
 
   /// Villages per page of the map, and the most pages a tab goes to (each
   /// village read is a whole farm layout).
-  static const pageSize = 40, maxPages = 3;
+  static const pageSize = 20, maxPages = 4; // was 40 × 3 (Firestore bill, 2026-12)
+
+  /// Map pages read in the last few minutes (not the Cùng cấp tab, which
+  /// starts at a random spot on purpose).
+  final _cache = ReadCache();
 
   /// This player's own village, when it is public.
   VillageInfo? mine(Farm f) {
@@ -172,11 +177,13 @@ class Neighbors extends ChangeNotifier {
     const wait = Duration(seconds: 12);
     switch (tab) {
       case VillageTab.active:
-        Query<Map<String, dynamic>> q = _villages.orderBy('updated', descending: true);
-        if (after is DocumentSnapshot) q = q.startAfterDocument(after);
-        final s = await q.limit(pageSize).get().timeout(wait);
-        return VillagePage(
-            [for (final d in s.docs) ?_info(d.id, d.data())], s.docs.length == pageSize ? s.docs.last : null);
+        return _cache.get('active|${cursorKey(after)}', () async {
+          Query<Map<String, dynamic>> q = _villages.orderBy('updated', descending: true);
+          if (after is DocumentSnapshot) q = q.startAfterDocument(after);
+          final s = await q.limit(pageSize).get().timeout(wait);
+          return VillagePage(
+              [for (final d in s.docs) ?_info(d.id, d.data())], s.docs.length == pageSize ? s.docs.last : null);
+        });
       case VillageTab.level:
         // Starts at a random spot among the player's own level, so it is not
         // always the same few, and goes both ways from there.
