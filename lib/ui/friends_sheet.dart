@@ -256,6 +256,21 @@ class _FriendsSheetState extends State<FriendsSheet> {
               dense: true,
               color: sent ? brownLight : gold,
               onTap: sent ? null : () => _run(() => svc.gift(f, x.uid), 'Đã tặng quà ${x.name}')),
+          // review (Nhi Van, 2026-12-08): the long-press was never found
+          SizedBox(
+            width: 30,
+            child: PopupMenuButton<String>(
+              tooltip: 'Thêm',
+              padding: EdgeInsets.zero,
+              color: cream,
+              icon: const Icon(Icons.more_vert_rounded, color: brownLight, size: 22),
+              onSelected: (v) => v == 'role' ? _role(x) : _remove(x),
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 'role', child: Text('👪 Chọn vai gia đình')),
+                PopupMenuItem(value: 'remove', child: Text('❌ Bỏ kết bạn', style: TextStyle(color: red))),
+              ],
+            ),
+          ),
         ]),
         if (ask != null && ask.left > 0)
           Padding(
@@ -315,7 +330,12 @@ class _FriendsSheetState extends State<FriendsSheet> {
       context: context,
       builder: (d) => AlertDialog(
         backgroundColor: cream,
-        title: Text('Bỏ kết bạn ${x.name}?'),
+        title: Text('Bỏ kết bạn ${x.name}?', maxLines: 2, overflow: TextOverflow.ellipsis),
+        content: Text(
+          'Bạn ấy sẽ không còn trong danh sách của bạn${x.family ? ', vai gia đình cũng mất' : ''}. '
+          'Có thể kết bạn lại sau.',
+          style: const TextStyle(color: brownLight, fontSize: 13),
+        ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Thôi')),
           TextButton(onPressed: () => Navigator.pop(d, true), child: const Text('Bỏ kết bạn')),
@@ -324,7 +344,9 @@ class _FriendsSheetState extends State<FriendsSheet> {
     );
     if (ok != true) return;
     f.removeFriend(x.uid);
+    svc.asks.remove(x.uid);
     _changed();
+    widget.report('Đã bỏ kết bạn ${x.name}');
   }
 
   Future<void> _help(Friend x, OpenAsk a) async {
