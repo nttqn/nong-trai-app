@@ -264,9 +264,11 @@ Cảm ơn bà con đã góp ý!
 • Fanpage link in the Menu
 Thanks to everyone who sent feedback!
 
-# Có gì mới – iOS 1.18.2
+# Có gì mới – iOS 1.18.1
 
 ## Tiếng Việt
+• Sửa lỗi Kênh Thế Giới: tin mới bị kẹt phía trên và không hiện số báo tin nhắn mới. Giờ tin luôn xếp đúng thứ tự
+• Nông trại lớn, nhiều ruộng mượt hơn hẳn, nhất là lúc vuốt gặt hàng loạt
 • Chợ quê cấp 3 thêm 1 sạp Chợ phiên, Nhà văn hóa cấp 3 thêm 1 ô đơn hàng (ai đã nâng cấp 3 nhận ngay)
 • Lúc chọn giống để gieo thấy luôn số nông sản đang có trong kho
 • Bạn bè: nút trên mỗi người để Bỏ kết bạn hoặc Chọn vai gia đình
@@ -274,23 +276,13 @@ Thanks to everyone who sent feedback!
 Cảm ơn bà con đã góp ý!
 
 ## English (U.S.)
+• World Chat fix: new messages got stuck above an old one and the new-message count stopped showing. Messages now always appear in order
+• Big farms with many fields run much smoother, especially when swipe-harvesting
 • Country Market at level 3 adds 1 village market stall, Cultural House at level 3 adds 1 order slot (already level 3? You get it right away)
 • Choosing seeds now shows how many of that crop you have in the barn
 • Friends: a menu button on each friend to Unfriend or pick a family role
 • Leaderboards and the village map open faster and use less data
 Thank you for your feedback!
-
-# Có gì mới – iOS 1.18.1
-
-## Tiếng Việt
-• Sửa lỗi Kênh Thế Giới: tin mới bị kẹt phía trên và không hiện số báo tin nhắn mới. Giờ tin luôn xếp đúng thứ tự
-• Nông trại lớn, nhiều ruộng mượt hơn hẳn, nhất là lúc vuốt gặt hàng loạt
-Cảm ơn bà con đã báo lỗi!
-
-## English (U.S.)
-• World Chat fix: new messages got stuck above an old one and the new-message count stopped showing. Messages now always appear in order
-• Big farms with many fields run much smoother, especially when swipe-harvesting
-Thank you for reporting!
 
 # Có gì mới – iOS 1.18.0 (gộp nội dung 1.19)
 

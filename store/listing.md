@@ -67,17 +67,14 @@ Game miễn phí, chơi trọn vẹn không cần nạp. Có quảng cáo; nhi�
 
 Hỗ trợ: trungsmail@gmail.com
 
-## Có gì mới (bản 1.18.2, ≤ 500 ký tự)
+## Có gì mới (bản 1.18.1, ≤ 500 ký tự)
+💬 Sửa lỗi Kênh Thế Giới: tin mới bị kẹt, không hiện số báo tin nhắn mới. Giờ tin luôn xếp đúng thứ tự
+🌾 Nông trại lớn, nhiều ruộng mượt hơn hẳn, nhất là lúc vuốt gặt hàng loạt
 🏪 Chợ quê cấp 3 thêm 1 sạp Chợ phiên, Nhà văn hóa cấp 3 thêm 1 ô đơn hàng (ai đã nâng cấp 3 nhận ngay)
 🌱 Lúc chọn giống để gieo thấy luôn số nông sản đang có trong kho
-👥 Bạn bè: nút ⋮ trên mỗi người để Bỏ kết bạn hoặc Chọn vai gia đình
-⚡ Bảng xếp hạng và bản đồ làng mở nhanh hơn, đỡ tốn mạng
+👥 Bạn bè: nút ⋮ để Bỏ kết bạn hoặc Chọn vai gia đình
+⚡ Bảng xếp hạng, bản đồ làng mở nhanh hơn, đỡ tốn mạng
 Cảm ơn bà con đã góp ý!
-
-## Có gì mới (bản 1.18.1, ≤ 500 ký tự)
-💬 Sửa lỗi Kênh Thế Giới: tin mới bị kẹt phía trên, không hiện số báo tin nhắn mới (do một máy để sai giờ). Giờ tin luôn xếp đúng thứ tự.
-🌾 Nông trại lớn, nhiều ruộng mượt hơn hẳn, nhất là lúc vuốt gặt hàng loạt.
-Cảm ơn bà con đã báo lỗi!
 
 ## Có gì mới (bản 1.18.0 – bản cuối, gộp nội dung 1.19, ≤ 500 ký tự)
 🛶 Cù lao: bè cá, măng cụt, sầu riêng, Bếp miệt vườn
@@ -199,17 +196,14 @@ Cảnh đêm dịu mắt hơn: làng không còn tối sẫm, vẫn giữ trăng
 ## Có gì mới (bản 1.0.0)
 Phiên bản đầu tiên: ruộng lúa, vườn rau, chuồng trại, ao cá, làng nghề, công trình nông thôn mới, hàng xóm và chợ phiên. Lịch âm với mùa vụ và 7 lễ hội, sân phơi thóc, album Ký ức làng quê.
 
-## What's new (1.18.2, en-US)
-🏪 Country Market at level 3 adds 1 village market stall, Cultural House at level 3 adds 1 order slot (already level 3? You get it right away)
-🌱 Choosing seeds now shows how many of that crop you have in the barn
-👥 Friends: a ⋮ button on each friend to Unfriend or pick a family role
-⚡ Leaderboards and the village map open faster and use less data
-Thanks for all your feedback!
-
 ## What's new (1.18.1, en-US)
-💬 World Chat fix: new messages got stuck above an old one and the new-message count stopped showing (caused by one phone with a wrong clock). Messages now always appear in order.
-🌾 Big farms with many fields run much smoother, especially when swipe-harvesting.
-Thanks for reporting!
+💬 World Chat fix: stuck new messages and missing unread count
+🌾 Big farms run much smoother, especially swipe-harvesting
+🏪 Country Market level 3 adds 1 market stall, Cultural House level 3 adds 1 order slot (already level 3? You get it now)
+🌱 Choosing seeds shows how many of that crop are in your barn
+👥 Friends: a ⋮ button to Unfriend or pick a family role
+⚡ Leaderboards and the village map open faster, use less data
+Thanks for all your feedback!
 
 ## What's new (1.18.0 incl. 1.19 content, en-US)
 🛶 River island: fish rafts, mangosteen, durian, Garden Kitchen
