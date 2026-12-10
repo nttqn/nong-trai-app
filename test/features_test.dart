@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nong_trai/core/achievements.dart';
+import 'package:nong_trai/core/bond.dart';
 import 'package:nong_trai/core/defs.dart';
 import 'package:nong_trai/core/farm.dart';
 import 'package:nong_trai/core/reminders.dart';
@@ -110,6 +111,23 @@ void main() {
   });
 
   group('market stall', () {
+    test('a villager buys a new player\'s unsold stall after an hour, at a fair price', () {
+      var t = at(2026, 12, 10);
+      final f = Farm.fresh(now: () => t);
+      f.level = FarmMore.marketLevel;
+      f.inv['ngo'] = 20;
+      expect(FarmMore.stallBotMaxPrice('ngo', 5), 54); // 120% of 45
+      final fair = f.listStall('ngo', 5, 54)!;
+      final dear = f.listStall('ngo', 5, 60)!;
+      expect(f.stallBotDue(fair), isFalse, reason: 'not before an hour');
+      t += FarmMore.stallBotMs;
+      expect(f.stallBotDue(fair), isTrue);
+      expect(f.stallBotDue(dear), isFalse, reason: 'dearer waits for real players');
+      expect(villagerList.map((v) => v.name), contains(f.stallBotName(fair)));
+      f.level = FarmMore.stallBotLevel;
+      expect(f.stallBotDue(fair), isFalse, reason: 'only below level 30');
+    });
+
     test('list, sell, withdraw, buy', () {
       final t = at(2026, 11, 4);
       final f = Farm.fresh(now: () => t);

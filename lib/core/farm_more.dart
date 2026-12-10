@@ -158,6 +158,23 @@ extension FarmMore on Farm {
     return true;
   }
 
+  // A villager buys what a new player could not sell: below [stallBotLevel],
+  // a stall still unsold after [stallBotMs] at no more than
+  // [stallBotPct]% of the market price (the dialog's default) is bought by
+  // someone of the village. Dearer stalls wait for real players, or every
+  // stall would be listed at 200% for the bot.
+  static const stallBotLevel = 30, stallBotMs = 3600000, stallBotPct = 120;
+
+  /// The asking price for [qty] of [id] that a villager still pays.
+  static int stallBotMaxPrice(String id, int qty) => (item(id).price * qty * stallBotPct / 100).round();
+
+  /// Whether a villager buys [s] now.
+  bool stallBotDue(Stall s) =>
+      level < stallBotLevel && now() - s.at >= stallBotMs && s.price <= stallBotMaxPrice(s.item, s.qty) + 1;
+
+  /// Who of the village buys [s] (the same name for the same stall).
+  String stallBotName(Stall s) => villagerList[(s.at ~/ 1000 + s.slot) % villagerList.length].name;
+
   /// Takes unsold goods back home.
   bool withdrawStall(int slot) {
     final i = stalls.indexWhere((s) => s.slot == slot);

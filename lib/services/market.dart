@@ -179,11 +179,36 @@ class Market {
           await d.reference.delete();
         } else if (!mine) {
           await d.reference.delete(); // left over from a farm that was reset
+        } else {
+          final st = f.stalls.firstWhere((s) => s.slot == slot);
+          if (f.stallBotDue(st) && await _botBuy(d.reference)) {
+            if (f.stallSold(slot)) {
+              lines.add('🛒 ${f.stallBotName(st)} trong làng đã mua ${st.qty} '
+                  '${item(st.item).name.toLowerCase()}: +${fmtNum(st.price)} xu');
+              Analytics.instance.log('market_bot', {'item': st.item});
+            }
+          }
         }
       }
     } catch (e) {
       debugPrint('stall collect failed: $e');
     }
     return lines;
+  }
+
+  /// Takes a stall nobody bought off the market for a villager; false if a
+  /// player bought it meanwhile (then the next collect pays that sale).
+  Future<bool> _botBuy(DocumentReference<Map<String, dynamic>> ref) async {
+    try {
+      return await FirebaseFirestore.instance.runTransaction<bool>((tx) async {
+        final d = await tx.get(ref);
+        if (!d.exists || d.data()?['buyer'] != null) return false;
+        tx.delete(ref);
+        return true;
+      }).timeout(_t);
+    } catch (e) {
+      debugPrint('stall bot buy failed: $e');
+      return false;
+    }
   }
 }

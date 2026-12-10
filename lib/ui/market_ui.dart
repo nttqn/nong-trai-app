@@ -271,6 +271,16 @@ Future<bool> showListStall(BuildContext context, Farm f, String id) async {
           ),
           const Text('Hàng rời kho ngay và nằm trên sạp tới khi có người mua (xu về khi bạn vào game) hoặc bạn dọn về.',
               style: TextStyle(color: brownLight, fontSize: 12)),
+          if (f.level < FarmMore.stallBotLevel)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                  price <= FarmMore.stallBotMaxPrice(id, qty) + 1
+                      ? '🤝 Dưới cấp ${FarmMore.stallBotLevel}: sau 1 giờ chưa ai mua, người trong làng sẽ mua giúp bạn.'
+                      : '🤝 Dưới cấp ${FarmMore.stallBotLevel}, để giá từ ${FarmMore.stallBotPct}% giá chợ trở xuống thì sau 1 giờ '
+                          'chưa ai mua, người trong làng sẽ mua giúp.',
+                  style: const TextStyle(color: green, fontSize: 12, fontWeight: FontWeight.w700)),
+            ),
           if (err != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(err!, style: const TextStyle(color: red))),
         ]),
         actions: [

@@ -223,6 +223,9 @@ class _FarmScreenState extends State<FarmScreen>
       _festivalNotice();
       _bondNotice();
       _memoryCard();
+      // a villager buys a new player's unsold stall: pay it while playing
+      // (pull keeps its own 5-minute gate, so no extra reads per second)
+      if (farm.stalls.any(farm.stallBotDue)) Neighbors.instance.pull(farm);
       if (mounted) setState(() {});
     });
   }
