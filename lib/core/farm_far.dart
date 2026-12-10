@@ -32,8 +32,10 @@ const farOnlyBuildings = {'cay_chomchom', 'cay_thanhlong', 'lo_keo', 'cay_mangcu
 
 /// Bè cá (bản B): rafts on the canal, at most [raftMax], each dearer, and
 /// the fish only they raise (a pond raises the others).
-const raftMax = 4;
-const raftCosts = [25000, 45000, 80000, 130000];
+/// 8 since a review (Hoàng Trần, 1.18.1): four could not feed the lẩu dishes
+/// and the workshop upgrades. The canal holds nine before the monkey bridge.
+const raftMax = 8;
+const raftCosts = [25000, 45000, 80000, 130000, 190000, 260000, 350000, 450000];
 const raftFish = {'dieuhong', 'catra'};
 
 /// What only the cù lao gives, for its achievement.

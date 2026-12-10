@@ -49,22 +49,24 @@ void main() {
     expect(f.canPlace('luong', farCanalX, y), isFalse);
   });
 
-  test('rafts: dearer each, at most four, moved along the canal', () {
+  test('rafts: dearer each, at most eight, moved along the canal', () {
     f.level = 60;
     for (var i = 0; i < 6; i++) {
       for (var l = 0; l < farLotsPerSide * farLotsPerSide; l++) {
         if (f.canBuyLot(farLotBase + l) == null) f.buyLot(farLotBase + l);
       }
     }
+    f.coins = 5000000;
+    expect(raftCosts.length, raftMax);
     final paid = <int>[];
-    for (final fy in [1, 4, 7, 10]) {
+    for (final fy in [0, 2, 4, 6, 8, 10, 12, 14]) {
       final c = f.coins;
       expect(f.build('be_ca', farCanalX, farY + fy), isNull, reason: 'fy $fy');
       paid.add(c - f.coins);
     }
     expect(paid, raftCosts);
     expect(f.canBuy('be_ca'), contains('Tối đa'));
-    expect(f.build('be_ca', farCanalX, farY + 13), isNotNull);
+    expect(f.build('be_ca', farCanalX, farY + 16), isNotNull);
     final r = f.objs.firstWhere((o) => o.type == 'be_ca');
     expect(f.move(r, farCanalX, farY + 3), isNotNull, reason: 'onto the next raft');
     expect(f.move(r, farCanalX, farY + 20), isNull);
