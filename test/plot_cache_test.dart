@@ -30,6 +30,9 @@ void main() {
     expect(cache.whole.length, greaterThan(paddies * 3 ~/ 4));
     // a crop changes picture at the next stage: re-recorded then
     expect(cache.stageAt, greaterThan(f.now()));
+    // ...but not sooner than every 2 s: plots planted one by one change
+    // at their own moments, and a re-record for each made big farms lag
+    expect(cache.stageAt, greaterThanOrEqualTo(f.now() + 1900));
 
     final ground = cache.ground, pic = cache.pic;
     final o = f.objs.firstWhere((o) => o.type == 'ruong' && f.isReady(o));

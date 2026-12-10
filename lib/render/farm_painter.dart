@@ -396,8 +396,14 @@ class FarmPainter extends CustomPainter {
       }
     }
     Sprites.rec = null;
-    cache.stageAt = stageAt;
+    // At most one stage re-record per [_stageGap]: plots planted one by one
+    // each change at their own moment, and recording the whole map for
+    // every one of them made big farms lag (review Tram Tran, 1.18.1). A
+    // crop turning ripe up to that much later is not seen.
+    cache.stageAt = math.max(stageAt, farm.now() + _stageGap);
   }
+
+  static const _stageGap = 2000;
 
   /// A little wooden plaque with gold stars at the front corner of an
   /// upgraded workshop or pen.
