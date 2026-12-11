@@ -697,3 +697,18 @@ Chưa có ảnh thì game dùng emoji. Cách làm như đợt 25 (dán `item_cat
 | `item_canhchuabasa` | A bowl of Vietnamese sour soup with basa fish (canh chua cá basa): clear orange-red broth with fish pieces, tomato, pineapple, bean sprouts and green herbs on top. |
 | `item_echxaosaot` | A small plate of frog stir-fried with lemongrass and chili (ếch xào sả ớt): golden pieces glossy with sauce, chopped lemongrass, red chili slices and green leaves. |
 | `item_laucalang` | A clay hotpot of hemibagrus fish hotpot (lẩu cá lăng): yellow turmeric broth with fish pieces, green dill and tomato, a plate of fresh greens beside it. |
+
+## Đợt 30 (bản 1.19.0) — trang trí quà chợ nổi và mùa vụ (8 ảnh, không bắt buộc)
+
+Chưa có ảnh thì game vẽ bằng code. Cách làm như đợt 15 (dán `thuyen_nan` làm mẫu + **PHONG CÁCH** + lời nhắc riêng, không đế ô đất, ô 1x1). Lưu vào `art_src/` rồi chạy `dart run tool/sprites.dart <tên>`.
+
+| Tên file | Lời nhắc riêng |
+|---|---|
+| `beo_cho_noi` | A Mekong floating-market display pole (cây bẹo): a tall bamboo pole standing upright with a bunch of green leaves tied at the top and a few fruits hanging below it (a pineapple, a bunch of bananas, a pumpkin). |
+| `xuong_ba_la` | A small Mekong three-plank wooden boat (xuồng ba lá) pulled up on the grass, dark brown wood, a wooden oar resting across it. |
+| `khap_nuoc` | Two big dark-brown glazed clay water jars (khạp sành), one taller than the other, clear water inside the open mouths, a coconut-shell ladle on one rim. |
+| `den_hoa_dang` | Three pink lotus-shaped paper lanterns (đèn hoa đăng) with a small candle glowing warm yellow in each, sitting on the ground. |
+| `guong_nuoc` | A bamboo water wheel (guồng nước) on two posts over a short wooden trough, bamboo tubes around the rim, a little water spilling into the trough. |
+| `co_hoi` | A tall wooden village festival flag pole with five-coloured triangular flags (red, yellow, green, blue, white) fluttering down one side, a small golden knob on top. |
+| `den_keo_quan` | A Vietnamese paper revolving lantern (đèn kéo quân) on a short wooden post: a hexagonal red-and-yellow paper lantern glowing from inside, shadow figures of a horse rider on its paper walls. |
+| `trong_hoi` | A big Vietnamese festival drum (trống hội) on a wooden A-frame stand: red-lacquered barrel, pale cowhide face with a red centre, gold studs on the rim, one drumstick resting on the stand. |
