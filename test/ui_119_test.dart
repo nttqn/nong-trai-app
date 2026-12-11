@@ -9,6 +9,7 @@ import 'package:nong_trai/core/defs.dart';
 import 'package:nong_trai/core/farm.dart';
 import 'package:nong_trai/ui/cho_noi_sheet.dart';
 import 'package:nong_trai/ui/friends_sheet.dart';
+import 'package:nong_trai/ui/mua_vu_sheet.dart';
 
 void main() {
   setUpAll(() async {
@@ -65,6 +66,24 @@ void main() {
           expect(find.text('✅ Đã đổi'), findsOneWidget);
           expect(tt.takeException(), isNull);
         }
+      }
+      await tt.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('mùa vụ fits, locked and open (text ×$scale)', (tt) async {
+      final t = DateTime(2026, 12, 11, 10).millisecondsSinceEpoch;
+      for (final lv in [30, 188]) {
+        final f = Farm.fresh(now: () => t)..level = lv;
+        if (lv > 60) {
+          f.rollMuaVu();
+          f.muaVuPts = f.muaVu.targets[3];
+          f.claimMuaVu();
+        }
+        await show(tt, MuaVuSheet(f, (e, {ok}) {}));
+        expect(tt.takeException(), isNull, reason: 'mùa vụ cấp $lv');
+        await tt.drag(find.byType(ListView), const Offset(0, -900));
+        await tt.pump();
+        expect(tt.takeException(), isNull, reason: 'scrolled');
       }
       await tt.pumpWidget(const SizedBox());
     });

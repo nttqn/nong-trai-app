@@ -35,6 +35,7 @@ extension FarmWeek on Farm {
 
   /// Points for [kind] while it is this week's theme.
   void _weekAdd(WeekKind kind, int n) {
+    _muaVuAdd(kind, n); // the season (cấp 60+) counts the same harvests
     if (!weekOpen || n <= 0) return;
     rollWeek();
     if (weekTheme.kind != kind) return;

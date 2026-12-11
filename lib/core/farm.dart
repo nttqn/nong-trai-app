@@ -35,6 +35,7 @@ part 'farm_hoi.dart';
 part 'farm_todo.dart';
 part 'farm_cho_noi.dart';
 part 'farm_mentor.dart';
+part 'farm_mua_vu.dart';
 
 typedef NowFn = int Function();
 /// Game time (core/clock.dart): the phone's date and time setting can't move it.
@@ -276,6 +277,8 @@ class Farm {
   int mentorState = 0, mentorFrom = 0;
   final Set<int> mentorPaid = {}, mentorSent = {};
   final Map<String, Disciple> disciples = {};
+  /// Mùa vụ (farm_mua_vu.dart): the season, its points, milestones claimed.
+  int muaVuKey = 0, muaVuPts = 0, muaVuClaimed = 0;
 
   Farm({NowFn? now}) : now = now ?? wallClock;
 
@@ -1742,6 +1745,7 @@ class Farm {
         if (traderVisit != 0) 'trader': {'v': traderVisit, 'o': [for (final o in trader) o.toJson()]},
         if (choNoiKey != 0 || choNoiMonth != 0) 'cn': _choNoiJson(),
         'kc': ?_mentorJson(),
+        if (muaVuKey != 0) 'mv': [muaVuKey, muaVuPts, muaVuClaimed],
         if (rankDue.isNotEmpty || rankDone.any((w) => w != 0)) 'rank': {'due': rankDue, 'done': rankDone},
         if (truckDay != 0) 'truck': {'d': truckDay, 'o': [for (final o in truck) o.toJson()]},
         if (contestWeek != 0) 'contest': [contestWeek, contestBest, contestDay, contestToday],
@@ -1895,6 +1899,12 @@ class Farm {
       }
       f._choNoiFrom(j['cn']);
       f._mentorFrom(j['kc']);
+      final mv = j['mv'];
+      if (mv is List && mv.length >= 3 && mv.every((x) => x is num)) {
+        f.muaVuKey = (mv[0] as num).toInt();
+        f.muaVuPts = (mv[1] as num).toInt();
+        f.muaVuClaimed = (mv[2] as num).toInt();
+      }
       final rk = j['rank'] as Map?;
       if (rk != null) {
         for (final d in (rk['due'] as List? ?? const [])) {

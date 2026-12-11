@@ -60,6 +60,7 @@ import 'quest_sheet.dart';
 import 'river_sheet.dart';
 import 'trader_sheet.dart';
 import 'cho_noi_sheet.dart';
+import 'mua_vu_sheet.dart';
 import '../services/review.dart';
 import '../services/share.dart';
 import 'week_sheet.dart';
@@ -164,6 +165,8 @@ class _FarmScreenState extends State<FarmScreen>
             _openTrader();
           case 'chonoi':
             _openChoNoi();
+          case 'muavu':
+            _openMuaVu();
           case 'projects':
             _openProjects();
           case 'far':
@@ -1451,7 +1454,7 @@ class _FarmScreenState extends State<FarmScreen>
 
   int get _moreBadge =>
       farm.memNewCount + farm.achReadyCount + farm.ocopReady + farm.friendsBadge + (farm.level >= FarmRiver.riverLevel && farm.riverCasts > 0 ? 1 : 0) +
-      (farm.hoiBadge > 0 ? 1 : 0);
+      (farm.hoiBadge > 0 ? 1 : 0) + farm.muaVuReady;
 
   Widget _side(String icon, VoidCallback onTap, {Widget? child}) => Padding(
         padding: const EdgeInsets.only(bottom: 6),
@@ -1501,6 +1504,8 @@ class _FarmScreenState extends State<FarmScreen>
                   () => go(c, _openFar), badge: farm.farTasksReady),
               _moreTile(farm.level >= farOpenLevel ? '🛶' : '🔒', farm.level >= farOpenLevel ? 'Chợ nổi' : 'Chợ nổi · cấp $farOpenLevel',
                   () => go(c, _openChoNoi), badge: farm.choNoiReady),
+              _moreTile(farm.muaVuOpen ? farm.muaVu.icon : '🔒', farm.muaVuOpen ? 'Mùa vụ' : 'Mùa vụ · cấp ${FarmMuaVu.openLevel}',
+                  () => go(c, _openMuaVu), badge: farm.muaVuReady),
               _moreTile(farm.truckOpen ? '🚚' : '🔒', farm.truckOpen ? 'Chuyến hàng' : 'Chuyến hàng · cấp ${FarmTruck.truckLevel}',
                   () => go(c, _openTruck), badge: farm.truckReady),
               _moreTile(farm.contestOpen ? farm.contest.icon : '🔒',
@@ -1843,6 +1848,14 @@ class _FarmScreenState extends State<FarmScreen>
     SoundService.instance.play('tap');
     _select(null);
     showFarmSheet(context, (_) => TraderSheet(farm, _report), height: .72).then((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  void _openMuaVu() {
+    SoundService.instance.play('tap');
+    _select(null);
+    showFarmSheet(context, (_) => MuaVuSheet(farm, _report), height: .8).then((_) {
       if (mounted) setState(() {});
     });
   }

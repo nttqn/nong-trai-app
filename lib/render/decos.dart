@@ -284,6 +284,65 @@ bool drawMoreDeco(Canvas c, Iso iso, String type, double x, double y, Offset f, 
         }
         oval(c, p + const Offset(0, -3), 2.2, 2.6, Color.fromRGBO(255, 236, 160, glow + .2 > 1 ? 1 : glow + .2));
       }
+    // mùa vụ gifts (1.19.0)
+    case 'guong_nuoc':
+      // a bamboo water wheel turning over a little trough
+      shadow(c, f, 18, 6);
+      box(c, iso, x + .2, y + .4, .6, .2, 0, 4, const Color(0xFF4F7EA0), shade(const Color(0xFF4F7EA0), -.1),
+          shade(const Color(0xFF4F7EA0), -.2));
+      final hub = f + const Offset(0, -22);
+      line(c, f + const Offset(-8, -2), hub, _bambooDark, 2);
+      line(c, f + const Offset(8, -2), hub, _bambooDark, 2);
+      ovalStroke(c, hub, 18, 18, _bamboo, 2);
+      final turn = t * 1.2 + seed;
+      for (var i = 0; i < 8; i++) {
+        final a = turn + i * math.pi / 4;
+        final p = hub + Offset(math.cos(a) * 18, math.sin(a) * 18);
+        line(c, hub, p, _bambooDark, 1);
+        oval(c, p, 2.6, 1.8, const Color(0xFF9C8445));
+      }
+      circle(c, hub, 3, _woodDark);
+    case 'co_hoi':
+      // a pole with five-coloured festival flags
+      shadow(c, f, 9, 4);
+      final top = f + const Offset(0, -56);
+      line(c, f, top, _woodDark, 2.6);
+      const colors = [Color(0xFFE53935), Color(0xFFFFB300), Color(0xFF43A047), Color(0xFF1E88E5), Color(0xFFF5F5F5)];
+      for (var i = 0; i < 5; i++) {
+        final p = top + Offset(0, 4.0 + i * 7);
+        final wave = math.sin(t * 3 + i + seed) * 2;
+        final flag = Path()
+          ..moveTo(p.dx, p.dy)
+          ..lineTo(p.dx + 16 + wave, p.dy + 2)
+          ..lineTo(p.dx, p.dy + 6)
+          ..close();
+        pathFill(c, flag, colors[i]);
+      }
+      circle(c, top, 2.4, const Color(0xFFFFD54F));
+    case 'den_keo_quan':
+      // a paper lantern on a post, a shadow rider turning inside
+      shadow(c, f, 10, 4);
+      final l = f + const Offset(0, -30);
+      line(c, f, l + const Offset(0, 10), _woodDark, 2);
+      final glow = .7 + .2 * math.sin(t * 2 + seed);
+      circle(c, l, 14, Color.fromRGBO(255, 200, 90, .18 * glow));
+      box(c, iso, x + .32, y + .32, .36, .36, 18, 34, Color.fromRGBO(255, 224, 150, glow), const Color(0xFFE57373),
+          const Color(0xFFC62828));
+      final a = t * 1.5 + seed;
+      oval(c, l + Offset(math.sin(a) * 5, 1), 2.4, 3, const Color(0x99402010));
+      line(c, l + const Offset(0, -10), l + const Offset(0, -14), const Color(0xFFFFD54F), 1.4);
+    case 'trong_hoi':
+      // a big drum on a wooden stand, red with a gold rim
+      shadow(c, f, 18, 6);
+      for (final dx in [-12.0, 12.0]) {
+        line(c, f + Offset(dx, 0), f + Offset(dx * .8, -24), _woodDark, 2.4);
+      }
+      final d = f + const Offset(0, -20);
+      oval(c, d, 14, 14, const Color(0xFFB71C1C));
+      oval(c, d + const Offset(-3, 0), 11, 12, const Color(0xFFF3E3C3));
+      ovalStroke(c, d + const Offset(-3, 0), 11, 12, const Color(0xFFFFB300), 1.4);
+      circle(c, d + const Offset(-3, 0), 3, const Color(0xFFE53935));
+      line(c, d + const Offset(10, -12), d + const Offset(18, -20), _wood, 1.8); // the stick
     case 'binh_gom':
       shadow(c, f, 9, 4);
       final v = f + const Offset(0, -2);

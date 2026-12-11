@@ -71,6 +71,13 @@ final achievements = <AchDef>[
   // 1.18: cù lao, bản B
   AchDef('culao', '🏝️', 'Nhà vườn cù lao', 'Thu đặc sản chỉ có ở cù lao', [50, 300, 1500],
       (f) => _sum(f, {for (final id in farProducts) 'get:$id'}), coins: [2000, 10000, 40000], xp: [200, 800, 3000]),
+  // 1.19.0: chợ nổi, kèm cặp, mùa vụ
+  AchDef('chonoi', '🛶', 'Bạn hàng chợ nổi', 'Đi phiên chợ nổi có đổi hàng', [10, 60, 200], (f) => _s(f, 'cho_noi_session'),
+      coins: [2000, 10000, 40000], xp: [200, 800, 3000]),
+  AchDef('mentor', '🎓', 'Thầy giỏi làng', 'Đệ tử lên mốc cấp', [1, 6, 15], (f) => _s(f, 'mentor_reward'),
+      coins: [5000, 25000, 100000], xp: [300, 1500, 5000]),
+  AchDef('muavu', '🌗', 'Lão nông bốn mùa', 'Đạt mốc cuối một mùa vụ', [1, 4, 12], (f) => _s(f, 'season_top'),
+      coins: _hiCoins, xp: _hiXp),
 ];
 
 const _hiCoins = [20000, 60000, 200000];

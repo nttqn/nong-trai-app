@@ -43,6 +43,10 @@ const otherGiftDecos = <String, String>{
   'xuong_ba_la': 'Quà chợ nổi',
   'khap_nuoc': 'Quà chợ nổi',
   'den_hoa_dang': 'Quà chợ nổi',
+  'guong_nuoc': 'Quà mùa vụ',
+  'co_hoi': 'Quà mùa vụ',
+  'den_keo_quan': 'Quà mùa vụ',
+  'trong_hoi': 'Quà mùa vụ',
 };
 
 /// Decorations that come as gifts (festivals, weekly event, packs) and go

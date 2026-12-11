@@ -578,6 +578,15 @@ const buildings = <String, BuildingDef>{
       desc: 'Khạp sành hứng nước mưa bên hiên nhà.'),
   'den_hoa_dang': BuildingDef('den_hoa_dang', 'Đèn hoa đăng', BKind.deco, 1, 1, 1, 0, xp: 10,
       desc: 'Đèn hoa sen thả sông, sáng lung linh khi trời tối.'),
+  // mùa vụ gifts (farm_mua_vu.dart): the top milestone of a season
+  'guong_nuoc': BuildingDef('guong_nuoc', 'Guồng nước', BKind.deco, 1, 1, 1, 0, xp: 10,
+      desc: 'Guồng tre quay đều đưa nước lên ruộng. Quà Mùa cá nổi.'),
+  'co_hoi': BuildingDef('co_hoi', 'Cờ hội', BKind.deco, 1, 1, 1, 0, xp: 10,
+      desc: 'Cột cờ ngũ sắc ngày hội làng. Quà Mùa trái chín.'),
+  'den_keo_quan': BuildingDef('den_keo_quan', 'Đèn kéo quân', BKind.deco, 1, 1, 1, 0, xp: 10,
+      desc: 'Đèn giấy quay bóng người cưỡi ngựa. Quà Mùa làng nghề.'),
+  'trong_hoi': BuildingDef('trong_hoi', 'Trống hội', BKind.deco, 1, 1, 1, 0, xp: 10,
+      desc: 'Trống cái trên giá gỗ, đánh mở hội. Quà Mùa chăn nuôi.'),
   // obstacles on new land
   'bui': BuildingDef('bui', 'Bụi rậm', BKind.obstacle, 1, 1, 1, 15, xp: 1),
   'da': BuildingDef('da', 'Tảng đá', BKind.obstacle, 1, 1, 1, 40, xp: 2),
