@@ -36,9 +36,19 @@ const weekThemes = [
 /// Decorations only won in the weekly event (top milestone), never sold.
 final eventDecos = {for (final t in weekThemes) t.deco};
 
+/// Decorations won elsewhere (1.19.0), with what wins them: chợ nổi
+/// (farm_cho_noi.dart choNoiDecos) and mùa vụ (farm_mua_vu.dart).
+const otherGiftDecos = <String, String>{
+  'beo_cho_noi': 'Quà chợ nổi',
+  'xuong_ba_la': 'Quà chợ nổi',
+  'khap_nuoc': 'Quà chợ nổi',
+  'den_hoa_dang': 'Quà chợ nổi',
+};
+
 /// Decorations that come as gifts (festivals, weekly event, packs) and go
 /// back to the bag when removed.
-bool isGiftDeco(String type) => festivalDecos.contains(type) || eventDecos.contains(type);
+bool isGiftDeco(String type) =>
+    festivalDecos.contains(type) || eventDecos.contains(type) || otherGiftDecos.containsKey(type);
 
 const weekLevel = 3;
 

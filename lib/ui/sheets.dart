@@ -5,7 +5,7 @@ import 'package:flutter/services.dart' show HapticFeedback;
 
 import '../core/bond.dart';
 import '../core/calendar.dart' show festivalDecos;
-import '../core/weekly.dart' show eventDecos, isGiftDeco;
+import '../core/weekly.dart' show eventDecos, isGiftDeco, otherGiftDecos;
 import '../services/ads.dart';
 import '../services/sound.dart';
 import '../core/defs.dart';
@@ -69,7 +69,7 @@ class _ShopSheetState extends State<ShopSheet> {
                   for (final id in t.$2) _card(id),
                   // festival and weekly-event gifts waiting to be placed
                   if (t.$1 == 'Trang trí')
-                    for (final id in [...festivalDecos, ...eventDecos])
+                    for (final id in [...festivalDecos, ...eventDecos, ...otherGiftDecos.keys])
                       if (f.giftCount(id) > 0) _card(id),
                 ],
               ),
@@ -125,7 +125,7 @@ class _ShopSheetState extends State<ShopSheet> {
             Text(f.canBuy(id) == null ? '+$vuaLuaStorage chỗ chứa' : 'Đã xây',
                 style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: greenDark))
           else if (isGiftDeco(id))
-            Text('🎁 ${festivalDecos.contains(id) ? 'Quà lễ hội' : 'Quà sự kiện'} ×${f.giftCount(id)}',
+            Text('🎁 ${festivalDecos.contains(id) ? 'Quà lễ hội' : otherGiftDecos[id] ?? 'Quà sự kiện'} ×${f.giftCount(id)}',
                 style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Color(0xFFC62828)))
           else if (locked)
             Text('🔒 Cấp ${id == 'nha_phu' ? extraHouseLevels[f.extraHouseCount.clamp(0, extraHouseLevels.length - 1)] : d.level}',

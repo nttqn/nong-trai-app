@@ -58,6 +58,7 @@ import 'panels.dart';
 import 'quest_sheet.dart';
 import 'river_sheet.dart';
 import 'trader_sheet.dart';
+import 'cho_noi_sheet.dart';
 import '../services/review.dart';
 import '../services/share.dart';
 import 'week_sheet.dart';
@@ -160,6 +161,8 @@ class _FarmScreenState extends State<FarmScreen>
             _openRiver();
           case 'trader':
             _openTrader();
+          case 'chonoi':
+            _openChoNoi();
           case 'projects':
             _openProjects();
           case 'far':
@@ -1432,6 +1435,7 @@ class _FarmScreenState extends State<FarmScreen>
             // someone at the door, or a story to hear
             if (farm.bondBadge > 0) _badged(_side('👋', _openBond), farm.bondBadge),
             if (farm.traderHere) _badged(_side('⛵', _openTrader), farm.traderReady),
+            if (farm.choNoiOpen) _badged(_side('🛶', _openChoNoi), farm.choNoiReady),
             // the truck only while a crate can be loaded; else under Thêm
             if (farm.truckReady > 0) _badged(_side('🚚', _openTruck), farm.truckReady),
           ]),
@@ -1490,6 +1494,8 @@ class _FarmScreenState extends State<FarmScreen>
                   () => go(c, _openFriends), badge: farm.friendsBadge),
               _moreTile(farm.level >= farOpenLevel ? '⛵' : '🔒', farm.level >= farOpenLevel ? 'Cù lao' : 'Cù lao · cấp $farOpenLevel',
                   () => go(c, _openFar), badge: farm.farTasksReady),
+              _moreTile(farm.level >= farOpenLevel ? '🛶' : '🔒', farm.level >= farOpenLevel ? 'Chợ nổi' : 'Chợ nổi · cấp $farOpenLevel',
+                  () => go(c, _openChoNoi), badge: farm.choNoiReady),
               _moreTile(farm.truckOpen ? '🚚' : '🔒', farm.truckOpen ? 'Chuyến hàng' : 'Chuyến hàng · cấp ${FarmTruck.truckLevel}',
                   () => go(c, _openTruck), badge: farm.truckReady),
               _moreTile(farm.contestOpen ? farm.contest.icon : '🔒',
@@ -1832,6 +1838,18 @@ class _FarmScreenState extends State<FarmScreen>
     SoundService.instance.play('tap');
     _select(null);
     showFarmSheet(context, (_) => TraderSheet(farm, _report), height: .72).then((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  void _openChoNoi() {
+    if (farm.level < farOpenLevel) {
+      _report('Chợ nổi ở cù lao, mở từ cấp $farOpenLevel');
+      return;
+    }
+    SoundService.instance.play('tap');
+    _select(null);
+    showFarmSheet(context, (_) => ChoNoiSheet(farm, _report), height: .78).then((_) {
       if (mounted) setState(() {});
     });
   }

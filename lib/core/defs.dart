@@ -569,6 +569,15 @@ const buildings = <String, BuildingDef>{
       desc: 'Quà sự kiện Tuần làng nghề.'),
   'xe_bo': BuildingDef('xe_bo', 'Xe bò chở hàng', BKind.deco, 2, 1, 1, 0, xp: 10,
       desc: 'Quà sự kiện Tuần giao hàng.'),
+  // chợ nổi gifts (farm_cho_noi.dart): only won, never sold
+  'beo_cho_noi': BuildingDef('beo_cho_noi', 'Cây bẹo chợ nổi', BKind.deco, 1, 1, 1, 0, xp: 10,
+      desc: 'Cây sào treo hàng của ghe chợ nổi: bán gì treo nấy.'),
+  'xuong_ba_la': BuildingDef('xuong_ba_la', 'Xuồng ba lá', BKind.deco, 1, 1, 1, 0, xp: 10,
+      desc: 'Chiếc xuồng nhỏ miền Tây, kéo lên bờ phơi nắng.'),
+  'khap_nuoc': BuildingDef('khap_nuoc', 'Khạp nước sành', BKind.deco, 1, 1, 1, 0, xp: 10,
+      desc: 'Khạp sành hứng nước mưa bên hiên nhà.'),
+  'den_hoa_dang': BuildingDef('den_hoa_dang', 'Đèn hoa đăng', BKind.deco, 1, 1, 1, 0, xp: 10,
+      desc: 'Đèn hoa sen thả sông, sáng lung linh khi trời tối.'),
   // obstacles on new land
   'bui': BuildingDef('bui', 'Bụi rậm', BKind.obstacle, 1, 1, 1, 15, xp: 1),
   'da': BuildingDef('da', 'Tảng đá', BKind.obstacle, 1, 1, 1, 40, xp: 2),

@@ -230,6 +230,60 @@ bool drawMoreDeco(Canvas c, Iso iso, String type, double x, double y, Offset f, 
       }
       line(c, b + const Offset(-2, -4), b + const Offset(16, -22), _wood, 2.2);
       oval(c, b + const Offset(16, -22), 2.4, 4, _wood);
+    // chợ nổi gifts (1.19.0)
+    case 'beo_cho_noi':
+      // a tall bamboo pole with what the boat sells hung at the top
+      shadow(c, f, 10, 4);
+      final top = f + const Offset(0, -52);
+      line(c, f, top, _bambooDark, 3);
+      line(c, top + const Offset(-9, 6), top + const Offset(9, 6), _bambooDark, 1.6);
+      for (final (dx, col) in [(-8.0, Color(0xFFFFE066)), (0.0, Color(0xFFA5D6A7)), (8.0, Color(0xFFE57373))]) {
+        final p = top + Offset(dx + sway * .5, 14);
+        line(c, top + Offset(dx, 6), p, _woodDark, .8);
+        oval(c, p + const Offset(0, 4), 4, 5.5, col);
+      }
+      oval(c, top + const Offset(0, -2), 5, 3, const Color(0xFF7CB342)); // a bunch of leaves on top
+    case 'xuong_ba_la':
+      shadow(c, f, 20, 7);
+      final b = f + const Offset(0, -4);
+      final hull = Path()
+        ..moveTo(b.dx - 20, b.dy - 8)
+        ..quadraticBezierTo(b.dx, b.dy + 6, b.dx + 20, b.dy - 8)
+        ..lineTo(b.dx + 14, b.dy - 4)
+        ..quadraticBezierTo(b.dx, b.dy + 2, b.dx - 14, b.dy - 4)
+        ..close();
+      pathFill(c, hull, const Color(0xFF5D4037));
+      oval(c, b + const Offset(0, -5), 15, 3.5, const Color(0xFF8D6E63));
+      line(c, b + const Offset(-6, -6), b + const Offset(-6, -3), _woodDark, 1.4);
+      line(c, b + const Offset(6, -6), b + const Offset(6, -3), _woodDark, 1.4);
+      line(c, b + const Offset(-14, -3), b + const Offset(10, -18), _wood, 1.6); // the oar
+    case 'khap_nuoc':
+      shadow(c, f, 16, 5);
+      for (final (dx, s) in [(-7.0, 1.0), (8.0, .8)]) {
+        final v = f + Offset(dx, -1);
+        final body = Path()
+          ..moveTo(v.dx - 5 * s, v.dy)
+          ..quadraticBezierTo(v.dx - 13 * s, v.dy - 12 * s, v.dx - 6 * s, v.dy - 22 * s)
+          ..lineTo(v.dx + 6 * s, v.dy - 22 * s)
+          ..quadraticBezierTo(v.dx + 13 * s, v.dy - 12 * s, v.dx + 5 * s, v.dy)
+          ..close();
+        pathFill(c, body, const Color(0xFF6D4C41));
+        oval(c, v + Offset(0, -22 * s), 6.5 * s, 2.4 * s, const Color(0xFF4E342E));
+        oval(c, v + Offset(0, -22 * s), 5 * s, 1.6 * s, const Color(0xFF4F7EA0));
+        line(c, v + Offset(-9 * s, -12 * s), v + Offset(9 * s, -12 * s), const Color(0xFF8D6E63), 1);
+      }
+    case 'den_hoa_dang':
+      shadow(c, f, 16, 5);
+      final glow = .55 + .25 * math.sin(t * 2 + seed);
+      for (final (dx, dy) in [(-8.0, 0.0), (7.0, -3.0), (0.0, 5.0)]) {
+        final p = f + Offset(dx, dy - 4);
+        circle(c, p + const Offset(0, -4), 8, Color.fromRGBO(255, 214, 120, .25 * glow));
+        for (var i = 0; i < 5; i++) {
+          final a = -math.pi / 2 + (i - 2) * .55;
+          oval(c, p + Offset(math.cos(a) * 4, math.sin(a) * 3 - 2), 2.6, 4.2, const Color(0xFFF48FB1));
+        }
+        oval(c, p + const Offset(0, -3), 2.2, 2.6, Color.fromRGBO(255, 236, 160, glow + .2 > 1 ? 1 : glow + .2));
+      }
     case 'binh_gom':
       shadow(c, f, 9, 4);
       final v = f + const Offset(0, -2);

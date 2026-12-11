@@ -33,6 +33,7 @@ part 'farm_stock.dart';
 part 'farm_friends.dart';
 part 'farm_hoi.dart';
 part 'farm_todo.dart';
+part 'farm_cho_noi.dart';
 
 typedef NowFn = int Function();
 /// Game time (core/clock.dart): the phone's date and time setting can't move it.
@@ -263,6 +264,10 @@ class Farm {
   int wedWeek = 0;
   final Map<String, int> wedGifts = {};
   final Set<String> wedDone = {};
+  /// Chợ nổi (farm_cho_noi.dart): the session and its boats, sessions
+  /// traded at this month, the last one counted, the day a ticket was taken.
+  int choNoiKey = 0, choNoiMonth = 0, choNoiCount = 0, choNoiCounted = 0, choNoiTicketDay = 0;
+  final List<Barter> choNoi = [];
 
   Farm({NowFn? now}) : now = now ?? wallClock;
 
@@ -751,6 +756,8 @@ class Farm {
     if (eventDecos.contains(type)) {
       return giftCount(type) > 0 ? null : 'Quà sự kiện tuần: đạt mốc cuối để nhận';
     }
+    final prize = otherGiftDecos[type];
+    if (prize != null) return giftCount(type) > 0 ? null : '$prize: chưa nhận được';
     if (type == 'ham_chua' && !hamChua) return 'Mở bằng gói Hầm chứa trong Cửa hàng';
     if (type == 'vua_lua' && !vuaLua) return 'Mở bằng gói Vựa lúa trong Cửa hàng';
     if (level < d.level) return 'Cần đạt cấp ${d.level}';
@@ -1725,6 +1732,7 @@ class Farm {
         if (riverDay != 0) 'river': [riverDay, riverUsed, riverAds],
         if (fishWeek != 0 || riverFunDay != 0) 'fishw': [fishWeek, fishPts, riverFunDay, riverFunCoins],
         if (traderVisit != 0) 'trader': {'v': traderVisit, 'o': [for (final o in trader) o.toJson()]},
+        if (choNoiKey != 0 || choNoiMonth != 0) 'cn': _choNoiJson(),
         if (rankDue.isNotEmpty || rankDone.any((w) => w != 0)) 'rank': {'due': rankDue, 'done': rankDone},
         if (truckDay != 0) 'truck': {'d': truckDay, 'o': [for (final o in truck) o.toJson()]},
         if (contestWeek != 0) 'contest': [contestWeek, contestBest, contestDay, contestToday],
@@ -1876,6 +1884,7 @@ class Farm {
         f.traderVisit = (tr['v'] as num?)?.toInt() ?? 0;
         f.trader.addAll([for (final o in (tr['o'] as List? ?? const [])) Order.fromJson(Map<String, dynamic>.from(o))]);
       }
+      f._choNoiFrom(j['cn']);
       final rk = j['rank'] as Map?;
       if (rk != null) {
         for (final d in (rk['due'] as List? ?? const [])) {
