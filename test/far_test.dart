@@ -144,7 +144,8 @@ void main() {
     expect(jsonEncode(g.toJson()['objs']), jsonEncode(f.toJson()['objs']));
     expect(g.objAt(7, farY + 20)!.crop, 'hoasen');
     expect((villageSnapshot(f)['objs'] as List).every((o) => o['y'] < farY), isTrue);
-    expect(farmFromVillage(villageSnapshot(f)).farOpen, isFalse);
+    // 1.19.0 (bản C): neighbours see the cù lao, from its own field
+    expect(farmFromVillage(jsonDecode(jsonEncode(villageSnapshot(f))) as Map<String, dynamic>).farOpen, isTrue);
     expect(Farm.fresh(seed: 2).toJson().containsKey('far'), isFalse);
   });
 
