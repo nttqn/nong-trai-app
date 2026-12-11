@@ -12,6 +12,7 @@ import '../core/achievements.dart';
 import '../core/defs.dart';
 import '../core/farm.dart';
 import '../render/farm_painter.dart';
+import '../render/ground.dart' show waterDeep;
 import '../services/friends.dart';
 import '../services/neighbors.dart';
 import '../services/sound.dart';
@@ -138,11 +139,26 @@ class _VisitScreenState extends State<VisitScreen> with SingleTickerProviderStat
     if (error) SoundService.instance.play('error');
   }
 
+  bool get _far => _view.land == 1;
+
+  /// Crosses to the neighbour's cù lao and back (1.19.0).
+  void _cross() {
+    if (!nb.farOpen) return;
+    SoundService.instance.play('tap');
+    setState(() {
+      _sel = null;
+      nb.land = _far ? 0 : 1;
+      _view.land = nb.land;
+      _view.floats.clear();
+      _placed = false;
+    });
+  }
+
   void _place(Size s) {
     if (_placed || s.isEmpty) return;
     _placed = true;
     final scale = (s.width / 560).clamp(.55, 1.3);
-    final focus = worldIso.p(12, 9);
+    final focus = _view.iso.p(_far ? 9 : 12, _far ? farY + 18.0 : 9);
     _tc.value = Matrix4.identity()
       ..translateByDouble(s.width / 2 - focus.dx * scale, s.height * .46 - focus.dy * scale, 0, 1)
       ..scaleByDouble(scale, scale, 1, 1);
@@ -182,9 +198,12 @@ class _VisitScreenState extends State<VisitScreen> with SingleTickerProviderStat
     _say('Cảm ơn bạn! +$x KN, +$c xu');
   }
 
+  /// No hái trộm on the cù lao: it is only for helping.
+  bool get _canSteal => widget.canSteal && !_far;
+
   Future<void> _steal(Obj o) async {
     final product = nb.readyProduct(o);
-    if (product == null || _busy || !widget.canSteal) return;
+    if (product == null || _busy || !_canSteal) return;
     if (!nb.canBeStolen(o)) return _say('Chỉ còn ít quá, để lại cho chủ nhà thôi!', error: true);
     if (me.visitCount(widget.uid, 'steal') >= Farm.stealLimit) {
       return _say('Hôm nay đã hái trộm nhà này đủ ${Farm.stealLimit} lần', error: true);
@@ -218,7 +237,7 @@ class _VisitScreenState extends State<VisitScreen> with SingleTickerProviderStat
   Widget build(BuildContext context) {
     final helps = me.visitCount(widget.uid, 'help'), steals = me.visitCount(widget.uid, 'steal');
     return Scaffold(
-      backgroundColor: const Color(0xFF9FCB63),
+      backgroundColor: _far ? waterDeep : const Color(0xFF9FCB63),
       body: LayoutBuilder(builder: (context, cons) {
         _place(cons.biggest);
         return Stack(children: [
@@ -260,10 +279,16 @@ class _VisitScreenState extends State<VisitScreen> with SingleTickerProviderStat
                       if (achById(widget.title) != null)
                         Text('${achById(widget.title)!.icon} ${achById(widget.title)!.title}',
                             style: const TextStyle(color: Color(0xFFD84315), fontSize: 12, fontWeight: FontWeight.w900)),
-                      Text('Cấp ${nb.level} · 🤝 $helps/${Farm.helpLimit}${widget.canSteal ? ' · 🧺 $steals/${Farm.stealLimit}' : ''} hôm nay',
+                      Text('Cấp ${nb.level} · 🤝 $helps/${Farm.helpLimit}${_canSteal ? ' · 🧺 $steals/${Farm.stealLimit}' : ''} hôm nay',
                           style: const TextStyle(color: brownLight, fontSize: 12.5, fontWeight: FontWeight.w700)),
                     ]),
                   ),
+                  if (nb.farOpen)
+                    IconButton(
+                      tooltip: _far ? 'Về bờ nhà' : 'Sang cù lao',
+                      onPressed: _busy ? null : _cross,
+                      icon: Text(_far ? '🏡' : '⛵', style: const TextStyle(fontSize: 22)),
+                    ),
                   if (me.friendsOpen && !widget.offline)
                     IconButton(
                       tooltip: me.isFriend(widget.uid) ? 'Đã là bạn bè' : 'Kết bạn',
@@ -327,7 +352,9 @@ class _VisitScreenState extends State<VisitScreen> with SingleTickerProviderStat
         padding: const EdgeInsets.all(12),
         decoration: cardDeco(),
         child: Text(
-          widget.canSteal
+          _far
+              ? 'Cù lao của nhà này: chạm vào chỗ đã chín (có bong bóng) để thu hoạch hộ. Ở cù lao không hái trộm.'
+              : widget.canSteal
               ? 'Chạm vào chỗ đã chín (có bong bóng) để thu hoạch hộ hoặc hái trộm. Cẩn thận bù nhìn và chó giữ nhà!'
               : 'Nông trại xếp hạng: chạm vào chỗ đã chín (có bong bóng) để thu hoạch hộ. Ở đây không hái trộm được.',
           style: const TextStyle(color: brown, fontWeight: FontWeight.w600),
@@ -355,11 +382,11 @@ class _VisitScreenState extends State<VisitScreen> with SingleTickerProviderStat
         const SizedBox(height: 6),
         Wrap(spacing: 8, runSpacing: 6, children: [
           PillButton(_busy ? '…' : '🤝 Thu hoạch hộ (+$x KN, +$c xu)', onTap: _busy ? null : () => _help(o)),
-          if (widget.canSteal)
+          if (_canSteal)
             PillButton(_busy ? '…' : '🧺 Hái trộm 1',
               color: const Color(0xFF8D6E4C), onTap: _busy ? null : () => _steal(o)),
         ]),
-        if (widget.canSteal && nb.catchChance > 0)
+        if (_canSteal && nb.catchChance > 0)
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text('${nb.dog != null && nb.dogAwake(nb.dog!) ? '🐕 Có chó canh' : '🪧 Có bù nhìn'}: ${(nb.catchChance * 100).round()}% bị bắt, phạt ${fmtNum(me.stealFine)} xu',

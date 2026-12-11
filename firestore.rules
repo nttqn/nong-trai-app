@@ -67,6 +67,11 @@ service cloud.firestore {
         && request.resource.data.level <= 300
         && request.resource.data.objs is list
         && request.resource.data.objs.size() <= 1400
+        // 1.19.0: the cù lao (24x24 tiles at most), for visitors
+        && (!('far' in request.resource.data)
+          || (request.resource.data.far is map
+            && request.resource.data.far.o is list
+            && request.resource.data.far.o.size() <= 600))
         && request.resource.data.updated == request.time;
     }
 

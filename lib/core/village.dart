@@ -16,11 +16,26 @@ Map<String, dynamic> villageSnapshot(Farm f) => {
       'projects': f.projects.toList(),
       if (f.projectLv.isNotEmpty) 'projectLv': f.projectLv,
       'objs': [
-        // the cù lao is not shown to neighbours (yet)
         for (final o in f.objs)
           if (o.y < farY) {...o.toJson()}..remove('j'),
       ],
+      // 1.19.0 (cù lao bản C): neighbours may cross to it too. Its own field,
+      // so the home list keeps its 1400 limit; older games ignore it.
+      if (f.farOpen && f.farRaw == null)
+        'far': {
+          'l': f.farLots.toList(),
+          'o': [
+            for (final o in f.objs)
+              if (o.y >= farY) {...o.toJson()}..remove('j'),
+          ],
+        },
     };
+
+/// The cù lao part of a snapshot, as Farm.fromJson reads it, or null.
+Map<String, dynamic>? _farOfVillage(Object? far) {
+  if (far is! Map || far['l'] is! List || far['o'] is! List) return null;
+  return {'l': far['l'], 'o': far['o'], 'q': const []};
+}
 
 /// A read-only farm built from a neighbour's snapshot.
 Farm farmFromVillage(Map<String, dynamic> m, {NowFn? now}) => Farm.fromJson({
@@ -40,6 +55,7 @@ Farm farmFromVillage(Map<String, dynamic> m, {NowFn? now}) => Farm.fromJson({
       'name': m['name'] ?? '',
       if (m['title'] is String) 'title': m['title'],
       if (m['av'] is String) 'av': m['av'],
+      'far': ?_farOfVillage(m['far']),
     }, now: now);
 
 /// One thing a neighbour did on this farm, waiting in the owner's inbox.
