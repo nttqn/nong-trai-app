@@ -137,6 +137,27 @@ void main() {
       expect(f.countOf('trung'), 8);
       expect(f.coins, c + 8 * 3 * 12);
     });
+
+    test('a pond (not a raft) levels up: more fish a catch, faster', () {
+      final f = farm();
+      final o = Obj(9002, 'ao', 26, 20);
+      f.objs.add(o);
+      expect(f.canLevel(o), isTrue);
+      expect(f.canLevel(Obj(9003, 'be_ca', 0, 0)), isFalse);
+      final base = f.fishMs(fishes['caro']!, o);
+      expect(f.nextWork(o)!.goods.keys, ['caro']);
+      stock(f, {'caro': 15});
+      expect(f.upgradeWork(o), isNull);
+      expect(f.workLevel(o), 1);
+      o.level = 4;
+      expect(f.nextWork(o), isNull);
+      expect(f.fishMs(fishes['caro']!, o), (base * .84).round());
+      expect(f.stock(o, 'caro'), isNull);
+      t += 24 * 3600000;
+      final n = f.countOf('caro');
+      expect(f.catchFish(o), isNull);
+      expect(f.countOf('caro'), n + 4 + 4);
+    });
   });
 
   group('OCOP', () {

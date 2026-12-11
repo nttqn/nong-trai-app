@@ -601,7 +601,11 @@ class Farm {
       .round();
   /// [pond]: on the cù lao (the rafts) the bridge speeds it up.
   int fishMs(FishDef f, [Obj? pond]) =>
-      (_dur(f.seconds, _fishSpeed) * (_onFar(pond) ? 1 - farBonus : 1) * _ocopTime(f.product)).round();
+      (_dur(f.seconds, _fishSpeed) *
+              (pond == null ? 1 : 1 - FarmWorkshop.pondSpeed[workLevel(pond)]) *
+              (_onFar(pond) ? 1 - farBonus : 1) *
+              _ocopTime(f.product))
+          .round();
   /// [o]: the tree itself; on the cù lao's silt it bears sooner.
   int treeMs(TreeDef t, [Obj? o]) =>
       (_dur(t.seconds, _treeSpeed) * _ocopTime(t.product) * (_onFar(o) ? 1 - farTreeSpeed - farBonus : 1)).round();
@@ -1329,7 +1333,7 @@ class Farm {
       BKind.paddy || BKind.bed => o.crop == null ? 0 : crops[o.crop]!.yield,
       BKind.tree => trees[o.type]!.yield,
       BKind.pen => o.count,
-      BKind.pond => o.crop == null ? 0 : fishes[o.crop]!.yield,
+      BKind.pond => o.crop == null ? 0 : fishes[o.crop]!.yield + FarmWorkshop.pondMore[workLevel(o)],
       _ => 0,
     };
     return math.max(1, full - o.stolen);

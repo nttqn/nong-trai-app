@@ -295,7 +295,10 @@ class ObjPanel extends StatelessWidget {
   Widget _pond() {
     if (o.crop != null) {
       final f = fishes[o.crop]!;
-      return _timer('${f.name} đang lớn');
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        _timer('${f.name} đang lớn'),
+        if (farm.canLevel(o)) _workRow(),
+      ]);
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(FarmFar.isRaft(o.type) ? 'Thả giống xuống bè:' : 'Thả giống xuống ao:',
@@ -321,7 +324,7 @@ class ObjPanel extends StatelessWidget {
                   if (farm.level < f.level)
                     Text('🔒 Cấp ${f.level}', style: const TextStyle(fontSize: 10.5, color: red))
                   else ...[
-                    timeLabel(farm.fishMs(f, o), f.seconds, extra: ' · ×${f.yield}'),
+                    timeLabel(farm.fishMs(f, o), f.seconds, extra: ' · ×${f.yield + FarmWorkshop.pondMore[farm.workLevel(o)]}'),
                     costLine('Giống', f.fry),
                     costLine('Bán', farm.sellPrice(f.product), sell: true),
                   ],
@@ -330,6 +333,7 @@ class ObjPanel extends StatelessWidget {
             ),
         ]),
       ),
+      if (farm.canLevel(o)) _workRow(),
     ]);
   }
 

@@ -25,10 +25,14 @@ extension FarmWorkshop on Farm {
   static const penMore = [0, 0, 1, 1, 2];
   static const penGold = [0.0, .03, .06, .09, .12];
   static const goldPay = 3;
+  /// Ao cá (not the rafts): more fish a catch and faster, so one pond can
+  /// stand for several (review Hoàng Trần, 1.18.1: ponds took the land).
+  static const pondMore = [0, 1, 2, 3, 4];
+  static const pondSpeed = [0.0, .04, .08, .12, .16];
 
   static const _coinK = [2, 6, 18, 50], _levelUp = [0, 6, 14, 22];
 
-  bool canLevel(Obj o) => o.def.kind == BKind.factory || o.def.kind == BKind.pen;
+  bool canLevel(Obj o) => o.def.kind == BKind.factory || o.def.kind == BKind.pen || o.type == 'ao';
 
   /// A level from a save, kept inside the tables.
   int workLevel(Obj o) => canLevel(o) ? o.level.clamp(0, maxLevel) : 0;
@@ -43,6 +47,12 @@ extension FarmWorkshop on Farm {
     final d = o.def;
     final need = math.max(openLevel, d.level) + _levelUp[k];
     final coins = (2000 + d.cost) * _coinK[k];
+    if (o.type == 'ao') {
+      return WorkUpgrade(need, coins, {
+        'caro': const [15, 30, 60, 100][k],
+        if (k >= 2) 'tom': k == 2 ? 10 : 20,
+      });
+    }
     if (d.kind == BKind.pen) {
       return WorkUpgrade(need, coins, {animalForPen(o.type)!.product: const [15, 30, 60, 100][k]});
     }
@@ -89,6 +99,7 @@ extension FarmWorkshop on Farm {
   static String effect(BKind kind, int k) {
     String pct(double v) => '${(v * 100).round()}%';
     if (k <= 0) return 'Chưa nâng cấp';
+    if (kind == BKind.pond) return 'Nhanh hơn ${pct(pondSpeed[k])} · thêm ${pondMore[k]} con mỗi mẻ';
     return kind == BKind.factory
         ? 'Nhanh hơn ${pct(facSpeed[k])} · ${facQueue[k]} ô chờ · ${pct(facExtra[k])} được thêm 1 món'
         : 'Nhanh hơn ${pct(penSpeed[k])}${penMore[k] > 0 ? ' · thêm ${penMore[k]} con' : ''} · ${pct(penGold[k])} ra sản phẩm vàng';
