@@ -105,6 +105,22 @@ void main() {
       expect(f.countOf('gao'), 11);
     });
 
+    test('finished batches do not block the queue; a new batch takes them', () {
+      final f = farm();
+      final o = f.byId(9001)!;
+      stock(f, {'thoc': 12});
+      for (var i = 0; i < 3; i++) {
+        expect(f.startJob(o, 'gao'), isNull);
+      }
+      expect(f.startJob(o, 'gao'), 'Hàng chờ đã đầy');
+      f.luck = Always(0);
+      t += 24 * 3600000;
+      expect(f.readyJobs(o), 3);
+      expect(f.startJob(o, 'gao'), isNull);
+      expect(f.countOf('gao'), 3);
+      expect(o.jobs.length, 1);
+    });
+
     test('a better pen holds more and sells golden produce', () {
       final f = farm();
       final o = f.byId(9000)!..level = 4;

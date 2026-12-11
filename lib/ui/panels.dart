@@ -345,7 +345,7 @@ class ObjPanel extends StatelessWidget {
     final ready = farm.readyJobs(o);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
-        Text('Hàng chờ ${o.jobs.length}/${farm.queueMax(o)}',
+        Text('Hàng chờ ${o.jobs.length - ready}/${farm.queueMax(o)}',
             style: const TextStyle(fontWeight: FontWeight.w700, color: brown)),
         const SizedBox(width: 8),
         Expanded(

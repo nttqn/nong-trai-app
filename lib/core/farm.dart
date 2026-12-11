@@ -1125,9 +1125,14 @@ class Farm {
   String? startJob(Obj fac, String recipeId) {
     final r = recipes[recipeId]!;
     if (level < r.level) return 'Cần đạt cấp ${r.level}';
-    if (fac.jobs.length >= queueMax(fac)) return 'Hàng chờ đã đầy';
-    if (!_spend(r.inputs)) return 'Thiếu nguyên liệu';
+    // finished batches are taken first and never hold a queue slot (review
+    // Châu Châu, 1.18.1: the queue stopped until they were collected); if
+    // the storage is full they wait, up to another queue's worth
     final t = now();
+    if (fac.jobs.any((j) => t >= j.end)) collectJobs(fac);
+    if (fac.jobs.length - readyJobs(fac) >= queueMax(fac)) return 'Hàng chờ đã đầy';
+    if (fac.jobs.length >= 2 * queueMax(fac)) return 'Kho đầy, chưa lấy được hàng!';
+    if (!_spend(r.inputs)) return 'Thiếu nguyên liệu';
     final begin = fac.jobs.isEmpty ? t : math.max(t, fac.jobs.last.end);
     fac.jobs.add(Job(recipeId, begin + recipeMs(r, fac)));
     _snd('work');
