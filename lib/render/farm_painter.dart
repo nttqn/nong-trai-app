@@ -1,6 +1,7 @@
 // Paints the whole farm: cached ground picture + animated objects.
 
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
@@ -447,23 +448,33 @@ class FarmPainter extends CustomPainter {
     strokePoly(c, pts, const Color(0xFFE65100), 2);
   }
 
+  static const _rainN = 220;
+  static final _rainPts = Float32List(_rainN * 4);
+  static final _rainPaint = Paint()
+    ..color = const Color(0x66E3F2FD)
+    ..strokeWidth = 1.4
+    ..strokeCap = StrokeCap.round;
+
   /// Rain streaks, or a warm haze in a dry spell (the same for everyone).
   void _weather(Canvas c, Rect area, double t) {
     switch (weatherAt(farm.now())) {
       case Weather.rain:
+        if (!rainLook) return;
         c.drawRect(area, Paint()..color = const Color(0x1A33506A));
-        final p = Paint()
-          ..color = const Color(0x66E3F2FD)
-          ..strokeWidth = 1.4
-          ..strokeCap = StrokeCap.round;
         // streaks are laid out over the visible area, so the rain stays put
-        // on screen while panning and nothing off screen is drawn
-        for (var i = 0; i < 320; i++) {
+        // on screen while panning and nothing off screen is drawn; all in
+        // one drawRawPoints call (320 drawLine calls lagged weak phones)
+        final pts = _rainPts;
+        for (var i = 0; i < _rainN; i++) {
           final x0 = (i * 97.31) % area.width;
           final y = (i * 53.17 + t * (380 + (i % 5) * 40)) % area.height;
           final x = (x0 - (y * .18)) % area.width;
-          c.drawLine(area.topLeft + Offset(x, y), area.topLeft + Offset(x - 3, y + 13), p);
+          pts[i * 4] = area.left + x;
+          pts[i * 4 + 1] = area.top + y;
+          pts[i * 4 + 2] = area.left + x - 3;
+          pts[i * 4 + 3] = area.top + y + 13;
         }
+        c.drawRawPoints(ui.PointMode.lines, pts, _rainPaint);
       case Weather.drought:
         c.drawRect(area, Paint()..color = Color.fromRGBO(255, 160, 40, (.10 + .02 * math.sin(t * 1.5)) * (1 - nightOf(farm))));
       case Weather.sunny:

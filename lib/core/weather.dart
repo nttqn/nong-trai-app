@@ -8,6 +8,10 @@ enum Weather { sunny, rain, drought }
 
 const weatherBlockMs = 3 * 3600 * 1000;
 
+/// Whether rain is drawn on screen (Cài đặt › Hiển thị; the weather itself
+/// still counts). Weak phones lag under the streaks (review Bạch Tiểu, 1.18.0).
+bool rainLook = true;
+
 /// Dev screenshots (?weather=rain on web): fixed weather.
 Weather? weatherOverride;
 

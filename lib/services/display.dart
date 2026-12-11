@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/daynight.dart';
+import '../core/weather.dart';
 
 class DisplayService {
   DisplayService._();
@@ -12,12 +13,16 @@ class DisplayService {
   /// 0 = no night look, 1 = soft (default), 2 = deep (the 1.1.0 look).
   final ValueNotifier<int> nightMode = ValueNotifier<int>(1);
 
+  /// Rain streaks on screen (off for weak phones; the weather still counts).
+  final ValueNotifier<bool> rainOn = ValueNotifier<bool>(true);
+
   static const names = ['Tắt', 'Dịu', 'Đậm'];
 
   Future<void> init() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       _apply(prefs.getInt('night_mode') ?? 1);
+      _rain(prefs.getBool('rain_fx') ?? true);
     } catch (_) {}
   }
 
@@ -27,6 +32,19 @@ class DisplayService {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setInt('night_mode', m);
     } catch (_) {}
+  }
+
+  Future<void> setRain(bool on) async {
+    _rain(on);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('rain_fx', on);
+    } catch (_) {}
+  }
+
+  void _rain(bool on) {
+    rainOn.value = on;
+    rainLook = on;
   }
 
   void _apply(int m) {

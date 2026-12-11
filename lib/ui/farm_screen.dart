@@ -1086,6 +1086,21 @@ class _FarmScreenState extends State<FarmScreen>
             ]),
           ),
         ),
+        ValueListenableBuilder<bool>(
+          valueListenable: DisplayService.instance.rainOn,
+          builder: (_, on, _) => SwitchListTile(
+            dense: true,
+            activeThumbColor: green,
+            title: const Text('🌧️ Hiệu ứng mưa', style: TextStyle(color: brown, fontWeight: FontWeight.w700)),
+            subtitle: const Text('Tắt nếu máy bị giật khi trời mưa. Mưa vẫn giúp cây lớn nhanh.',
+                style: TextStyle(color: brown, fontSize: 12)),
+            value: on,
+            onChanged: (v) {
+              DisplayService.instance.setRain(v);
+              if (mounted) setState(() {});
+            },
+          ),
+        ),
         const SheetHeader('Thông báo'),
         ValueListenableBuilder<bool>(
           valueListenable: NotifyService.instance.enabled,
