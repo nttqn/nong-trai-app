@@ -34,6 +34,7 @@ part 'farm_friends.dart';
 part 'farm_hoi.dart';
 part 'farm_todo.dart';
 part 'farm_cho_noi.dart';
+part 'farm_mentor.dart';
 
 typedef NowFn = int Function();
 /// Game time (core/clock.dart): the phone's date and time setting can't move it.
@@ -268,6 +269,13 @@ class Farm {
   /// traded at this month, the last one counted, the day a ticket was taken.
   int choNoiKey = 0, choNoiMonth = 0, choNoiCount = 0, choNoiCounted = 0, choNoiTicketDay = 0;
   final List<Barter> choNoi = [];
+  /// Kèm cặp (farm_mentor.dart): this farm's sư phụ (state 1 asked, 2
+  /// accepted; [mentorFrom] its level then), milestones paid / told, and
+  /// the đệ tử it teaches or who asked.
+  String mentorUid = '', mentorName = '';
+  int mentorState = 0, mentorFrom = 0;
+  final Set<int> mentorPaid = {}, mentorSent = {};
+  final Map<String, Disciple> disciples = {};
 
   Farm({NowFn? now}) : now = now ?? wallClock;
 
@@ -1733,6 +1741,7 @@ class Farm {
         if (fishWeek != 0 || riverFunDay != 0) 'fishw': [fishWeek, fishPts, riverFunDay, riverFunCoins],
         if (traderVisit != 0) 'trader': {'v': traderVisit, 'o': [for (final o in trader) o.toJson()]},
         if (choNoiKey != 0 || choNoiMonth != 0) 'cn': _choNoiJson(),
+        'kc': ?_mentorJson(),
         if (rankDue.isNotEmpty || rankDone.any((w) => w != 0)) 'rank': {'due': rankDue, 'done': rankDone},
         if (truckDay != 0) 'truck': {'d': truckDay, 'o': [for (final o in truck) o.toJson()]},
         if (contestWeek != 0) 'contest': [contestWeek, contestBest, contestDay, contestToday],
@@ -1885,6 +1894,7 @@ class Farm {
         f.trader.addAll([for (final o in (tr['o'] as List? ?? const [])) Order.fromJson(Map<String, dynamic>.from(o))]);
       }
       f._choNoiFrom(j['cn']);
+      f._mentorFrom(j['kc']);
       final rk = j['rank'] as Map?;
       if (rk != null) {
         for (final d in (rk['due'] as List? ?? const [])) {

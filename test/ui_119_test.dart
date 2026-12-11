@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nong_trai/core/defs.dart';
 import 'package:nong_trai/core/farm.dart';
 import 'package:nong_trai/ui/cho_noi_sheet.dart';
+import 'package:nong_trai/ui/friends_sheet.dart';
 
 void main() {
   setUpAll(() async {
@@ -65,6 +66,30 @@ void main() {
           expect(tt.takeException(), isNull);
         }
       }
+      await tt.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('kèm cặp card fits, đệ tử and sư phụ (text ×$scale)', (tt) async {
+      final t = DateTime(2026, 12, 11, 10).millisecondsSinceEpoch;
+      final kid = Farm.fresh(now: () => t)..level = 8;
+      kid.addFriend('m', 'Nông Trại Ông Ba Đồng Tháp', level: 45);
+      await show(tt, FriendsSheet(kid, (e, {ok}) {}, online: true));
+      expect(tt.takeException(), isNull, reason: 'no mentor yet');
+      kid.askMentor(kid.friends['m']!);
+      kid.gotMentorAccept('m', 'Nông Trại Ông Ba Đồng Tháp');
+      await show(tt, FriendsSheet(kid, (e, {ok}) {}, online: true));
+      expect(tt.takeException(), isNull, reason: 'with mentor');
+      expect(find.textContaining('Sư phụ:'), findsOneWidget);
+
+      final master = Farm.fresh(now: () => t)..level = 45;
+      for (var i = 0; i < 4; i++) {
+        master.gotDiscipleAsk('k$i', 'Trại Gà Út Hiền Số $i Miệt Vườn', '', 5 + i);
+        if (i > 0) master.acceptDisciple('k$i');
+      }
+      master.gotDiscipleMilestone('k3', 10);
+      await show(tt, FriendsSheet(master, (e, {ok}) {}, online: true));
+      expect(tt.takeException(), isNull, reason: 'mentor');
+      expect(find.text('Nhận'), findsOneWidget);
       await tt.pumpWidget(const SizedBox());
     });
   }

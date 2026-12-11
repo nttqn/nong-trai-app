@@ -143,6 +143,83 @@ class Friends extends ChangeNotifier {
     return null;
   }
 
+  // ------------------------------------------------------------ kèm cặp
+  /// A kèm cặp message to [uid] (core/farm_mentor.dart): kind 'friend'
+  /// with item 'thay:...', which the rules already allow.
+  Future<bool> _thay(Farm f, String uid, String what) async {
+    final me = myUid;
+    if (!available || me == null) return false;
+    try {
+      await _mail(uid)
+          .doc('${me}_friend_${DateTime.now().millisecondsSinceEpoch}')
+          .set({..._from(f, 'friend'), 'item': 'thay:$what'}).timeout(_t);
+      return true;
+    } catch (e) {
+      debugPrint('mentor mail failed: $e');
+      return false;
+    }
+  }
+
+  /// Đệ tử: asks friend [x] to be their sư phụ.
+  Future<String?> askMentor(Farm f, Friend x) async {
+    if (!available || myUid == null) return 'Đăng nhập để xin làm đệ tử';
+    final err = f.canAskMentor(x);
+    if (err != null) return err;
+    if (!await _thay(f, x.uid, 'xin')) return 'Không gửi được lời xin, thử lại sau';
+    f.askMentor(x);
+    Analytics.instance.log('mentor_ask');
+    return null;
+  }
+
+  /// Đệ tử: leaves the sư phụ, or withdraws the ask.
+  Future<void> endMentor(Farm f) async {
+    final uid = f.mentorUid;
+    if (uid.isEmpty) return;
+    f.endMentor();
+    await _thay(f, uid, 'bo');
+  }
+
+  /// Sư phụ: takes [uid] as đệ tử.
+  Future<String?> acceptDisciple(Farm f, String uid) async {
+    if (!available || myUid == null) return 'Đăng nhập để nhận đệ tử';
+    final err = f.canAcceptDisciple(uid);
+    if (err != null) return err;
+    if (!await _thay(f, uid, 'nhan')) return 'Không gửi được, thử lại sau';
+    f.acceptDisciple(uid);
+    Analytics.instance.log('mentor_accept');
+    return null;
+  }
+
+  /// Sư phụ: turns down an ask, or stops teaching [uid].
+  Future<void> dropDisciple(Farm f, String uid) async {
+    f.dropDisciple(uid);
+    await _thay(f, uid, 'bo');
+  }
+
+  /// Đệ tử: gifts for milestones reached, and the sư phụ told about them.
+  Future<List<String>> mentorRound(Farm f) async {
+    final lines = f.payMentorMilestones();
+    for (final m in f.mentorToSend) {
+      if (await _thay(f, f.mentorUid, 'moc:$m')) f.mentorTold(m);
+    }
+    return lines;
+  }
+
+  /// A 'thay:...' message from [from]. Its line, or null.
+  @visibleForTesting
+  static String? mentorMail(Farm f, String from, String name, String av, int level, String what) {
+    if (what == 'xin') return f.gotDiscipleAsk(from, name, av, level);
+    if (what == 'nhan') return f.gotMentorAccept(from, name);
+    if (what == 'bo') return f.gotMentorEnd(from) ?? f.gotDiscipleEnd(from);
+    if (what.startsWith('moc:')) {
+      final m = int.tryParse(what.substring(4));
+      if (m == null) return null;
+      f.disciples[from]?.level = level;
+      return f.gotDiscipleMilestone(from, m);
+    }
+    return null;
+  }
+
   // ------------------------------------------------------------ đổi công
   Future<String?> postAsk(Farm f, String item, int qty) async {
     final me = myUid;
@@ -234,9 +311,16 @@ class Friends extends ChangeNotifier {
           final level = (m['level'] as num?)?.toInt() ?? 1;
           switch (m['kind']) {
             case 'friend':
+              final it = m['item'];
+              // 1.19.0: kèm cặp rides in 'item' ('thay:xin'); not a friend invite
+              if (it is String && it.startsWith('thay:')) {
+                final line = mentorMail(f, from, name, av, level, it.substring(5));
+                if (line != null) lines.add(line);
+                f.updateFriend(from, level: level);
+                break;
+              }
               if (f.gotInvite(from, name, av, level) && !f.isFriend(from)) lines.add('👋 $name đã kết bạn với bạn');
               // 1.19: a family role rides in 'item' ('vai:cha'); older games ignore it
-              final it = m['item'];
               if (it is String && it.startsWith('vai:')) {
                 final line = f.gotRole(from, name, it.substring(4));
                 if (line != null) lines.add(line);
@@ -255,6 +339,7 @@ class Friends extends ChangeNotifier {
     } catch (e) {
       debugPrint('friend mail failed: $e');
     }
+    lines.addAll(await mentorRound(f));
     final a = f.friendAsk;
     if (a != null && a.got != hadAsk) {
       if (a.full) lines.add('✅ Bạn bè đã góp đủ ${a.qty} cho lời nhờ đổi công');

@@ -50,6 +50,7 @@ import 'hoi_sheet.dart';
 import 'kite.dart';
 import 'truck_sheet.dart';
 import 'world_map.dart';
+import '../services/friends.dart';
 import '../services/neighbors.dart';
 import '../services/rank_prizes.dart';
 import '../services/update.dart';
@@ -175,6 +176,10 @@ class _FarmScreenState extends State<FarmScreen>
     farm.onLevelUp = (l) {
       _levelUps.add(l);
       Analytics.instance.levelUp(l);
+      // kèm cặp: a đệ tử's milestone pays at once (after this action ends)
+      if (farm.mentorAccepted && FarmMentor.milestones.contains(l)) {
+        Future.microtask(() async => Neighbors.instance.addInbox(await Friends.instance.mentorRound(farm)));
+      }
     };
     AdsService.instance.playerLevel = () => farm.level;
     farm.onEvent = (name, params) {

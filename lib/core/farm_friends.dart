@@ -351,7 +351,7 @@ extension FarmFriends on Farm {
   }
 
   /// For the Thêm grid: invites waiting, and a đổi công that is full.
-  int get friendsBadge => friendsOpen ? friendInvites.length + (friendAsk?.full == true ? 1 : 0) : 0;
+  int get friendsBadge => friendsOpen ? friendInvites.length + (friendAsk?.full == true ? 1 : 0) + discipleAsks : 0;
 
   // ---------------------------------------------------------------- save
   Map<String, dynamic>? _friendsJson() {
