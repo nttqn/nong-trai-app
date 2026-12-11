@@ -1071,7 +1071,7 @@ class Farm {
     final f = fishes[fishId]!;
     if (pond.crop != null) return null;
     if (raftFish.contains(fishId) != FarmFar.isRaft(pond.type)) {
-      return raftFish.contains(fishId) ? '${f.name} chỉ nuôi trên bè cá' : 'Bè cá chỉ nuôi cá điêu hồng, cá tra';
+      return raftFish.contains(fishId) ? '${f.name} chỉ nuôi trên bè cá' : 'Bè cá chỉ nuôi ${raftFish.map((id) => fishes[id]!.name.toLowerCase()).join(', ')}';
     }
     if (level < f.level) return 'Cần đạt cấp ${f.level}';
     if (coins < f.fry) return 'Không đủ xu mua giống';

@@ -682,3 +682,18 @@ Câu chung: *Square avatar portrait, head and shoulders of one character centred
 | `av_thanh_giong` | Thánh Gióng as a brave boy hero: iron helmet and armour, holding a bamboo stalk, a hint of an iron horse's head beside him, warm orange background. Heroic but cute, not scary. |
 | `av_be_chan_trau` | A buffalo-herder child: a smiling boy in a nón lá and shorts sitting on a water buffalo's back, playing a bamboo flute, light-green paddy background. |
 | `av_mai_an_tiem` | Mai An Tiêm from the watermelon legend: a young man in simple clothes holding a big striped watermelon cut open to show red flesh, sea-blue background. |
+
+## Đợt 29 (bản 1.19.0) — cá mới và món mới (8 ảnh)
+
+Chưa có ảnh thì game dùng emoji. Cách làm như đợt 25 (dán `item_catra` làm mẫu + **PHONG CÁCH BIỂU TƯỢNG** + lời nhắc riêng). Lưu vào `art_src/` rồi chạy `dart run tool/sprites.dart <tên>`.
+
+| Tên file | Lời nhắc riêng |
+|---|---|
+| `item_cache` | A whole Vietnamese walking catfish (cá trê): dark olive-brown smooth body without scales, long whiskers, flat head, on a green banana leaf. |
+| `item_ech` | Two plump green-brown Vietnamese rice-field frogs (ếch đồng) sitting on a lotus leaf, cute but realistic. |
+| `item_cabasa` | A whole Mekong basa catfish (cá basa): plump pale silver-white body, smooth skin without scales, short whiskers, rounder belly than a cá tra, on a banana leaf. |
+| `item_calang` | A whole Vietnamese hemibagrus river catfish (cá lăng): long pinkish-grey body, long whiskers, a tall dorsal fin, on a banana leaf. |
+| `item_catrenuong` | A grilled walking catfish (cá trê nướng) on a bamboo grill clamp, charred golden-brown skin, a small dish of ginger fish sauce and some herbs beside it. |
+| `item_canhchuabasa` | A bowl of Vietnamese sour soup with basa fish (canh chua cá basa): clear orange-red broth with fish pieces, tomato, pineapple, bean sprouts and green herbs on top. |
+| `item_echxaosaot` | A small plate of frog stir-fried with lemongrass and chili (ếch xào sả ớt): golden pieces glossy with sauce, chopped lemongrass, red chili slices and green leaves. |
+| `item_laucalang` | A clay hotpot of hemibagrus fish hotpot (lẩu cá lăng): yellow turmeric broth with fish pieces, green dill and tomato, a plate of fresh greens beside it. |

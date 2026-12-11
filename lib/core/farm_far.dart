@@ -36,10 +36,10 @@ const farOnlyBuildings = {'cay_chomchom', 'cay_thanhlong', 'lo_keo', 'cay_mangcu
 /// and the workshop upgrades. The canal holds nine before the monkey bridge.
 const raftMax = 8;
 const raftCosts = [25000, 45000, 80000, 130000, 190000, 260000, 350000, 450000];
-const raftFish = {'dieuhong', 'catra'};
+const raftFish = {'dieuhong', 'catra', 'cabasa', 'calang'};
 
 /// What only the cù lao gives, for its achievement.
-const farProducts = {'hatsen', 'chomchom', 'thanhlong', 'mangcut', 'saurieng', 'dieuhong', 'catra'};
+const farProducts = {'hatsen', 'chomchom', 'thanhlong', 'mangcut', 'saurieng', 'dieuhong', 'catra', 'cabasa', 'calang'};
 
 /// Fruit trees bear this much sooner on its silt.
 const farTreeSpeed = .10;
@@ -48,7 +48,9 @@ const farTreeSpeed = .10;
 /// cloud farm made by a newer one (services/cloud.dart, firestore.rules).
 /// 3 from 1.18: bè cá, Bếp miệt vườn and the new trees, which 1.17 would drop.
 /// 4 from 1.19: the third wave of village projects (1.18 drops their plots).
-const saveVersion = 4;
+/// 5 from 1.19.0: new fish (cá trê, ếch, cá basa, cá lăng), floating
+/// market, mùa vụ, mentors; 1.18 drops their ponds and save keys.
+const saveVersion = 5;
 
 /// A first errand on the cù lao.
 class FarTask {

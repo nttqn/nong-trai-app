@@ -60,6 +60,11 @@ const items = <String, ItemDef>{
   // bè cá on the cù lao
   'dieuhong': ItemDef('dieuhong', 'Cá điêu hồng', '🐟', 55, Color(0xFFFF8A80)),
   'catra': ItemDef('catra', 'Cá tra', '🐟', 80, Color(0xFF90A4AE)),
+  // 1.19.0: more fish (review: four rafts of two fish were not enough)
+  'cache': ItemDef('cache', 'Cá trê', '🐟', 75, Color(0xFF6D6A5C)),
+  'ech': ItemDef('ech', 'Ếch đồng', '🐸', 140, Color(0xFF8BC34A)),
+  'cabasa': ItemDef('cabasa', 'Cá basa', '🐟', 95, Color(0xFFCFD8DC)),
+  'calang': ItemDef('calang', 'Cá lăng', '🐟', 125, Color(0xFFBCAAA4)),
   // fruit
   'chuoi': ItemDef('chuoi', 'Chuối', '🍌', 15, Color(0xFFFFE066)),
   'xoai': ItemDef('xoai', 'Xoài', '🥭', 32, Color(0xFFFFB347)),
@@ -152,6 +157,11 @@ const items = <String, ItemDef>{
   'thittraugacbep': ItemDef('thittraugacbep', 'Thịt trâu gác bếp', '🥩', 390, Color(0xFF8D4A3A)),
   'khobo': ItemDef('khobo', 'Khô bò', '🥩', 560, Color(0xFFB5452F)),
   'vitnauchao': ItemDef('vitnauchao', 'Vịt nấu chao', '🍲', 380, Color(0xFFE6A15C)),
+  // 1.19.0: dishes of the new fish
+  'catrenuong': ItemDef('catrenuong', 'Cá trê nướng', '🐟', 370, Color(0xFF8D6E63)),
+  'canhchuabasa': ItemDef('canhchuabasa', 'Canh chua cá basa', '🍲', 340, Color(0xFFFFCC80)),
+  'echxaosaot': ItemDef('echxaosaot', 'Ếch xào sả ớt', '🍛', 690, Color(0xFFDCE775)),
+  'laucalang': ItemDef('laucalang', 'Lẩu cá lăng', '🍲', 780, Color(0xFFFFAB91)),
 };
 
 ItemDef item(String id) => items[id]!;
@@ -289,6 +299,11 @@ const fishes = <String, FishDef>{
   // only on a bè cá (farm_far.dart)
   'dieuhong': FishDef('dieuhong', 'Cá điêu hồng', 28, 110, 9000, 'dieuhong', 6, 15),
   'catra': FishDef('catra', 'Cá tra', 33, 160, 12600, 'catra', 6, 19),
+  // 1.19.0
+  'cache': FishDef('cache', 'Cá trê', 22, 130, 7200, 'cache', 4, 12),
+  'ech': FishDef('ech', 'Ếch đồng', 46, 240, 12600, 'ech', 4, 20),
+  'cabasa': FishDef('cabasa', 'Cá basa', 40, 200, 14400, 'cabasa', 6, 22), // bè cá
+  'calang': FishDef('calang', 'Cá lăng', 52, 300, 16200, 'calang', 6, 26), // bè cá
 };
 
 class RecipeDef {
@@ -379,6 +394,11 @@ const recipes = <String, RecipeDef>{
   'thittraugacbep': RecipeDef('thittraugacbep', 'gac_bep', 19, {'thittrau': 2, 'ot': 2}, 'thittraugacbep', 1, 4200, 16),
   'khobo': RecipeDef('khobo', 'gac_bep', 20, {'thitbo': 2, 'ot': 1, 'duong': 1}, 'khobo', 1, 3600, 20),
   'vitnauchao': RecipeDef('vitnauchao', 'gac_bep', 22, {'thitvit': 2, 'dauphu': 1}, 'vitnauchao', 1, 2700, 14),
+  // 1.19.0: the new fish
+  'catrenuong': RecipeDef('catrenuong', 'xuong_ca', 23, {'cache': 3, 'ot': 1}, 'catrenuong', 1, 2700, 12),
+  'canhchuabasa': RecipeDef('canhchuabasa', 'bep_mv', 40, {'cabasa': 2, 'ot': 1, 'rau': 3}, 'canhchuabasa', 1, 2700, 18),
+  'echxaosaot': RecipeDef('echxaosaot', 'bep_mv', 46, {'ech': 3, 'ot': 2}, 'echxaosaot', 1, 3600, 26),
+  'laucalang': RecipeDef('laucalang', 'bep_mv', 52, {'calang': 3, 'nghe': 1, 'nuocmam': 1}, 'laucalang', 1, 4800, 34),
 };
 
 /// Meat a pen sometimes gives along with its product (1.19), by animal.
@@ -394,6 +414,7 @@ const newDishes = {
   'chebuoi', 'tomchua', 'tracuc', 'vaisay', 'longnhan',
   'tuongban', 'dauphunhoithit', 'suachuade', 'chengo', 'chechuoi', 'banhflan',
   'laucadieuhong', 'goimangcut', 'khocatra', 'kemsaurieng', 'banhpia', 'banhtet', 'laumam', 'gioqua',
+  'catrenuong', 'canhchuabasa', 'echxaosaot', 'laucalang',
 };
 
 /// What a workshop makes, by unlock level (then in table order).

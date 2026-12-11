@@ -156,8 +156,8 @@ void main() {
     expect(guarded, lessThan(plain!));
   });
 
-  test('a farm with the new projects saves as version 4 and keeps them', () {
-    expect(saveVersion, 4);
+  test('a farm with the new projects saves as version 4+ and keeps them', () {
+    expect(saveVersion, greaterThanOrEqualTo(4));
     f.projects.addAll(wave3);
     f.projectLv['thu_vien'] = 2;
     final g = reload(f);
