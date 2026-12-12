@@ -86,10 +86,20 @@ void _lightsOf(Canvas c, Iso iso, Obj o, double t, double n, Color lamp, bool el
         case 'den_ong_sao':
           _glow(c, mid - const Offset(0, 36), 40, const Color(0xFFFFD54F), .55 * n * flick);
           _glow(c, mid, 46, const Color(0xFFFFC107), .28 * n, flat: .5);
+        case 'den_keo_quan':
+          // the paper walls lit from inside, swelling as the shadows turn
+          _glow(c, mid - const Offset(0, 15), 38, const Color(0xFFFFB84D), (.50 + .06 * math.sin(t * 1.5 + o.id)) * n * flick);
+          _glow(c, mid + const Offset(0, 8), 50, const Color(0xFFFF8A50), .30 * n, flat: .5);
+        case 'den_hoa_dang':
+          // one candle in each of the three lotuses, flickering apart
+          for (final (i, at) in const [(0, Offset(-10, -1)), (1, Offset(11, 1)), (2, Offset(-1, 8))]) {
+            _glow(c, mid + at, 15, const Color(0xFFFFC766), (.50 + .10 * math.sin(t * 6.1 + o.id + i * 2.3)) * n);
+          }
+          _glow(c, mid + const Offset(0, 6), 46, const Color(0xFFFF8FB0), .30 * n, flat: .5);
         case 'cay_neu':
           _glow(c, mid - const Offset(0, 60), 26, const Color(0xFFFFE082), .35 * n * flick);
         case 'cot_den':
-          _glow(c, mid + const Offset(9, -42), 30, const Color(0xFFFFF1C9), .55 * n);
+          _glow(c, mid + const Offset(-6, -44), 30, const Color(0xFFFFF1C9), .55 * n);
           _glow(c, mid, 56, lamp, .30 * n, flat: .5);
       }
     default:
