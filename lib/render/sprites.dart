@@ -152,6 +152,15 @@ class Sprites {
     return true;
   }
 
+  /// Where [foot] draws [key] (moving.dart animates over it), or null.
+  static Rect? footRect(Iso iso, String key, double x, double y, double w, double h) {
+    final img = _img[key];
+    if (img == null) return null;
+    final tw = _tweak[key] ?? const SpriteTweak();
+    final dw = (w + h) * Iso.hw * tw.scale, dh = dw * img.height / img.width;
+    return Rect.fromLTWH(iso.p(x + w / 2, y + h / 2).dx + tw.dx - dw / 2, iso.p(x + w, y + h).dy + tw.dy - dh, dw, dh);
+  }
+
   /// Fills the ground diamond [d] (four corners: back, right, front, left)
   /// with the tile image [key], clipped to the diamond and drawn a hair
   /// larger so neighbouring tiles leave no seams. False when missing.
@@ -197,6 +206,12 @@ class Sprites {
       ], true);
   }
 
+  /// Records [key] as drawn at [dst] for tap tests.
+  static void hit(String key, Rect dst, {bool flip = false}) {
+    final m = mirror;
+    rec?.add(m == null ? SpriteHit(key, dst, flip) : SpriteHit(key, Rect.fromLTRB(m - dst.right, dst.top, m - dst.left, dst.bottom), !flip));
+  }
+
   /// Draws [key] with its bottom-centre at [bottom], [width] wide.
   static bool at(Canvas c, String key, Offset bottom, double width, {bool flipX = false}) {
     final img = _img[key];
@@ -207,8 +222,7 @@ class Sprites {
     final flip = flipX != tw.flip;
     final b = bottom + Offset(tw.dx, tw.dy);
     final dst = Rect.fromLTWH(b.dx - w / 2, b.dy - h, w, h);
-    final m = mirror;
-    rec?.add(m == null ? SpriteHit(key, dst, flip) : SpriteHit(key, Rect.fromLTRB(m - dst.right, dst.top, m - dst.left, dst.bottom), !flip));
+    hit(key, dst, flip: flip);
     final src = Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble());
     if (flip) {
       c.save();

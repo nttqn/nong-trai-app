@@ -13,6 +13,7 @@ import 'animals.dart';
 import 'decos.dart';
 import 'ground.dart' show hash2;
 import 'iso.dart';
+import 'moving.dart';
 import 'plants.dart';
 import 'sprites.dart';
 
@@ -117,7 +118,7 @@ void _drawObj(Canvas c, Iso iso, Farm farm, Obj o, double t) {
       } else if (o.type == 'vua_lua') {
         // its own art when there is some (PROMPTS.md đợt 19)
         if (!sprite('vua_lua')) _granary(c, iso, x, y);
-      } else if (!sprite(o.type)) {
+      } else if (!drawMovingDeco(c, iso, o.type, x, y, t, o.id) && !sprite(o.type)) {
         _deco(c, iso, o.type, x, y, foot, t, o.id);
       }
     case BKind.obstacle:
