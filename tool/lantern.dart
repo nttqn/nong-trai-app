@@ -1,11 +1,11 @@
 // ignore_for_file: avoid_print
 // Takes the Đèn kéo quân picture apart so its shadow riders can run round
-// (lib/render/moving.dart):
+// and its fan can turn (lib/render/moving.dart):
 //
 //   dart run tool/lantern.dart
 //
 // art_src/den_keo_quan.png -> assets/sprites/
-//   den_keo_quan        the lantern with blank paper walls
+//   den_keo_quan        the lantern with blank paper walls and no fan
 //   den_keo_quan_bong   the shadow rider of the front wall
 //
 // The measurements below are pixels of that one picture.
@@ -20,6 +20,67 @@ bool rider(int x, int y) {
   if (x >= 202 && x <= 310) return y >= 514 && y <= (x < 240 ? 750 : 771);
   if (x >= 704 && x <= 823) return y >= 518 && (y > 562 || x > 740) && y <= (x > 800 ? 748 : 769);
   return false;
+}
+
+/// The fan under the roof with its hub and shaft, clear of the two posts.
+const _fan = [
+  [(362, 353), (400, 348), (440, 346), (580, 346), (620, 348), (658, 353), (552, 395), (556, 432), (538, 478), (482, 478), (466, 432), (468, 395)], // hub, shaft, back blades
+  [(297, 398), (308, 386), (326, 382), (326, 446), (312, 444), (299, 428)], // left blade, beyond the post
+  [(355, 381), (480, 360), (480, 412), (355, 442)],
+  [(541, 360), (670, 381), (670, 444), (541, 412)], // right blade
+  [(702, 383), (718, 386), (728, 398), (726, 428), (713, 444), (702, 446)],
+  [(492, 392), (532, 392), (538, 478), (440, 478), (440, 450)], // front blade
+];
+
+bool fan(int x, int y) {
+  for (final p in _fan) {
+    var inside = false;
+    for (var i = 0, j = p.length - 1; i < p.length; j = i++) {
+      final (xi, yi) = p[i];
+      final (xj, yj) = p[j];
+      if ((yi > y) != (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+    }
+    if (inside) return true;
+  }
+  return false;
+}
+
+/// The fan's place filled in from the lit paper round it; wood and roof
+/// edges beside it are left out of the sum.
+void wipeFan(img.Image base) {
+  const x0 = 290, y0 = 340, w = 446, h = 142;
+  final hole = List<bool>.generate(w * h, (i) => fan(x0 + i % w, y0 + i ~/ w));
+  final paper = List<bool>.generate(w * h, (i) {
+    final p = base.getPixel(x0 + i % w, y0 + i ~/ w);
+    return !hole[i] && p.r > 225 && p.g > (i ~/ w > 85 ? 210 : 150) && p.r - p.b > 90;
+  });
+  final near = <int, List<int>>{
+    for (var i = 0; i < w * h; i++)
+      if (hole[i])
+        i: [
+          for (final (d, ok) in [(-1, i % w > 0), (1, i % w < w - 1), (-w, i >= w), (w, i < w * (h - 1))])
+            if (ok && (hole[i + d] || paper[i + d])) i + d,
+        ],
+  };
+  final ch = [
+    for (var k = 0; k < 3; k++)
+      List<double>.generate(w * h, (i) => hole[i] ? const [253.0, 205.0, 40.0][k] : base.getPixel(x0 + i % w, y0 + i ~/ w)[k].toDouble()),
+  ];
+  for (var n = 0; n < 3000; n++) {
+    for (final c in ch) {
+      near.forEach((i, ns) {
+        if (ns.isEmpty) return;
+        var sum = 0.0;
+        for (final j in ns) {
+          sum += c[j];
+        }
+        c[i] += (sum / ns.length - c[i]) * 1.7;
+      });
+    }
+  }
+  for (final i in near.keys) {
+    base.setPixelRgba(x0 + i % w, y0 + i ~/ w, ch[0][i].clamp(0, 255), ch[1][i].clamp(0, 255), ch[2][i].clamp(0, 255), 255);
+  }
 }
 
 /// How much of the shadow a pixel holds: the paper is yellow (much green).
@@ -79,6 +140,8 @@ void main() {
   for (final i in cells) {
     base.setPixelRgba(i % w, i ~/ w, ch[0][i].clamp(0, 255), ch[1][i].clamp(0, 255), ch[2][i].clamp(0, 255), 255);
   }
+
+  wipeFan(base);
 
   // the same frame as the whole picture had (tool/sprites.dart trims it)
   var x0 = w, y0 = h, x1 = -1, y1 = -1;

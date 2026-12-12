@@ -1,5 +1,5 @@
 // Painted decorations that move: the water wheel turns, the festival flags
-// wave and the shadow riders run round the đèn kéo quân. All use the painted
+// wave and the đèn kéo quân's shadow riders and fan go round. All use the painted
 // art itself — the wheel's and the lantern's pictures are taken apart by
 // tool/water_wheel.dart and tool/lantern.dart, the flags' is bent on a mesh.
 
@@ -156,8 +156,74 @@ bool _lantern(Canvas c, Iso iso, double x, double y, double t, int seed) {
     }
     c.restore();
   }
+  // the fan sits on the same drum: a sixth of a turn while a rider crosses
+  // a wall, its near side going right as the riders do
+  _fan(c, -(t / 18 + seed * .062) % 1 * 2 * math.pi);
   c.restore();
   return true;
+}
+
+/// What can be seen of the fan: between roof, posts and the front rails.
+final _fanGap = Path()
+  ..addPolygon(const [Offset(206, 385), Offset(310, 347), Offset(326, 352), Offset(326, 467), Offset(213, 397)], true)
+  ..addPolygon(const [Offset(355, 352), Offset(400, 346), Offset(510, 343), Offset(625, 345), Offset(670, 352), Offset(670, 476), Offset(355, 476)], true)
+  ..addPolygon(const [Offset(702, 352), Offset(718, 347), Offset(816, 385), Offset(810, 396), Offset(702, 467)], true);
+
+final _fanFill = Paint();
+final _fanLine = Paint()
+  ..style = PaintingStyle.stroke
+  ..strokeJoin = StrokeJoin.round
+  ..strokeWidth = 3.5
+  ..color = const Color(0xFF7A2410);
+final _shaftPaint = Paint()..shader = ui.Gradient.linear(const Offset(487, 0), const Offset(534, 0), const [Color(0xFF6E3210), Color(0xFFB5691F), Color(0xFF9A5218), Color(0xFF5E280C)], const [0, .35, .65, 1]);
+final _hubPaint = Paint()..shader = ui.Gradient.linear(const Offset(474, 0), const Offset(547, 0), const [Color(0xFFB5691A), Color(0xFFE09A34), Color(0xFFC27A20), Color(0xFF8A4A10)], const [0, .35, .65, 1]);
+
+/// The five red blades on their shaft, [turn] radians round.
+void _fan(Canvas c, double turn) {
+  c.save();
+  c.clipPath(_fanGap);
+  final blades = [for (var i = 0; i < 5; i++) turn + i * 2 * math.pi / 5]..sort((a, b) => math.sin(a).compareTo(math.sin(b)));
+  c.drawRect(const Rect.fromLTRB(487, 400, 534, 480), _shaftPaint);
+  for (final a in blades) {
+    if (math.sin(a) < 0) _blade(c, a);
+  }
+  c.drawRect(const Rect.fromLTRB(487, 335, 534, 378), _shaftPaint);
+  final hub = Path()
+    ..moveTo(474, 378)
+    ..lineTo(474, 410)
+    ..arcToPoint(const Offset(547, 410), radius: const Radius.elliptical(36.5, 13), clockwise: false)
+    ..lineTo(547, 378)
+    ..arcToPoint(const Offset(474, 378), radius: const Radius.elliptical(36.5, 13), clockwise: false);
+  c.drawPath(hub, _hubPaint);
+  c.drawPath(hub, _fanLine);
+  // the collar's top, with the shaft standing in it
+  c.drawOval(const Rect.fromLTRB(474, 365, 547, 391), _fanFill..color = const Color(0xFFF0B048));
+  c.drawRect(const Rect.fromLTRB(487, 360, 534, 378), _shaftPaint);
+  c.drawOval(const Rect.fromLTRB(487, 370, 534, 386), _shaftPaint);
+  for (final a in blades) {
+    if (math.sin(a) >= 0) _blade(c, a);
+  }
+  c.restore();
+}
+
+/// One blade: a wooden wedge lying flat, pointing [a] (a quarter turn = at
+/// the viewer), lit from above.
+void _blade(Canvas c, double a) {
+  final ca = math.cos(a), sa = math.sin(a);
+  Offset at(double r, double side) => Offset(510 + 208 * (r * ca - side * sa), 390 + 66 * (r * sa + side * ca));
+  final top = [at(.17, -.06), at(1, -.15), at(1, .15), at(.17, .06)];
+  const thick = Offset(0, 18);
+  for (var i = 0; i < 4; i++) {
+    final p = top[i], q = top[(i + 1) % 4];
+    // only faces turned to the viewer: their outside is below the edge
+    if (p.dx <= q.dx) continue;
+    final face = Path()..addPolygon([p, q, q + thick, p + thick], true);
+    c.drawPath(face, _fanFill..color = i == 1 ? const Color(0xFFA8321E) : const Color(0xFFB9481F));
+    c.drawPath(face, _fanLine);
+  }
+  final lid = Path()..addPolygon(top, true);
+  c.drawPath(lid, _fanFill..color = const Color(0xFFE0694A));
+  c.drawPath(lid, _fanLine);
 }
 
 // ---------------------------------------------------------------- flags
