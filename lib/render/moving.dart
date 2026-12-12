@@ -1,6 +1,7 @@
-// Painted decorations that move: the water wheel turns and the festival
-// flags wave. Both use the painted art itself — the wheel's picture is taken
-// apart by tool/water_wheel.dart, the flags' is bent on a mesh.
+// Painted decorations that move: the water wheel turns, the festival flags
+// wave and the shadow riders run round the đèn kéo quân. All use the painted
+// art itself — the wheel's and the lantern's pictures are taken apart by
+// tool/water_wheel.dart and tool/lantern.dart, the flags' is bent on a mesh.
 
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -15,6 +16,7 @@ import 'sprites.dart';
 bool drawMovingDeco(Canvas c, Iso iso, String type, double x, double y, double t, int seed) => switch (type) {
       'guong_nuoc' => _waterWheel(c, iso, x, y, t, seed),
       'co_hoi' => _flags(c, iso, x, y, t, seed),
+      'den_keo_quan' => _lantern(c, iso, x, y, t, seed),
       _ => false,
     };
 
@@ -122,6 +124,40 @@ void _falling(Canvas c, double t) {
             ..strokeWidth = 12);
     }
   }
+}
+
+// ---------------------------------------------------------------- đèn kéo quân
+// Pixels of art_src/den_keo_quan.png (see tool/lantern.dart), framed from
+// (150, 16) and 721 wide. The three walls in view: left and right edge, and
+// how far the wall drops from its left edge to its right one.
+const _walls = [(202.0, 326.0, 78.0), (353.0, 674.0, 0.0), (701.0, 824.0, -78.0)];
+
+bool _lantern(Canvas c, Iso iso, double x, double y, double t, int seed) {
+  final rider = Sprites.image('den_keo_quan_bong');
+  final r = Sprites.footRect(iso, 'den_keo_quan', x, y, 1, 1);
+  if (rider == null || r == null) return false;
+  Sprites.foot(c, iso, 'den_keo_quan', x, y, 1, 1);
+  // the candle's warmth turns the drum inside: one rider follows another
+  // along the paper walls, left to right, a wall every three seconds
+  final run = (t / 3 + seed * .37) % 1;
+  c.save();
+  final k = r.width / 721;
+  c.translate(r.left - 150 * k, r.top - 16 * k);
+  c.scale(k);
+  for (final (x0, x1, drop) in _walls) {
+    c.save();
+    c.clipRect(Rect.fromLTRB(x0, 400, x1, 880));
+    // wall units: 0..1 across, picture pixels down (678 = the rider's middle
+    // on the front wall; the side walls stand higher at their far edge)
+    final far = drop > 0 ? -drop : 0.0;
+    c.transform(Float64List.fromList([x1 - x0, drop, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x0, 678 + far, 0, 1]));
+    for (final at in [run - .5, run + .5]) {
+      _image(c, rider, Rect.fromCenter(center: Offset(at, 0), width: .91, height: 292), _paint);
+    }
+    c.restore();
+  }
+  c.restore();
+  return true;
 }
 
 // ---------------------------------------------------------------- flags

@@ -115,8 +115,8 @@ void main(List<String> args) {
     final name = f.uri.pathSegments.last;
     final key = name.substring(0, name.lastIndexOf('.')).toLowerCase();
     if (args.isNotEmpty && !args.contains(key)) continue;
-    if (key == 'guong_nuoc') {
-      print('-- $key: dùng tool/water_wheel.dart (tách bánh xe để quay)');
+    if (key == 'guong_nuoc' || key == 'den_keo_quan') {
+      print('-- $key: dùng tool/${key == 'guong_nuoc' ? 'water_wheel' : 'lantern'}.dart (tách lớp để chuyển động)');
       continue;
     }
     final decoded = img.decodeImage(f.readAsBytesSync());
