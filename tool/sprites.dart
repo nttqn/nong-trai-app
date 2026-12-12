@@ -67,6 +67,8 @@ final optional = [
   'gac_bep',
   // batch 28: folk-tale avatars (1.19)
   'av_chu_cuoi', 'av_thach_sanh', 'av_co_tam', 'av_thanh_giong', 'av_be_chan_trau', 'av_mai_an_tiem',
+  // batch 30: chợ nổi and mùa vụ gifts (1.19)
+  'beo_cho_noi', 'xuong_ba_la', 'khap_nuoc', 'den_hoa_dang', 'guong_nuoc', 'co_hoi', 'den_keo_quan', 'trong_hoi',
 ];
 
 /// Max width by on-map size: about 3x the largest zoom on a 3x phone.

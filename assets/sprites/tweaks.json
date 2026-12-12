@@ -130,5 +130,29 @@
   },
   "thuyen_cheo": {
     "scale": 1.15
+  },
+  "beo_cho_noi": {
+    "scale": 0.42
+  },
+  "xuong_ba_la": {
+    "scale": 0.95
+  },
+  "khap_nuoc": {
+    "scale": 0.65
+  },
+  "den_hoa_dang": {
+    "scale": 0.6
+  },
+  "guong_nuoc": {
+    "scale": 0.9
+  },
+  "co_hoi": {
+    "scale": 0.42
+  },
+  "den_keo_quan": {
+    "scale": 0.42
+  },
+  "trong_hoi": {
+    "scale": 0.7
   }
 }

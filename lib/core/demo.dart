@@ -271,13 +271,14 @@ void demoFestivalDecos(Farm f) {
 }
 
 /// The 1.8.0 decorations (sold and weekly-event gifts) placed together
-/// (?decos on web demos), for checking their drawings.
-void demoNewDecos(Farm f, {bool spaced = false}) {
+/// (?decos on web demos), for checking their drawings; [gifts]: the chợ nổi
+/// and mùa vụ ones instead, spaced (?decos=4).
+void demoNewDecos(Farm f, {bool spaced = false, bool gifts = false}) {
   const sold = ['hang_rao', 'duong_gach', 'chong_tre', 'cong_ngo', 'gian_hoa', 'cot_den', 'ao_sen', 'cay_mai', 'hon_non_bo'];
   f.level = math.max(f.level, 20);
   f.coins += 100000;
-  for (final d in [...sold, ...eventDecos]) {
-    if (eventDecos.contains(d)) f.giftDeco[d] = 1;
+  for (final d in gifts ? [...otherGiftDecos.keys, 'cot_den', 'thuyen_nan', 'chong_tre'] : [...sold, ...eventDecos]) {
+    if (isGiftDeco(d)) f.giftDeco[d] = 1;
     for (var i = 0; i < mapSize * mapSize; i++) {
       // spaced: one every other tile, for sizing art against each other
       final x = spaced ? 1 + i % 7 * 2 : 1 + i % 14, y = spaced ? 12 + i ~/ 7 * 2 : 12 + i ~/ 14;

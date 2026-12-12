@@ -79,7 +79,7 @@ class _BootState extends State<_Boot> {
           if (q['decos'] == '3') {
             demoBrickYard(f);
           } else if (q['decos'] != null) {
-            demoNewDecos(f, spaced: q['decos'] == '2');
+            demoNewDecos(f, spaced: q['decos'] == '2' || q['decos'] == '4', gifts: q['decos'] == '4');
           }
           // ?weekpts=N: points in this week's event
           if (q['weekpts'] != null) {
